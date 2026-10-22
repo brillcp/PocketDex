@@ -20,7 +20,7 @@ struct BattlerSprite: View {
 
     var body: some View {
         SpriteImage(url: url)
-            .frame(width: 120, height: 148)
+            .frame(width: 160, height: 148)
         .modifier(ShakeEffect(progress: CGFloat(shakeTick)))
         .rotationEffect(.degrees(celebratingTilt))
         .offset(

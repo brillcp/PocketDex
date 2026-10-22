@@ -34,11 +34,12 @@ struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .onScrollGeometryChange(for: CGFloat.self) { geo in
             geo.contentOffset.y + geo.contentInsets.top
         } action: { _, offset in
-            // No blur for the first 160pt, then ramp up to a 32pt cap.
-            spriteBlur = min(32, max(0, (offset - 160) / 12))
+            // No blur for the first 160pt, then ramp up to a 12pt cap.
+            spriteBlur = min(12, max(0, (offset - 160) / 12))
         }
         .background {
             DetailSpriteBackdrop(

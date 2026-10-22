@@ -51,6 +51,13 @@ final class BattleAIDriver {
         return pick
     }
 
+    /// Forget this battle's history and scouted moves, for a rematch.
+    func reset() {
+        history = []
+        turnNumber = 0
+        playerSeenMoves = []
+    }
+
     /// Add `name` to the seen set if `events` show the player actually
     /// used a move this turn (i.e. wasn't fully paralyzed or asleep).
     func recordPlayerUsed(_ name: String, in events: [Event]) {

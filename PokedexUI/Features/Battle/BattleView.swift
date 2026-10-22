@@ -58,13 +58,22 @@ private extension BattleView {
                 animator: viewModel.animator,
                 winner: viewModel.winner
             )
-            .padding(DesignKit.Spacing.Primitive.s16)
+            .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
             BattleLogFeed(log: viewModel.log)
                 .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
             moveGrid(state: state)
+                .overlay {
+                    if viewModel.canRestart {
+                        SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white) {
+                            Task { await viewModel.restart() }
+                        }
+                        .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                    }
+                }
+                .animation(DesignKit.Animation.Primitive.bouncy25, value: viewModel.canRestart)
         }
         .frame(maxHeight: .infinity)
-        .padding(.bottom, DesignKit.Spacing.Primitive.s24)
+        .padding(.bottom)
     }
 
     /// `MoveCell` is equatable, so only the enabled/disabled change during a
@@ -98,16 +107,12 @@ private struct BattleArena: View {
 
     var body: some View {
         VStack(spacing: DesignKit.Spacing.Primitive.s40) {
-            HStack(alignment: .top) {
+            HStack(alignment: .top, spacing: DesignKit.Spacing.Primitive.s16) {
                 hpCard(state.opponent, side: .opponent)
-                Spacer(minLength: 28)
                 sprite(url: state.opponent.frontSpriteURL, side: .opponent)
-                    .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
             }
-            HStack(alignment: .bottom) {
+            HStack(spacing: DesignKit.Spacing.Primitive.s16) {
                 sprite(url: playerSpriteURL, side: .player)
-                    .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
-                Spacer(minLength: 28)
                 hpCard(state.player, side: .player)
             }
         }

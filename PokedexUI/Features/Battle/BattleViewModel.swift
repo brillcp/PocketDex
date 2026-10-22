@@ -27,6 +27,10 @@ protocol BattleViewModelProtocol: AnyObject {
     func prepare() async
     /// Play one turn with the player's `move`, animating events in order.
     func submit(_ move: Move) async
+    /// Whether the finished battle can be replayed from the start.
+    var canRestart: Bool { get }
+    /// Reset to the opening state and replay the entrance.
+    func restart() async
 
     /// The battle's type chart; `nil` if the catalogue hadn't loaded.
     var typeChart: TypeChart? { get }
@@ -35,6 +39,10 @@ protocol BattleViewModelProtocol: AnyObject {
 }
 
 extension BattleViewModelProtocol {
+    /// Off by default: a multiplayer rematch would need both peers to agree.
+    var canRestart: Bool { false }
+    func restart() async {}
+
     func effectiveness(for move: Move) -> Double? {
         guard let types = state?.opponent.typeNames, !types.isEmpty else { return nil }
         return typeChart?.multiplier(attacking: move.typeName, defenders: types)
@@ -51,12 +59,12 @@ extension BattleViewModelProtocol {
 @MainActor
 @Observable
 final class BattleViewModel {
-    private let opponentMoves: [Move]
-    private let playerMoves:   [Move]
-    private let formatter:     BattleLogFormatter
-    private let aiDriver:     BattleAIDriver
-    private let spriteColors:  SpriteColorResolver
-    private let eventPlayer:   BattleEventPlayer
+    private let opponentMoves:  [Move]
+    private let playerMoves:    [Move]
+    private let formatter:      BattleLogFormatter
+    private let aiDriver:       BattleAIDriver
+    private let spriteColors:   SpriteColorResolver
+    private let eventPlayer:    BattleEventPlayer
     private(set) var typeChart: TypeChart?
 
     let playerPokemon:   PokemonViewModel
@@ -67,9 +75,12 @@ final class BattleViewModel {
     /// Authoritative battle state. `state` is the displayed copy that events
     /// are reduced into while they animate, then reset to the engine's.
     private var engine: BattleEngine?
-    var state:  BattleState?
-    var log:    [BattleLogEntry] = []
-    var isResolvingTurn  = false
+    /// The opening state, kept so a rematch can start over from it.
+    private let initialState: BattleState
+
+    var state: BattleState?
+    var log: [BattleLogEntry] = []
+    var isResolvingTurn = false
     var winner: Side?
     var errorMessage: String?
 
@@ -121,6 +132,7 @@ final class BattleViewModel {
             level: services.rules.opponentLevel(for: difficulty)
         )
         let initialState = BattleState(player: p, opponent: o)
+        self.initialState = initialState
         self.state = initialState
         // Read without trapping: if the battle catalogue hasn't loaded, the
         // battle can't start and says so instead of crashing.
@@ -192,6 +204,19 @@ extension BattleViewModel: BattleViewModelProtocol {
         state = eng.state
         aiDriver.recordPlayerUsed(move.name, in: events)
         isResolvingTurn = false
+    }
+
+    var canRestart: Bool { winner != nil && !isResolvingTurn && typeChart != nil }
+
+    func restart() async {
+        guard canRestart, let typeChart else { return }
+        activateEngine(state: initialState, chart: typeChart)
+        aiDriver.reset()
+        animator.reset()
+        state = initialState
+        log = []
+        winner = nil
+        await playEntrance()
     }
 }
 

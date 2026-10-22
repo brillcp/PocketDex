@@ -9,6 +9,7 @@ struct BattleLogFeed: View {
         // Captured as values: the `visualEffect` closure runs off the main actor.
         let fadeDistance = Layout.fadeDistance
         let minScale = Layout.minScale
+        let shouldHaveVisualEffect = log.count > 5
         // Bottom-anchored, so new entries keep the latest line in view
         // without a ScrollViewReader.
         ScrollView {
@@ -22,9 +23,10 @@ struct BattleLogFeed: View {
                         .visualEffect { content, proxy in
                             let frame = proxy.frame(in: .scrollView(axis: .vertical))
                             let progress = max(0, min(1, frame.minY / fadeDistance))
+                            let scale = minScale + (1 - minScale) * progress
                             return content
-                                .opacity(progress)
-                                .scaleEffect(minScale + (1 - minScale) * progress, anchor: .top)
+                                .opacity(shouldHaveVisualEffect ? progress : 1)
+                                .scaleEffect(shouldHaveVisualEffect ? scale : 1, anchor: .top)
                         }
                 }
             }
@@ -46,7 +48,7 @@ private enum Layout {
     static let lineHeight: CGFloat = 16
     static let lineSpacing: CGFloat = DesignKit.Spacing.Primitive.s4
     static let fadeDistance: CGFloat = 22
-    static let minScale: CGFloat = 0.96
+    static let minScale: CGFloat = 0.95
 
     static var visibleHeight: CGFloat {
         lineHeight * CGFloat(lineCount) + lineSpacing * CGFloat(lineCount + 1)

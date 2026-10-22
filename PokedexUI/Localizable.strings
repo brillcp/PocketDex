@@ -4,6 +4,7 @@
 "battle.error.dataNotLoaded" = "Battle data is still loading. Try again in a moment.";
 "battle.level %lld" = "Lv.%lld";
 "battle.title %@ %@" = "%1$@ vs %2$@";
+"battle.rematch" = "Rematch";
 
 /** Battle Log **/
 "battleLog.condition" = "%1$@ is %2$@";

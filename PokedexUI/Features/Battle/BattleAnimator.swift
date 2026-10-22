@@ -42,6 +42,17 @@ final class BattleAnimator {
         }
     }
 
+    /// Clear the sprite cues back to their pre-battle values, for a rematch.
+    /// Tick counters are left alone (resetting them would fire their
+    /// effects and haptics) and sprite colors are kept.
+    func reset() {
+        attackingSide = nil
+        faintedSide = nil
+        hasEntered = false
+        playerCues.damageAmount = nil
+        opponentCues.damageAmount = nil
+    }
+
     func playEntrance() async {
         try? await Task.sleep(for: .milliseconds(250))
         withAnimation(DesignKit.Animation.Primitive.spring60d75) {
