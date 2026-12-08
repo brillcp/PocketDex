@@ -1,8 +1,8 @@
 import SwiftUI
 import PokeBattleKit
 
-/// The screen state a turn's events are played into. Both battle view
-/// models conform, so `BattleEventPlayer` drives either one.
+/// The screen state a turn's events are played into: `BattleStage`, which
+/// both battle view models use.
 @MainActor
 protocol BattleEventSink: AnyObject {
     var state: BattleState? { get set }
@@ -11,8 +11,9 @@ protocol BattleEventSink: AnyObject {
 }
 
 /// Plays the battle on screen, shared by single-player and multiplayer:
-/// the entrance, then each resolved turn. For each event, add its log line, reduce it into the
-/// displayed state, and await its animation. Stops at `.ended`, setting the
+/// the entrance, then each resolved turn. For each event, add its log line,
+/// apply it to the displayed state (PokeBattleKit's `BattleState.apply`),
+/// and await its animation. Stops at `.ended`, setting the
 /// winner and playing the winner's cry.
 @MainActor
 struct BattleEventPlayer {
@@ -54,11 +55,11 @@ struct BattleEventPlayer {
             )
             sink.log.append(.regular(line))
             if var snapshot = sink.state {
-                BattleStateReducer.apply(event, to: &snapshot, animator: animator)
+                snapshot.apply(event)
                 sink.state = snapshot
             }
             await animator.play(event)
-            try? await Task.sleep(for: .milliseconds(650))
+            try? await Task.sleep(for: BattleTiming.betweenEvents)
             if case .ended(let w) = event {
                 let shown = Self.shownWinner(w)
                 sink.winner = shown
@@ -74,7 +75,7 @@ struct BattleEventPlayer {
 private extension BattleEventPlayer {
     func playCry(of side: Side) async {
         guard let cry = side == .player ? playerCry : opponentCry else { return }
-        try? await Task.sleep(for: .milliseconds(350))
+        try? await Task.sleep(for: BattleTiming.beforeWinnerCry)
         await audioPlayer.play(from: cry)
     }
 }

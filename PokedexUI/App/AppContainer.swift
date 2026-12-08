@@ -27,7 +27,7 @@ final class AppContainer: Sendable {
     let imageColorAnalyzer: ImageColorAnalyzing
     let audioPlayer:        AudioPlaying
     let battleAI:           BattleAIServiceProtocol
-    /// PokeBattleKit's move and type catalogue.
+    /// The battle move and type catalogue.
     let battleCatalog:      BattleCatalog
     let multipeerService:   any MultipeerServicing
     /// Level and battle length for every fight (see PokeBattleKit's
@@ -42,7 +42,7 @@ final class AppContainer: Sendable {
         spriteLoader:       SpriteLoading            = SpriteLoader(),
         imageColorAnalyzer: ImageColorAnalyzing      = ImageColorAnalyzer(),
         audioPlayer:        AudioPlaying             = AudioPlayer(),
-        battleCatalog:      BattleCatalog            = PokeBattleKitCatalog(),
+        battleCatalog:      BattleCatalog            = PokeAPIBattleCatalog(),
         battleAI:           BattleAIServiceProtocol? = nil,
         multipeerService:   any MultipeerServicing   = MultipeerService(),
         battleRules:        BattleRules              = .standard

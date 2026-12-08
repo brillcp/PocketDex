@@ -22,7 +22,7 @@ struct AddToBagButton: View {
 // MARK: - Private
 private extension AddToBagButton {
     func add() {
-        MyBagStore(modelContext: modelContext).add(itemName)
+        TrainerStore(modelContext: modelContext).addToBag(itemName)
         addTick += 1
         show(FloatingPopup(text: "+1", color: .green))
     }

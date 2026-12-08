@@ -9,6 +9,10 @@ enum Endpoint: EndpointType {
     case pokemon
     case items
     case evolutionChain(String)
+    case moves
+    case moveDetails(String)
+    case types
+    case typeDetails(String)
 
     var path: String {
         switch self {
@@ -18,6 +22,10 @@ enum Endpoint: EndpointType {
             case .pokemon: "pokemon"
             case .items: "item"
             case .evolutionChain(let id): "evolution-chain/\(id)"
+            case .moves: "move"
+            case .moveDetails(let id): "move/\(id)"
+            case .types: "type"
+            case .typeDetails(let id): "type/\(id)"
         }
     }
 }
@@ -30,6 +38,10 @@ enum PokeAPIRequest: Requestable {
     case itemList(limit: Int)
     case itemDetails(String)
     case evolutionChain(String)
+    case moveList(limit: Int)
+    case moveDetails(String)
+    case typeList(limit: Int)
+    case typeDetails(String)
 
     var encoding: Request.Encoding { .query }
     var httpMethod: HTTP.Method { .get }
@@ -42,12 +54,17 @@ enum PokeAPIRequest: Requestable {
             case .itemList: Endpoint.items
             case .itemDetails(let id): Endpoint.itemDetails(id)
             case .evolutionChain(let id): Endpoint.evolutionChain(id)
+            case .moveList: Endpoint.moves
+            case .moveDetails(let id): Endpoint.moveDetails(id)
+            case .typeList: Endpoint.types
+            case .typeDetails(let id): Endpoint.typeDetails(id)
         }
     }
 
     var parameters: HTTP.Parameters {
         switch self {
-            case .pokemonList(let limit), .itemList(let limit): ["limit": "\(limit)"]
+            case .pokemonList(let limit), .itemList(let limit), .moveList(let limit), .typeList(let limit):
+                ["limit": "\(limit)"]
             default: HTTP.Parameters()
         }
     }

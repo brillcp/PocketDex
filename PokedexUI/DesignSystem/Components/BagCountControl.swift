@@ -45,8 +45,8 @@ private extension BagCountControl {
         bag.first { $0.itemName == itemName }?.quantity ?? 0
     }
 
-    var store: MyBagStore {
-        MyBagStore(modelContext: modelContext)
+    var trainer: TrainerStore {
+        TrainerStore(modelContext: modelContext)
     }
 
     func roundIcon(_ systemName: String) -> some View {
@@ -58,14 +58,14 @@ private extension BagCountControl {
     }
 
     func add() {
-        store.add(itemName)
+        trainer.addToBag(itemName)
         show(FloatingPopup(text: "+1", color: .green))
     }
 
     func remove() {
         show(FloatingPopup(text: "-1", color: Color.pokedexRed))
         withAnimation(DesignKit.Animation.Primitive.easeInOut25) {
-            store.remove(itemName)
+            trainer.removeFromBag(itemName)
         }
     }
 

@@ -30,7 +30,7 @@ struct BattleBagSheet: View {
             }
             .scrollIndicators(.hidden)
         }
-        .font(.pixel14)
+        .font(.pixel16)
         .foregroundStyle(.white)
         .presentationDetents([.height(sheetHeight)])
         .presentationDragIndicator(.visible)
@@ -52,6 +52,7 @@ private extension BattleBagSheet {
             if let usesLeft = state.itemUsesLeft(for: .player) {
                 Text("battle.bag.usesLeft \(usesLeft)")
                     .foregroundStyle(.secondary)
+                    .font(.pixel12)
             }
         }
         .padding(.horizontal, DesignKit.Spacing.Primitive.s16)

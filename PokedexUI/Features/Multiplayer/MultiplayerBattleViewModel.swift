@@ -7,32 +7,18 @@ import PokeBattleKit
 /// The turn protocol is PokeBattleKit's `PeerBattle`: the host runs the
 /// engine and both devices play its resolved rounds (the guest's mirrored,
 /// so its own pokemon is always `.player`), with turn numbers to ignore
-/// stale messages. This view model feeds it moves and the peer's `.turn`
-/// messages, and carries out the steps it returns: send, prompt, play.
+/// stale messages. This view model feeds it actions and the peer's `.turn`
+/// messages, and carries out the steps it returns: send, prompt, play. What's
+/// shown lives in its `BattleStage`.
 @MainActor
 @Observable
 final class MultiplayerBattleViewModel {
     private let multipeer: any PeerMessaging
-    private let formatter: BattleLogFormatter
-    private let spriteColors: SpriteColorResolver
-    private let eventPlayer: BattleEventPlayer
-    private let selfSummary: PokemonSummary
-    private let peerSummary: PokemonSummary
-    private(set) var typeChart: TypeChart?
     /// `nil` if the catalogue hadn't loaded, so the battle can't start.
     private var battle: PeerBattle?
     private var listenTask: Task<Void, Never>?
 
-    let animator: BattleAnimator
-    let displayMoves: [Move]
-    let playerName: String
-    let opponentName: String
-
-    var state: BattleState?
-    var log: [BattleLogEntry] = []
-    var isResolvingTurn: Bool = false
-    var winner: Side?
-    var errorMessage: String?
+    let stage: BattleStage
 
     init(
         role: PeerBattle.Role,
@@ -45,30 +31,6 @@ final class MultiplayerBattleViewModel {
         multipeer: any PeerMessaging,
         services: BattleServices
     ) {
-        self.multipeer = multipeer
-        self.selfSummary = selfSummary
-        self.peerSummary = peerSummary
-        self.displayMoves = selfMoves
-        self.playerName = selfSummary.name
-        self.opponentName = peerSummary.name
-        let animator = BattleAnimator()
-        let formatter = BattleLogFormatter(
-            playerName: selfSummary.name,
-            opponentName: peerSummary.name
-        )
-        self.animator = animator
-        self.formatter = formatter
-        self.eventPlayer = BattleEventPlayer(
-            formatter: formatter,
-            animator: animator,
-            audioPlayer: services.audioPlayer,
-            playerCry: selfSummary.cryURL,
-            opponentCry: peerSummary.cryURL
-        )
-        self.spriteColors = SpriteColorResolver(
-            spriteLoader: services.spriteLoader,
-            imageColorAnalyzer: services.imageColorAnalyzer
-        )
         let selfCombatant = Combatant(
             pokemon: selfSummary,
             moves: selfMoves.map { MoveSnapshot(from: $0) },
@@ -84,16 +46,24 @@ final class MultiplayerBattleViewModel {
             opponent: peerCombatant,
             playerBag: selfBag,
             opponentBag: peerBag,
-            itemUseLimit: services.rules.itemsPerBattle
+            rules: services.rules
         )
-        self.state = initialState
+        let stage = BattleStage(
+            player: .init(id: selfSummary.id, name: selfSummary.name, frontSprite: selfSummary.frontSprite, cry: selfSummary.cryURL),
+            opponent: .init(id: peerSummary.id, name: peerSummary.name, frontSprite: peerSummary.frontSprite, cry: peerSummary.cryURL),
+            moves: selfMoves,
+            state: initialState,
+            entrance: .peer,
+            services: services
+        )
+        self.multipeer = multipeer
+        self.stage = stage
         // Both peers use the chart for effectiveness labels; only the host's
         // `PeerBattle` runs the engine.
         if let chart = services.catalog.typeChart {
-            self.typeChart = chart
             self.battle = PeerBattle(role: role, state: initialState, typeChart: chart, peerMoves: peerMoves)
         } else {
-            self.errorMessage = Localized("battle.error.dataNotLoaded")
+            stage.errorMessage = Localized("battle.error.dataNotLoaded")
         }
     }
 
@@ -104,44 +74,32 @@ final class MultiplayerBattleViewModel {
     }
 }
 
-// MARK: - BattleViewModelProtocol
+// MARK: - Public functions
 extension MultiplayerBattleViewModel: BattleViewModelProtocol {
-    var canSelectMove: Bool {
+    var canAct: Bool {
         guard let battle else { return false }
-        return battle.committedAction == nil && errorMessage == nil && winner == nil && !isResolvingTurn
+        return battle.committedAction == nil && stage.errorMessage == nil && stage.winner == nil && !stage.isResolvingTurn
     }
 
     func prepare() async {
         startListening()
-        async let entrance: Void = playEntrance()
-        async let colors: Void = spriteColors.resolve(
-            playerID: selfSummary.id,
-            playerSpriteURL: selfSummary.frontSprite,
-            opponentID: peerSummary.id,
-            opponentSpriteURL: peerSummary.frontSprite,
-            animator: animator
-        )
-        _ = await (entrance, colors)
+        await stage.prepare()
     }
 
-    func submit(_ move: Move) async {
-        guard canSelectMove else { return }
-        await commit(.move(move))
-    }
-
-    func use(_ item: BattleItem) async {
-        guard canUseItem else { return }
-        await commit(.item(item))
+    func perform(_ action: BattleAction<Move>) async {
+        guard canAct else { return }
+        if case .item = action, !canUseItem { return }
+        await commit(action)
     }
 }
 
-// MARK: - Message handling
+// MARK: - Private functions
 private extension MultiplayerBattleViewModel {
     /// Commits this device's action for the turn and waits for the peer.
     func commit(_ action: BattleAction<Move>) async {
         guard let steps = battle?.commit(action) else { return }
-        animator.attackTick += 1
-        log.append(.prompt(formatter.waitingForOpponent()))
+        stage.beginTurn()
+        stage.showTransient(.prompt(stage.formatter.waitingForOpponent()))
         await perform(steps)
     }
 
@@ -169,8 +127,8 @@ private extension MultiplayerBattleViewModel {
             await perform(steps)
         case .disconnect:
             // Leaving after the battle is decided is normal; keep the result.
-            guard winner == nil else { return }
-            errorMessage = Localized("multiplayer.error.disconnected")
+            guard stage.winner == nil else { return }
+            stage.errorMessage = Localized("multiplayer.error.disconnected")
         case .hello, .challengeProposed, .challengeAccepted, .challengeDeclined, .rematch:
             break
         }
@@ -184,39 +142,20 @@ private extension MultiplayerBattleViewModel {
             case .send(let turn):
                 multipeer.send(.turn(turn))
             case .peerCommitted:
-                log.append(.prompt(formatter.chooseMove()))
+                stage.showTransient(.prompt(stage.formatter.chooseMove()))
             case .play(let events):
                 await playRound(events)
             case .ended(let w):
-                winner = BattleEventPlayer.shownWinner(w)
+                stage.winner = BattleEventPlayer.shownWinner(w)
             }
         }
     }
 
+    /// The host syncs to its engine's state afterwards; the guest has no
+    /// engine, so the played events are its state.
     func playRound(_ events: [Event]) async {
-        isResolvingTurn = true
-        removePromptLines()
-        await eventPlayer.play(events, into: self)
-        // The host re-syncs with its engine, so bookkeeping the reducer
-        // doesn't mirror can't drift from the display.
-        if let hostState = battle?.hostState {
-            state = hostState
-        }
-        isResolvingTurn = false
+        stage.isResolvingTurn = true
+        await stage.play(events, syncingTo: battle?.hostState)
+        stage.isResolvingTurn = false
     }
 }
-
-// MARK: - Rendering
-private extension MultiplayerBattleViewModel {
-    func playEntrance() async {
-        await eventPlayer.playEntrance(into: self, announcement: formatter.opponentReady)
-    }
-
-    func removePromptLines() {
-        withAnimation(DesignKit.Animation.Primitive.easeOut25) {
-            log.removeAll { $0.kind == .prompt }
-        }
-    }
-}
-
-extension MultiplayerBattleViewModel: BattleEventSink {}

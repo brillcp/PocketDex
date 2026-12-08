@@ -29,5 +29,6 @@ extension DesignKit.Spacing {
         static let s44: CGFloat = 44
         static let s48: CGFloat = 48
         static let s56: CGFloat = 56
+        static let s64: CGFloat = 64
     }
 }

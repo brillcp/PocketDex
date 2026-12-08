@@ -39,7 +39,8 @@ final class MultiplayerHandshake {
     private let multipeer: any PeerMessaging
     private let catalog: any BattleCatalogReading
     private let movePools: MovePoolBuilder
-    private let loadBag: @MainActor () -> BattleBag
+    /// This device's bag, read when the challenge is sent.
+    private let trainer: any TrainerStoring
     private let makeBattle: @MainActor (Match) -> MultiplayerBattleViewModel
     private var peerChallenge: ChallengePayload<PokemonSummary>?
     /// The bag sent with this device's challenge.
@@ -52,20 +53,19 @@ final class MultiplayerHandshake {
     /// For move effectiveness labels; `nil` while the catalogue loads.
     var typeChart: TypeChart? { catalog.typeChart }
 
-    /// `loadBag` reads this device's bag when the challenge is sent;
     /// `makeBattle` builds the battle once both loadouts are in (see
     /// `ViewModelFactory`).
     init(
         multipeer: any PeerMessaging,
         catalog: any BattleCatalogReading,
         movePools: MovePoolBuilder,
-        loadBag: @escaping @MainActor () -> BattleBag,
+        trainer: any TrainerStoring,
         makeBattle: @escaping @MainActor (Match) -> MultiplayerBattleViewModel
     ) {
         self.multipeer = multipeer
         self.catalog = catalog
         self.movePools = movePools
-        self.loadBag = loadBag
+        self.trainer = trainer
         self.makeBattle = makeBattle
     }
 
@@ -81,7 +81,7 @@ final class MultiplayerHandshake {
               selection.isFull,
               let role = multipeer.role
         else { return nil }
-        ownBag = loadBag()
+        ownBag = trainer.battleBag()
         let payload = ChallengePayload(
             pokemon: PokemonSummary(pokemon: pokemon),
             moveNames: selection.selectionOrder,

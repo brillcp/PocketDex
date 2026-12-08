@@ -37,7 +37,8 @@ extension ViewModelFactory {
             spriteLoader: container.spriteLoader,
             imageColorAnalyzer: container.imageColorAnalyzer,
             audioPlayer: container.audioPlayer,
-            battleCatalog: container.battleCatalog
+            battleCatalog: container.battleCatalog,
+            trainer: trainer
         )
     }
 
@@ -80,12 +81,12 @@ extension ViewModelFactory {
             opponent: opponent,
             playerMoves: playerMoves,
             opponentMoves: opponentMoves,
-            playerBag: myBag(),
+            playerBag: trainer.battleBag(),
             wild: wildEncounter(with: opponent),
             difficulty: difficulty,
             aiService: container.battleAI,
             services: container.battleServices,
-            onCatch: markCaught
+            trainer: trainer
         )
     }
 
@@ -97,7 +98,7 @@ extension ViewModelFactory {
             multipeer: container.multipeerService,
             catalog: container.battleCatalog,
             movePools: movePools,
-            loadBag: myBag,
+            trainer: trainer,
             makeBattle: multiplayerBattle
         )
         return MultiplayerSetupViewModel(multipeer: container.multipeerService, handshake: handshake)
@@ -126,28 +127,17 @@ private extension ViewModelFactory {
     @MainActor
     var modelContext: ModelContext { container.modelContainer.mainContext }
 
+    /// The player's bag, team and catches.
+    @MainActor
+    var trainer: TrainerStore { TrainerStore(modelContext: modelContext) }
+
     /// A battle against the AI is a wild encounter: night is 20:00-06:00 on
     /// the device clock (Dusk Ball), and a species caught before helps the
     /// Repeat Ball.
     @MainActor
     func wildEncounter(with opponent: PokemonViewModel) -> WildEncounter {
         let hour = Calendar.current.component(.hour, from: .now)
-        return WildEncounter(isNight: hour < 6 || hour >= 20, caughtBefore: opponent.pokemon.isCaught)
-    }
-
-    /// Marks the Pokémon with `id` as caught in the Pokédex.
-    @MainActor
-    func markCaught(_ id: Int) {
-        let descriptor = FetchDescriptor<Pokemon>(predicate: #Predicate { $0.id == id })
-        guard let pokemon = try? modelContext.fetch(descriptor).first else { return }
-        pokemon.isCaught = true
-        try? modelContext.save()
-    }
-
-    /// "My bag", as the bag a battle starts with.
-    @MainActor
-    func myBag() -> BattleBag {
-        MyBagStore(modelContext: modelContext).battleBag()
+        return WildEncounter(isNight: hour < 6 || hour >= 20, caughtBefore: trainer.isCaught(opponent.id))
     }
 
     @MainActor

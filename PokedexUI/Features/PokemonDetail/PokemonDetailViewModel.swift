@@ -44,6 +44,7 @@ final class PokemonDetailViewModel {
     private let imageColorAnalyzer: ImageColorAnalyzing
     private let audioPlayer: AudioPlaying
     private let battleCatalog: any BattleCatalogReading
+    private let trainer: any TrainerStoring
     private let modelContext: ModelContext
 
     var pokemon: PokemonViewModel
@@ -59,7 +60,8 @@ final class PokemonDetailViewModel {
         spriteLoader: SpriteLoading,
         imageColorAnalyzer: ImageColorAnalyzing,
         audioPlayer: AudioPlaying,
-        battleCatalog: any BattleCatalogReading
+        battleCatalog: any BattleCatalogReading,
+        trainer: any TrainerStoring
     ) {
         self.isOnTeam = summary.isBookmarked
         self.pokemon = PokemonViewModel(pokemon: summary)
@@ -68,6 +70,7 @@ final class PokemonDetailViewModel {
         self.imageColorAnalyzer = imageColorAnalyzer
         self.audioPlayer = audioPlayer
         self.battleCatalog = battleCatalog
+        self.trainer = trainer
         self.modelContext = modelContext
     }
 }
@@ -93,16 +96,12 @@ extension PokemonDetailViewModel: PokemonDetailViewModelProtocol {
         }
     }
 
-    /// Re-fetches the model by id in the main context rather than holding
-    /// on to it, then mirrors the new value into the display snapshot.
+    /// Saves through the trainer store, then mirrors the new value into
+    /// the display snapshot.
     func toggleTeamMembership() {
-        let id = pokemon.id
-        let descriptor = FetchDescriptor<Pokemon>(predicate: #Predicate { $0.id == id })
-        guard let model = try? modelContext.fetch(descriptor).first else { return }
-        model.isBookmarked.toggle()
-        pokemon.isOnTeam = model.isBookmarked
-        isOnTeam = model.isBookmarked
-        try? modelContext.save()
+        let onTeam = trainer.toggleTeam(pokemon.id)
+        pokemon.isOnTeam = onTeam
+        isOnTeam = onTeam
     }
 
     func playCry() async {

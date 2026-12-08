@@ -1,80 +1,54 @@
 import SwiftUI
 import PokeBattleKit
 
-/// Drives `BattleView` as a conductor over engine, animator, log, and audio.
+/// Drives `BattleView`: whether the player can act, and what happens when
+/// they do. Everything shown (state, log, moves, animations) lives in its
+/// `BattleStage`.
 ///
-/// Two conformers: `BattleViewModel` (local `BattleEngine` vs. AI) and
-/// `MultiplayerBattleViewModel` (events resolved by the host peer). Both
-/// apply events through `BattleStateReducer` and cue the same
-/// `BattleAnimator`, so the screen behaves identically either way.
+/// Two conformers: `BattleViewModel` (local `BattleEngine` vs. the AI) and
+/// `MultiplayerBattleViewModel` (rounds resolved by the host device). Both
+/// play their rounds through a `BattleStage`, so the screen behaves the
+/// same either way.
 @MainActor
 protocol BattleViewModelProtocol: AnyObject {
-    var playerName: String { get }
-    var opponentName: String { get }
-    var animator: BattleAnimator { get }
-    var state: BattleState? { get }
-    /// Whether a move can be chosen right now: the battle is ready with no
-    /// error, no turn is playing, there's no winner yet, and (in
-    /// multiplayer) no move is already committed.
-    var canSelectMove: Bool { get }
-    var log: [BattleLogEntry] { get }
-    var isResolvingTurn: Bool { get }
-    var winner: Side? { get }
-    var errorMessage: String? { get }
-    var displayMoves: [Move] { get }
+    /// Everything the battle screen shows.
+    var stage: BattleStage { get }
+    /// Whether the player can choose an action now: the battle is ready
+    /// with no error, no turn is playing, there's no winner yet, and (in
+    /// multiplayer) no action is already committed.
+    var canAct: Bool { get }
 
     /// Entrance animation, sprite colors, and any setup; run from `.task`.
     func prepare() async
-    /// Play one turn with the player's `move`, animating events in order.
-    func submit(_ move: Move) async
-    /// Play one turn in which the player uses `item` from the bag.
-    func use(_ item: BattleItem) async
-    /// Whether the finished battle can be replayed from the start.
-    var canRestart: Bool { get }
-    /// Reset to the opening state and replay the entrance.
-    func restart() async
-
-    /// The battle's type chart; `nil` if the catalogue hadn't loaded.
-    var typeChart: TypeChart? { get }
-    /// Type effectiveness of `move` against current opponent.
-    func effectiveness(for move: Move) -> Double?
+    /// The player's action for this turn: a move, or an item from the bag.
+    func perform(_ action: BattleAction<Move>) async
 }
 
 extension BattleViewModelProtocol {
-    /// Off by default: a multiplayer rematch would need both peers to agree.
-    var canRestart: Bool { false }
-    func restart() async {}
-
-    /// What's left in the player's bag this battle.
-    var playerBag: BattleBag { state?.playerBag ?? .empty }
-
-    /// Whether an item can be used right now: a move could be chosen, this
-    /// isn't a recharge turn, and there are item uses left or a wild
-    /// opponent to throw a Poké Ball at (balls don't count toward the
-    /// limit).
+    /// Whether the bag can be opened to use an item: the player can act and
+    /// the state allows items this turn (`BattleState.mayUseItems`). Which
+    /// item is the state's call too (`BattleState.canUse(_:by:)`).
     var canUseItem: Bool {
-        guard canSelectMove, let state else { return false }
-        return !state.player.mustRecharge
-            && (state.itemUsesLeft(for: .player) != 0 || state.canCatch(by: .player))
-    }
-
-    /// Items the player may still use this battle; `nil` with no limit.
-    var itemUsesLeft: Int? { state?.itemUsesLeft(for: .player) }
-
-    func effectiveness(for move: Move) -> Double? {
-        guard let types = state?.opponent.typeNames, !types.isEmpty else { return nil }
-        return typeChart?.multiplier(attacking: move.typeName, defenders: types)
+        canAct && stage.state?.mayUseItems(.player) == true
     }
 }
 
-/// Concrete `BattleViewModelProtocol` implementation for single-player
+/// A battle that can be replayed from the start once it's over. Only
+/// battles against the AI: a rematch between two devices would need both
+/// players to agree.
+@MainActor
+protocol BattleRematching: AnyObject {
+    var canRestart: Bool { get }
+    /// Reset to the opening state and replay the entrance.
+    func restart() async
+}
+
+/// `BattleViewModelProtocol` and `BattleRematching` for single-player
 /// battles against an AI opponent.
 ///
-/// Each turn: ask PokeBattleKit's `ItemStrategy` whether the opponent uses
-/// an item from its bag, otherwise `BattleAIDriver` for its move (the
-/// rule-based AI), resolve the round synchronously with the value-type
-/// `BattleEngine`, then replay the resulting events one by one: format a log
-/// line, reduce into `state`, and await the matching animation.
+/// Each turn: ask `BattleAIDriver` for the opponent's action (an item from
+/// its bag or a move), resolve the round synchronously with the value-type
+/// `BattleEngine`, then play the events on the stage.
 ///
 /// The player brings "My bag"; the opponent only has a bag on hard
 /// (`ItemStrategy.bag(for:)`). Both are the battle's own copies in
@@ -83,35 +57,21 @@ extension BattleViewModelProtocol {
 @MainActor
 @Observable
 final class BattleViewModel {
-    private let opponentMoves:  [Move]
-    private let playerMoves:    [Move]
-    private let formatter:      BattleLogFormatter
-    private let aiDriver:       BattleAIDriver
-    private let spriteColors:   SpriteColorResolver
-    private let eventPlayer:    BattleEventPlayer
-    private let difficulty:     Difficulty
-    /// Records a catch of the opponent in the Pokédex, by Pokémon id.
-    private let onCatch:        @MainActor (Int) -> Void
-    /// The opponent was caught, so there's no one left to rematch.
-    private var opponentCaught = false
-    private(set) var typeChart: TypeChart?
-
-    let playerPokemon:   PokemonViewModel
-    let opponentPokemon: PokemonViewModel
-    let animator:        BattleAnimator
-    let displayMoves:    [Move]
-
-    /// Authoritative battle state. `state` is the displayed copy that events
-    /// are reduced into while they animate, then reset to the engine's.
+    private let opponentMoves: [Move]
+    private let playerMoves: [Move]
+    private let aiDriver: BattleAIDriver
+    /// Where a catch of the opponent is recorded.
+    private let trainer: any TrainerStoring
+    private let opponentID: Int
+    /// The authoritative battle; the stage shows a copy that follows its
+    /// events.
     private var engine: BattleEngine?
     /// The opening state, kept so a rematch can start over from it.
     private let initialState: BattleState
+    /// The opponent was caught, so there's no one left to rematch.
+    private var opponentCaught = false
 
-    var state: BattleState?
-    var log: [BattleLogEntry] = []
-    var isResolvingTurn = false
-    var winner: Side?
-    var errorMessage: String?
+    let stage: BattleStage
 
     init(
         player: PokemonViewModel,
@@ -123,34 +83,8 @@ final class BattleViewModel {
         difficulty: Difficulty,
         aiService: any MoveChoosing,
         services: BattleServices,
-        onCatch: @escaping @MainActor (Int) -> Void
+        trainer: any TrainerStoring
     ) {
-        self.playerPokemon   = player
-        self.opponentPokemon = opponent
-        self.displayMoves    = playerMoves
-        self.playerMoves     = playerMoves
-        self.opponentMoves   = opponentMoves
-        self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
-        self.difficulty      = difficulty
-        self.onCatch         = onCatch
-        self.spriteColors    = SpriteColorResolver(
-            spriteLoader: services.spriteLoader,
-            imageColorAnalyzer: services.imageColorAnalyzer
-        )
-        let animator = BattleAnimator()
-        let formatter = BattleLogFormatter(
-            playerName: player.name,
-            opponentName: opponent.name
-        )
-        self.animator = animator
-        self.formatter = formatter
-        self.eventPlayer = BattleEventPlayer(
-            formatter: formatter,
-            animator: animator,
-            audioPlayer: services.audioPlayer,
-            playerCry: player.latestCry,
-            opponentCry: opponent.latestCry
-        )
         // Same rules for both sides and no HP edge for the player. The
         // difficulty sets the opponent's level, the classic way: below the
         // player's on easy, equal on fair, above on hard.
@@ -170,110 +104,101 @@ final class BattleViewModel {
             opponent: o,
             playerBag: playerBag,
             opponentBag: ItemStrategy.bag(for: difficulty),
-            itemUseLimit: services.rules.itemsPerBattle,
+            rules: services.rules,
             wild: wild
         )
-        self.initialState = initialState
-        self.state = initialState
+        let stage = BattleStage(
+            player: .init(id: player.id, name: player.name, frontSprite: player.frontSprite, cry: player.latestCry),
+            opponent: .init(id: opponent.id, name: opponent.name, frontSprite: opponent.frontSprite, cry: opponent.latestCry),
+            moves: playerMoves,
+            state: initialState,
+            entrance: .wild,
+            services: services
+        )
+        self.playerMoves   = playerMoves
+        self.opponentMoves = opponentMoves
+        self.aiDriver      = BattleAIDriver(service: aiService, difficulty: difficulty)
+        self.trainer       = trainer
+        self.opponentID    = opponent.id
+        self.initialState  = initialState
+        self.stage         = stage
         aiLog("Bags: player \(initialState.playerBag.counts), opponent \(initialState.opponentBag.counts), limit \(initialState.itemUseLimit.map { "\($0)" } ?? "none")")
         // Read without trapping: if the battle catalogue hasn't loaded, the
         // battle can't start and says so instead of crashing.
         if let chart = services.catalog.typeChart {
             activateEngine(state: initialState, chart: chart)
         } else {
-            errorMessage = Localized("battle.error.dataNotLoaded")
+            stage.errorMessage = Localized("battle.error.dataNotLoaded")
         }
     }
 }
 
-// MARK: - BattleViewModelProtocol
+// MARK: - Public functions
 extension BattleViewModel: BattleViewModelProtocol {
-    var playerName: String { playerPokemon.name }
-    var opponentName: String { opponentPokemon.name }
-    var canSelectMove: Bool { engine != nil && errorMessage == nil && !isResolvingTurn && winner == nil }
+    var canAct: Bool {
+        engine != nil && stage.errorMessage == nil && !stage.isResolvingTurn && stage.winner == nil
+    }
 
     func prepare() async {
-        // Sendable values only: `async let` evaluates in a child task.
-        let playerID = playerPokemon.id
-        let playerSpriteURL = playerPokemon.frontSprite
-        let opponentID = opponentPokemon.id
-        let opponentSpriteURL = opponentPokemon.frontSprite
-        async let entrance: Void = playEntrance()
-        async let colors: Void = spriteColors.resolve(
-            playerID: playerID,
-            playerSpriteURL: playerSpriteURL,
-            opponentID: opponentID,
-            opponentSpriteURL: opponentSpriteURL,
-            animator: animator
-        )
-        _ = await (entrance, colors)
+        await stage.prepare()
     }
 
-    func submit(_ move: Move) async {
-        await play(.move(move))
-    }
-
-    func use(_ item: BattleItem) async {
-        guard canUseItem else { return }
-        await play(.item(item))
-    }
-
-    /// Not after a catch: the opponent is in a Poké Ball now.
-    var canRestart: Bool { winner != nil && !isResolvingTurn && typeChart != nil && !opponentCaught }
-
-    func restart() async {
-        guard canRestart, let typeChart else { return }
-        activateEngine(state: initialState, chart: typeChart)
-        aiDriver.reset()
-        animator.reset()
-        state = initialState
-        log = []
-        winner = nil
-        await playEntrance()
+    func perform(_ action: BattleAction<Move>) async {
+        if case .item = action, !canUseItem { return }
+        await play(action)
     }
 }
 
-// MARK: - Private
-private extension BattleViewModel {
+extension BattleViewModel: BattleRematching {
+    /// Not after a catch: the opponent is in a Poké Ball now.
+    var canRestart: Bool {
+        stage.winner != nil && !stage.isResolvingTurn && engine != nil && !opponentCaught
+    }
 
+    func restart() async {
+        guard canRestart, let typeChart = stage.typeChart else { return }
+        activateEngine(state: initialState, chart: typeChart)
+        aiDriver.reset()
+        await stage.restart(from: initialState)
+    }
+}
+
+// MARK: - Private functions
+private extension BattleViewModel {
     /// One turn with the player's `action`.
     func play(_ action: BattleAction<Move>) async {
-        guard canSelectMove, var eng = engine, let typeChart, let snapshot = state else { return }
-        animator.attackTick += 1
-        isResolvingTurn = true
+        guard canAct, var engine, let typeChart = stage.typeChart, let snapshot = stage.state else { return }
+        stage.beginTurn()
+        stage.isResolvingTurn = true
+        defer { stage.isResolvingTurn = false }
 
-        // "..." while the AI thinks; removed once its action is in.
-        log.append(.placeholder)
-
-        let aiAction = await opponentAction(in: snapshot, typeChart: typeChart)
-
-        withAnimation(DesignKit.Animation.Primitive.easeOut25) {
-            log.removeAll { $0.kind == .placeholder }
-        }
-
+        // "..." while the AI thinks; cleared once the round plays.
+        stage.showTransient(.placeholder)
+        let aiAction = await aiDriver.nextOpponentAction(
+            in: snapshot,
+            opponentMoves: opponentMoves,
+            playerMoves: playerMoves,
+            typeChart: typeChart
+        )
         // Only when the opponent has no moves and Struggle isn't loaded.
         guard let aiAction else {
-            errorMessage = Localized("battle.error.dataNotLoaded")
-            isResolvingTurn = false
+            stage.clearTransientLines()
+            stage.errorMessage = Localized("battle.error.dataNotLoaded")
             return
         }
 
         // `BattleEngine` is a struct: mutate a copy, then store it back.
-        let events = eng.resolveRound(player: action, opponent: aiAction)
-        self.engine = eng
+        let events = engine.resolveRound(player: action, opponent: aiAction)
+        self.engine = engine
+        await stage.play(events, syncingTo: engine.state)
 
-        await eventPlayer.play(events, into: self)
-        // Re-sync with the engine so bookkeeping the reducer doesn't mirror
-        // (sleep counters, recharge flags) can't drift from the display.
-        state = eng.state
         if case .move(let move) = action {
             aiDriver.recordPlayerUsed(move.name, in: events)
         }
         if events.contains(where: Self.isOpponentCaught) {
             opponentCaught = true
-            onCatch(opponentPokemon.id)
+            trainer.markCaught(opponentID)
         }
-        isResolvingTurn = false
     }
 
     static func isOpponentCaught(_ event: Event) -> Bool {
@@ -281,38 +206,7 @@ private extension BattleViewModel {
         return false
     }
 
-    /// An item from the opponent's bag if `ItemStrategy` picks one, judged
-    /// only on the player moves it has seen, otherwise the AI's move.
-    func opponentAction(in snapshot: BattleState, typeChart: TypeChart) async -> BattleAction<Move>? {
-        if let item = ItemStrategy.pick(
-            attacker: snapshot.opponent,
-            defender: snapshot.player.knowing(onlyMoves: aiDriver.playerSeenMoves),
-            bag: snapshot.opponentBag,
-            itemUsesLeft: snapshot.itemUsesLeft(for: .opponent),
-            typeChart: typeChart,
-            difficulty: difficulty
-        ) {
-            aiLog("Item (\(difficulty)): \(snapshot.opponent.name) \(snapshot.opponent.currentHP)/\(snapshot.opponent.maxHP) HP, \(snapshot.opponent.status.displayName) -> \(item.name)")
-            return .item(item)
-        }
-        let move = await aiDriver.nextOpponentMove(
-            attacker: snapshot.opponent,
-            defender: snapshot.player,
-            opponentMoves: opponentMoves,
-            playerMoves: playerMoves,
-            typeChart: typeChart
-        )
-        return move.map { BattleAction<Move>.move($0) }
-    }
-
     func activateEngine(state: BattleState, chart: TypeChart) {
-        self.typeChart = chart
-        self.engine = BattleEngine(state: state, typeChart: chart)
-    }
-
-    func playEntrance() async {
-        await eventPlayer.playEntrance(into: self, announcement: formatter.wildAppeared)
+        engine = BattleEngine(state: state, typeChart: chart)
     }
 }
-
-extension BattleViewModel: BattleEventSink {}

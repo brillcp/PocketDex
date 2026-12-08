@@ -30,7 +30,7 @@ PocketDex+ is **Protocol-Oriented MVVM** with clear layer boundaries and **Swift
 - ✅ **Background data pipeline**: network JSON decodes into `Sendable` DTOs in parallel off the main thread; a `@ModelActor` turns them into SwiftData rows. `@Model` objects never cross actors.
 - ✅ **Storage-First**: SwiftData is the source of truth; the network is a one-time backfill mechanism.
 - ✅ **Clean Separation**: App / Features / Core / DesignSystem layers with one-way dependencies (App can see everything, Core depends on nothing).
-- ✅ **Type Safety**: generics, `Sendable` snapshots crossing actor boundaries (`PokemonSearchEntry`, `Candidate`, DTOs), `@Attribute(.unique)` on every keyed cache entity (Pokemon by id, EvolutionChainEntity by chainId). Move and type data live in PokeBattleKit's own disk cache.
+- ✅ **Type Safety**: generics, `Sendable` snapshots crossing actor boundaries (`PokemonSearchEntry`, `Candidate`, DTOs), `@Attribute(.unique)` on every keyed cache entity (Pokemon by id, EvolutionChainEntity by chainId). Move and type data are cached as JSON files by `BattleCatalogCache`.
 - ✅ **Reactive UI**: SwiftUI body re-renders driven entirely by `@Observable` view models, with views split so high-frequency updates only touch the views that read them.
 - ✅ **Adaptive layout**: size-class driven, so the app adapts to wide iPhone layouts and the foldable iPhone Duo (detail on the left, grid on the right when unfolded).
 - ✅ **Battle AI**: rule-based AI from [PokeBattleKit](https://github.com/brillcp/PokeBattleKit), with opponents matched by simulated strength ratings and three difficulty levels.
@@ -152,7 +152,7 @@ Only `Sendable` values cross actor boundaries: DTOs, counts, raw `Data` payloads
 
 The few escape hatches are all in `MultipeerService`, because MultipeerConnectivity isn't annotated for Swift concurrency yet: a `@preconcurrency import`, one documented `@unchecked Sendable` wrapper for the invitation callback, and a `DispatchQueue.main` hop that preserves message order.
 
-The type chart lives in PokeBattleKit as a `Sendable` value type (`TypeChart`), loaded once at app launch through `BattleCatalog.load()`. `BattleEngine` is also a plain `Sendable` struct in PokeBattleKit, used on the main actor inside `BattleViewModel` but not isolated itself.
+The type chart lives in PokeBattleKit as a `Sendable` value type (`TypeChart`), built from PokeAPI's types and loaded once at app launch through `BattleCatalog.load()`. `BattleEngine` is also a plain `Sendable` struct in PokeBattleKit, used on the main actor inside `BattleViewModel` but not isolated itself.
 
 ## Dependency injection
 
@@ -167,7 +167,7 @@ final class AppContainer: Sendable {
     let imageColorAnalyzer: ImageColorAnalyzing
     let audioPlayer:        AudioPlaying
     let battleAI:           BattleAIServiceProtocol
-    let battleCatalog:      BattleCatalog          // PokeBattleKit's moves + type chart
+    let battleCatalog:      BattleCatalog          // moves + type chart for battles
     let multipeerService:   any MultipeerServicing // PeerDiscovering & PeerMessaging
     static let live = AppContainer()
 }
@@ -193,7 +193,7 @@ Three top-level `@Model` types, each deduped on a unique key. Nested rows (stats
 
 `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; the team flag (`isBookmarked`, named for the original bookmarks feature) is the only field the app writes after import.
 
-Move and type effectiveness data are owned by PokeBattleKit, which caches them as JSON files on disk via its own `DiskCache`. Pokemon data is immutable, so full hydration runs once and is cached forever.
+Move and type effectiveness data are fetched by the app's own `PokeAPIClient` and turned into PokeBattleKit's `Move`s and `TypeChart` by `PokeAPIBattleCatalog`, which caches them as JSON files on disk via `BattleCatalogCache`. Pokemon data is immutable, so full hydration runs once and is cached forever.
 
 ---
 

@@ -146,7 +146,7 @@ extension MultiplayerSetupViewModel {
     }
 
     /// Derived from the `.battleEnded` turn message or launch VM's winner.
-    var battleEnded: Bool { receivedBattleEnded || launch?.viewModel.winner != nil }
+    var battleEnded: Bool { receivedBattleEnded || launch?.viewModel.stage.winner != nil }
 
     /// Drives the invitation alert. Dismissing clears the pending invitation.
     var isShowingInvitation: Bool {
