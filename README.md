@@ -97,16 +97,20 @@ PokedexUI/
 │   ├── Pokedex/                    Root tabs, grid + routes, adaptive split layout
 │   ├── PokemonDetail/              Detail screen + subviews, shared detail destination
 │   ├── Items/  Search/  MyTeam/
-│   ├── Battle/                     BattleView, view model, animator, reducer, log
-│   │   ├── AI/                     BattleAIService (PokeBattleKit's AI), BattleAIDriver
+│   ├── Battle/                     BattleView, view model, stage, animator, log
+│   │   ├── AI/                     BattleAIService (PokeBattleKit's AI), BattleAIDriver, AIDebugLog
 │   │   ├── Setup/                  Fighter picker, loadout screen
 │   │   └── Subviews/
-│   └── Multiplayer/                Gym lobby, peer battle view model
+│   └── Multiplayer/                Gym lobby, nearby trainers, handshake, peer battle view model
 └── DesignSystem/
     ├── Components/                 Chip, MoveCell, PokemonGrid, PokemonPickerGrid, ...
     ├── Colors/                     TypeColor
     └── Spacing, Font, Color, GridLayout, SortType, Tabs, View, String+Formatting
+PokedexUITests/                     Swift Testing: battle catalogue, battle stage and view model,
+                                    AI driver and debug log, nearby trainers
 ```
+
+Run the tests with ⌘U. They use stand-ins for the network, audio, sprites and the trainer's store, and an in-memory SwiftData store, so they need no network or simulator setup beyond the app's own.
 
 ## Concurrency model
 

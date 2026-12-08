@@ -8,7 +8,8 @@ import PokeBattleKit
 /// (`MultiplayerBattleViewModel`, remote peer): both conform to
 /// `BattleViewModelProtocol`, so this view renders the view model's
 /// `BattleStage` (state, log, animator cues) and forwards move taps and
-/// items picked from the bag.
+/// items picked from the bag. A battle that supports a rematch passes
+/// `rematch` too.
 ///
 /// High-frequency animator reads are pushed down into `BattleArena`,
 /// `ThrownItemLayer` and the battle haptics (`battleFeedback`), each in
@@ -22,6 +23,9 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
     @State private var spriteFrames: [Side: CGRect] = [:]
     @State private var bagFrame: CGRect?
     @State var viewModel: ViewModel
+    /// Offers a rematch once the battle is over; `nil` for battles that
+    /// can't have one (a battle between two devices).
+    var rematch: (any BattleRematching)?
 
     var body: some View {
         content
@@ -81,7 +85,7 @@ private extension BattleView {
             HStack(spacing: GridLayout.two.spacing) {
                 moveGrid(state: state)
                     .frame(maxWidth: .infinity)
-                if viewModel.stage.winner == nil, !savedBag.isEmpty {
+                if !savedBag.isEmpty {
                     bagColumn
                 }
             }
@@ -134,13 +138,13 @@ private extension BattleView {
         .animation(DesignKit.Animation.Primitive.easeInOut20, value: viewModel.stage.itemUsesLeft)
     }
 
-    /// Only battles that support it (`BattleRematching`), once they're over.
+    /// Only battles that support it (`rematch`), once they're over.
     var canRestart: Bool {
-        (viewModel as? any BattleRematching)?.canRestart ?? false
+        rematch?.canRestart ?? false
     }
 
     func restart() {
-        guard let rematch = viewModel as? any BattleRematching else { return }
+        guard let rematch else { return }
         Task { await rematch.restart() }
     }
 

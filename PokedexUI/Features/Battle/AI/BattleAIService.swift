@@ -1,17 +1,5 @@
 import PokeBattleKit
 
-/// Debug-only AI logging. Compiles to nothing in release builds.
-@inline(__always)
-func aiLog(_ message: @autoclosure () -> String) {
-    #if DEBUG
-    print("[AI] \(message())")
-    #endif
-}
-
-private func hpPct(_ c: Combatant) -> Int {
-    Int(Double(c.currentHP) / Double(max(1, c.maxHP)) * 100)
-}
-
 /// The AI opponent's decisions, one protocol per screen that asks: the
 /// battle picks moves, the fighter picker fighters, the loadout screen
 /// loadouts. Decisions take the `difficulty` to play at, so the player's
@@ -118,7 +106,10 @@ extension BattleAIService: MoveChoosing, FighterChoosing, LoadoutChoosing {
             pick: pick, attacker: attacker, defender: scouted,
             moves: moves, typeChart: typeChart, fallback: fallback
         )
-        aiLog("Turn \(turnNumber) (\(difficulty)): \(attacker.name) \(hpPct(attacker))% vs \(defender.name) \(hpPct(defender))% -> \(final.name)\(final.name != pick.name ? " (adjusted from \(pick.name))" : "")")
+        AIDebugLog.log(.move(
+            turn: turnNumber, difficulty: difficulty, attacker: attacker, defender: defender,
+            pick: final.name, adjustedFrom: final.name != pick.name ? pick.name : nil
+        ))
         return final
     }
 
@@ -136,7 +127,7 @@ extension BattleAIService: MoveChoosing, FighterChoosing, LoadoutChoosing {
         ) else { return nil }
         recentFighters[opponent.id] = Array((recent + [pick.id]).suffix(recentFighterMemory))
         let chance = MatchmakingStrategy.predictedWinChance(of: pick, against: opponent)
-        aiLog("Fighter vs \(opponent.name) (\(Int(opponent.strength))): \(pick.name) (\(Int(pick.strength))), predicted win chance \(Int(chance * 100))%")
+        AIDebugLog.log(.fighter(pick, against: opponent, winChance: chance))
         return pick.id
     }
 
@@ -152,7 +143,7 @@ extension BattleAIService: MoveChoosing, FighterChoosing, LoadoutChoosing {
             picks: LoadoutStrategy.heuristicPick(fighter: fighter, opponent: opponent, moves: moves, typeChart: typeChart),
             pool: moves, fighter: fighter, opponent: opponent, typeChart: typeChart, difficulty: difficulty
         )
-        aiLog("Loadout for \(fighter.name) vs \(opponent.name) (\(difficulty)): \(picks.map(\.name).joined(separator: ", "))")
+        AIDebugLog.log(.loadout(picks, fighter: fighter, opponent: opponent, difficulty: difficulty))
         return picks
     }
 }

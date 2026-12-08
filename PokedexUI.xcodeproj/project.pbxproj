@@ -58,6 +58,7 @@
 		D58F9B032E1FC82800BB2D36 /* ItemListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58F9B022E1FC82800BB2D36 /* ItemListView.swift */; };
 		D5942DCB3082135600AC6A0B /* Animation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5942DCA3082135600AC6A0B /* Animation.swift */; };
 		D5A1C00000000000000000A1 /* BattleAIDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A1C00000000000000000B1 /* BattleAIDriver.swift */; };
+		D5BA600000000000000000C3 /* AIDebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000C2 /* AIDebugLog.swift */; };
 		D5A1C00000000000000000A2 /* SpriteColorResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A1C00000000000000000B2 /* SpriteColorResolver.swift */; };
 		D5B0CAFE2FC2000000000102 /* APIItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B0CAFE2FC2000000000101 /* APIItem.swift */; };
 		D5B0CAFE2FC2000000000104 /* ItemModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B0CAFE2FC2000000000103 /* ItemModels.swift */; };
@@ -109,6 +110,7 @@
 		D5DA000000000000000000A3 /* MultipeerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DA000000000000000000B3 /* MultipeerService.swift */; };
 		D5DA000000000000000000C1 /* MultiplayerBattleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DA000000000000000000D1 /* MultiplayerBattleViewModel.swift */; };
 		D5DA000000000000000000C2 /* MultiplayerSetupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DA000000000000000000D2 /* MultiplayerSetupViewModel.swift */; };
+		D5BA600000000000000000C5 /* NearbyTrainers.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000C4 /* NearbyTrainers.swift */; };
 		D5DA000000000000000000C3 /* MultiplayerSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DA000000000000000000D3 /* MultiplayerSetupView.swift */; };
 		D5E0000000000000000000C1 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E0000000000000000000C2 /* AppContainer.swift */; };
 		D5E0000000000000000000C3 /* AppContainerKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E0000000000000000000C4 /* AppContainerKey.swift */; };
@@ -123,7 +125,25 @@
 		D5E0000000000000000000F1 /* BattleLogFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E0000000000000000000F0 /* BattleLogFeed.swift */; };
 		D5E00000000000000000F5F6 /* MoveSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000F5F7 /* MoveSelection.swift */; };
 		D5F41B762E256D5A000341D3 /* ItemRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5F41B752E256D5A000341D3 /* ItemRowView.swift */; };
+		D5BA600000000000000000B0 /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F0 /* Fixtures.swift */; };
+		D5BA600000000000000000B1 /* TestDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F1 /* TestDoubles.swift */; };
+		D5BA600000000000000000B2 /* BattleCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F2 /* BattleCatalogTests.swift */; };
+		D5BA600000000000000000B3 /* AIDebugLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F3 /* AIDebugLogTests.swift */; };
+		D5BA600000000000000000B4 /* BattleAIDriverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F4 /* BattleAIDriverTests.swift */; };
+		D5BA600000000000000000B5 /* NearbyTrainersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F5 /* NearbyTrainersTests.swift */; };
+		D5BA600000000000000000B6 /* BattleStageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F6 /* BattleStageTests.swift */; };
+		D5BA600000000000000000B7 /* BattleViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F7 /* BattleViewModelTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D5BA600000000000000000DE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9396D22E273EBBED00AF0C94 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9396D235273EBBED00AF0C94;
+			remoteInfo = PokedexUI;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		D5BA60000000000000000052 /* BattleStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleStage.swift; sourceTree = "<group>"; };
@@ -177,6 +197,7 @@
 		D58F9B022E1FC82800BB2D36 /* ItemListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListView.swift; sourceTree = "<group>"; };
 		D5942DCA3082135600AC6A0B /* Animation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Animation.swift; sourceTree = "<group>"; };
 		D5A1C00000000000000000B1 /* BattleAIDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleAIDriver.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000C2 /* AIDebugLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIDebugLog.swift; sourceTree = "<group>"; };
 		D5A1C00000000000000000B2 /* SpriteColorResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteColorResolver.swift; sourceTree = "<group>"; };
 		D5B0CAFE2FC2000000000101 /* APIItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIItem.swift; sourceTree = "<group>"; };
 		D5B0CAFE2FC2000000000103 /* ItemModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemModels.swift; sourceTree = "<group>"; };
@@ -228,6 +249,7 @@
 		D5DA000000000000000000B3 /* MultipeerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipeerService.swift; sourceTree = "<group>"; };
 		D5DA000000000000000000D1 /* MultiplayerBattleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerBattleViewModel.swift; sourceTree = "<group>"; };
 		D5DA000000000000000000D2 /* MultiplayerSetupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerSetupViewModel.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000C4 /* NearbyTrainers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyTrainers.swift; sourceTree = "<group>"; };
 		D5DA000000000000000000D3 /* MultiplayerSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerSetupView.swift; sourceTree = "<group>"; };
 		D5E0000000000000000000C2 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		D5E0000000000000000000C4 /* AppContainerKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainerKey.swift; sourceTree = "<group>"; };
@@ -242,6 +264,15 @@
 		D5E0000000000000000000F0 /* BattleLogFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleLogFeed.swift; sourceTree = "<group>"; };
 		D5E00000000000000000F5F7 /* MoveSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveSelection.swift; sourceTree = "<group>"; };
 		D5F41B752E256D5A000341D3 /* ItemRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRowView.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000D0 /* PokedexUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PokedexUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5BA600000000000000000F0 /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F1 /* TestDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDoubles.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F2 /* BattleCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleCatalogTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F3 /* AIDebugLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIDebugLogTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F4 /* BattleAIDriverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleAIDriverTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F5 /* NearbyTrainersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyTrainersTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F6 /* BattleStageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleStageTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F7 /* BattleViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleViewModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -254,6 +285,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D5BA600000000000000000DB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -262,6 +300,7 @@
 			children = (
 				D5864DCB2FBB4AAE00BEEA3F /* PokedexIcon.icon */,
 				9396D238273EBBED00AF0C94 /* PokedexUI */,
+				D5BA600000000000000000D9 /* PokedexUITests */,
 				9396D237273EBBED00AF0C94 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -270,6 +309,7 @@
 			isa = PBXGroup;
 			children = (
 				9396D236273EBBED00AF0C94 /* PokedexUI.app */,
+				D5BA600000000000000000D0 /* PokedexUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -354,6 +394,7 @@
 			children = (
 				D5B0CAFE2FC2000000000124 /* BattleAIService.swift */,
 				D5A1C00000000000000000B1 /* BattleAIDriver.swift */,
+				D5BA600000000000000000C2 /* AIDebugLog.swift */,
 			);
 			path = AI;
 			sourceTree = "<group>";
@@ -407,6 +448,7 @@
 			children = (
 				D5DA000000000000000000D1 /* MultiplayerBattleViewModel.swift */,
 				D5DA000000000000000000D2 /* MultiplayerSetupViewModel.swift */,
+				D5BA600000000000000000C4 /* NearbyTrainers.swift */,
 				D5DA000000000000000000D3 /* MultiplayerSetupView.swift */,
 				D58900BF308252D500C96B56 /* MultiplayerHandshake.swift */,
 			);
@@ -603,6 +645,21 @@
 			path = Subviews;
 			sourceTree = "<group>";
 		};
+		D5BA600000000000000000D9 /* PokedexUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D5BA600000000000000000F0 /* Fixtures.swift */,
+				D5BA600000000000000000F1 /* TestDoubles.swift */,
+				D5BA600000000000000000F2 /* BattleCatalogTests.swift */,
+				D5BA600000000000000000F3 /* AIDebugLogTests.swift */,
+				D5BA600000000000000000F4 /* BattleAIDriverTests.swift */,
+				D5BA600000000000000000F5 /* NearbyTrainersTests.swift */,
+				D5BA600000000000000000F6 /* BattleStageTests.swift */,
+				D5BA600000000000000000F7 /* BattleViewModelTests.swift */,
+			);
+			path = PokedexUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -627,6 +684,24 @@
 			productReference = 9396D236273EBBED00AF0C94 /* PokedexUI.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D5BA600000000000000000DD /* PokedexUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D5BA600000000000000000EB /* Build configuration list for PBXNativeTarget "PokedexUITests" */;
+			buildPhases = (
+				D5BA600000000000000000DA /* Sources */,
+				D5BA600000000000000000DB /* Frameworks */,
+				D5BA600000000000000000DC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D5BA600000000000000000DF /* PBXTargetDependency */,
+			);
+			name = PokedexUITests;
+			productName = PokedexUITests;
+			productReference = D5BA600000000000000000D0 /* PokedexUITests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -639,6 +714,10 @@
 				TargetAttributes = {
 					9396D235273EBBED00AF0C94 = {
 						CreatedOnToolsVersion = 13.0;
+					};
+					D5BA600000000000000000DD = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 9396D235273EBBED00AF0C94;
 					};
 				};
 			};
@@ -660,6 +739,7 @@
 			projectRoot = "";
 			targets = (
 				9396D235273EBBED00AF0C94 /* PokedexUI */,
+				D5BA600000000000000000DD /* PokedexUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -675,6 +755,13 @@
 				D55D58092E204B80008F1B16 /* pixelmix.ttf in Resources */,
 				D5864DCC2FBB4AAE00BEEA3F /* PokedexIcon.icon in Resources */,
 				D58900BA3082498900C96B56 /* Localizable.stringsdict in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5BA600000000000000000DC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -727,6 +814,7 @@
 				D5BA12062E70000000000046 /* BattleViewModel.swift in Sources */,
 				D5BA12172E70000000000057 /* BattleAnimator.swift in Sources */,
 				D5A1C00000000000000000A1 /* BattleAIDriver.swift in Sources */,
+				D5BA600000000000000000C3 /* AIDebugLog.swift in Sources */,
 				D5A1C00000000000000000A2 /* SpriteColorResolver.swift in Sources */,
 				D5BA12192E70000000000059 /* BattleLogFormatter.swift in Sources */,
 				D5BA13082E70000000000301 /* BattleSetupViewModel.swift in Sources */,
@@ -790,13 +878,37 @@
 				D5DA000000000000000000A3 /* MultipeerService.swift in Sources */,
 				D5DA000000000000000000C1 /* MultiplayerBattleViewModel.swift in Sources */,
 				D5DA000000000000000000C2 /* MultiplayerSetupViewModel.swift in Sources */,
+				D5BA600000000000000000C5 /* NearbyTrainers.swift in Sources */,
 				D5942DCB3082135600AC6A0B /* Animation.swift in Sources */,
 				D58900B4308247FC00C96B56 /* Localization.swift in Sources */,
 				D5DA000000000000000000C3 /* MultiplayerSetupView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D5BA600000000000000000DA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D5BA600000000000000000B0 /* Fixtures.swift in Sources */,
+				D5BA600000000000000000B1 /* TestDoubles.swift in Sources */,
+				D5BA600000000000000000B2 /* BattleCatalogTests.swift in Sources */,
+				D5BA600000000000000000B3 /* AIDebugLogTests.swift in Sources */,
+				D5BA600000000000000000B4 /* BattleAIDriverTests.swift in Sources */,
+				D5BA600000000000000000B5 /* NearbyTrainersTests.swift in Sources */,
+				D5BA600000000000000000B6 /* BattleStageTests.swift in Sources */,
+				D5BA600000000000000000B7 /* BattleViewModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D5BA600000000000000000DF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9396D235273EBBED00AF0C94 /* PokedexUI */;
+			targetProxy = D5BA600000000000000000DE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		9396D242273EBBEE00AF0C94 /* Debug */ = {
@@ -1011,6 +1123,50 @@
 			};
 			name = Release;
 		};
+		D5BA600000000000000000E9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = V39999UVRP;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.viktorgidlof.Pokedex-UITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PokedexUI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PokedexUI";
+			};
+			name = Debug;
+		};
+		D5BA600000000000000000EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = V39999UVRP;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.viktorgidlof.Pokedex-UITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PokedexUI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PokedexUI";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1032,6 +1188,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		D5BA600000000000000000EB /* Build configuration list for PBXNativeTarget "PokedexUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D5BA600000000000000000E9 /* Debug */,
+				D5BA600000000000000000EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -1040,7 +1205,7 @@
 			repositoryURL = "https://github.com/brillcp/pokebattlekit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.5;
+				minimumVersion = 0.2.6;
 			};
 		};
 		D57366012E2114C100FE4ED0 /* XCRemoteSwiftPackageReference "Networking" */ = {

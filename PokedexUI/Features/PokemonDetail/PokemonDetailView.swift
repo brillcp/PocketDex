@@ -70,7 +70,7 @@ struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
             }
         }
         .navigationDestination(item: $battleLaunch) { launch in
-            BattleView(viewModel: launch.viewModel)
+            BattleView(viewModel: launch.viewModel, rematch: launch.viewModel)
         }
         .navigationDestination(item: $selectedType) { typeName in
             TypePokemonListView(typeName: typeName)

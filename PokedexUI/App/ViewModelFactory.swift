@@ -101,7 +101,11 @@ extension ViewModelFactory {
             trainer: trainer,
             makeBattle: multiplayerBattle
         )
-        return MultiplayerSetupViewModel(multipeer: container.multipeerService, handshake: handshake)
+        return MultiplayerSetupViewModel(
+            multipeer: container.multipeerService,
+            nearby: NearbyTrainers(discovery: container.multipeerService),
+            handshake: handshake
+        )
     }
 
     @MainActor

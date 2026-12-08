@@ -42,8 +42,7 @@ final class BattleAIDriver {
             typeChart: typeChart,
             difficulty: difficulty
         ) {
-            let ai = state.opponent
-            aiLog("Item (\(difficulty)): \(ai.name) \(ai.currentHP)/\(ai.maxHP) HP, \(ai.status.displayName) -> \(item.name)")
+            AIDebugLog.log(.item(item, user: state.opponent, difficulty: difficulty))
             return .item(item)
         }
         let move = await nextOpponentMove(

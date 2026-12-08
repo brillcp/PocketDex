@@ -34,11 +34,11 @@ struct MultiplayerSetupView: View {
                 }
                 .alert(
                     "multiplayer.invite.title",
-                    isPresented: $viewModel.isShowingInvitation,
-                    presenting: viewModel.pendingInvitation
+                    isPresented: $viewModel.nearby.isShowingInvitation,
+                    presenting: viewModel.nearby.pendingInvitation
                 ) { _ in
                     Button("multiplayer.invite.accept", role: .confirm, action: viewModel.acceptInvitation)
-                    Button("multiplayer.invite.decline", role: .cancel, action: viewModel.declineInvitation)
+                    Button("multiplayer.invite.decline", role: .cancel, action: viewModel.nearby.declineInvitation)
                 } message: { invite in
                     Text(
                         "multiplayer.invite.message \(invite.peerName)"
@@ -66,7 +66,7 @@ private struct MultiplayerDiscoveryView: View {
 
     var body: some View {
         Group {
-            if viewModel.discoveredPeers.isEmpty {
+            if viewModel.nearby.peers.isEmpty {
                 VStack(spacing: DesignKit.Spacing.Primitive.s16) {
                     Spacer()
                     if viewModel.phase == .connecting {
@@ -91,8 +91,8 @@ private struct MultiplayerDiscoveryView: View {
                             .font(.pixel12)
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
-                        ForEach(viewModel.discoveredPeers) { peer in
-                            let isInvited = viewModel.invitedPeer == peer
+                        ForEach(viewModel.nearby.peers) { peer in
+                            let isInvited = viewModel.nearby.invitedPeer == peer
                             Button {
                                 viewModel.invite(peer)
                             } label: {

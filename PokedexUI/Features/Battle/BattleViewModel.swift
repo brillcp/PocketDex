@@ -122,7 +122,7 @@ final class BattleViewModel {
         self.opponentID    = opponent.id
         self.initialState  = initialState
         self.stage         = stage
-        aiLog("Bags: player \(initialState.playerBag.counts), opponent \(initialState.opponentBag.counts), limit \(initialState.itemUseLimit.map { "\($0)" } ?? "none")")
+        AIDebugLog.log(.bags(initialState))
         // Read without trapping: if the battle catalogue hasn't loaded, the
         // battle can't start and says so instead of crashing.
         if let chart = services.catalog.typeChart {
