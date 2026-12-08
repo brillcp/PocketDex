@@ -9,6 +9,13 @@
 "battle.bag.usesLeft %lld" = "%lld items left this battle";
 
 /** Battle Log **/
+"battleLog.ballShook" = "%@";
+"battleLog.ballShook.none" = "The ball didn't move...";
+"battleLog.ballShook.shake" = "Shake...";
+"battleLog.brokeFree" = "Oh no! %1$@ %2$@";
+"battleLog.brokeFree.highlight" = "broke free!";
+"battleLog.caught" = "%1$@ %2$@ was caught!";
+"battleLog.caught.highlight" = "Gotcha!";
 "battleLog.condition" = "%1$@ is %2$@";
 "battleLog.condition.fastAsleep" = "fast asleep";
 "battleLog.condition.frozenSolid" = "frozen solid";
@@ -48,6 +55,8 @@
 "battleLog.superEffective" = " (super effective)";
 "battleLog.thawed" = "%1$@ %2$@";
 "battleLog.thawed.highlight" = "thawed out";
+"battleLog.threwBall.opponent" = "Foe threw %1$@ at %2$@";
+"battleLog.threwBall.player" = "You threw %1$@ at %2$@";
 "battleLog.used" = "%1$@ used %2$@";
 "battleLog.usedItem.opponent" = "Foe used %1$@ on %2$@";
 "battleLog.usedItem.player" = "You used %1$@ on %2$@";

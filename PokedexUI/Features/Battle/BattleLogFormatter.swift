@@ -48,8 +48,19 @@ struct BattleLogFormatter {
         case .used(let side, let moveName):
             return line("battleLog.used", nameAttr(side), bold(moveName))
         case .usedItem(let side, let itemName):
+            if BattleItem.named(itemName)?.isBall == true {
+                let key = side == .player ? "battleLog.threwBall.player" : "battleLog.threwBall.opponent"
+                return line(key, bold(itemName.pretty), nameAttr(side.opposite))
+            }
             let key = side == .player ? "battleLog.usedItem.player" : "battleLog.usedItem.opponent"
             return line(key, bold(itemName.pretty), nameAttr(side))
+        case .ballShook(_, let count):
+            guard count > 0 else { return line("battleLog.ballShook.none") }
+            return line("battleLog.ballShook", bold(Array(repeating: Localized("battleLog.ballShook.shake"), count: count).joined(separator: " ")))
+        case .caught(let side):
+            return line("battleLog.caught", colored(Localized("battleLog.caught.highlight"), .green), nameAttr(side))
+        case .brokeFree(let side):
+            return line("battleLog.brokeFree", nameAttr(side), colored(Localized("battleLog.brokeFree.highlight"), Color.pokedexRed))
         case .statusCured(let side, let status):
             return line("battleLog.statusCured", nameAttr(side), colored(status.displayName, statusColor(status)))
         case .missed(let side):

@@ -80,6 +80,9 @@ extension PokemonViewModel {
 extension PokemonViewModel: PokemonData {
     /// The raw weight, for weight-based moves (`weight` is the display text).
     var weightInHectograms: Int? { pokemon.weight }
+    /// For catching it in a wild battle; `nil` when the species data is
+    /// missing (stored as 0).
+    var captureRate: Int? { pokemon.captureRate > 0 ? pokemon.captureRate : nil }
 }
 
 extension PokemonViewModel: Hashable {

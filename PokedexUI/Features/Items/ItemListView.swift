@@ -39,7 +39,7 @@ struct ItemListView<ViewModel: ItemListViewModelProtocol>: View {
                 NavigationStack {
                     MyBagView()
                 }
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.large])
             }
         }
     }

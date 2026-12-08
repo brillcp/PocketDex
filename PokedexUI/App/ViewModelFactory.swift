@@ -81,9 +81,11 @@ extension ViewModelFactory {
             playerMoves: playerMoves,
             opponentMoves: opponentMoves,
             playerBag: myBag(),
+            wild: wildEncounter(with: opponent),
             difficulty: difficulty,
             aiService: container.battleAI,
-            services: container.battleServices
+            services: container.battleServices,
+            onCatch: markCaught
         )
     }
 
@@ -123,6 +125,24 @@ private extension ViewModelFactory {
     /// the same container in the scene, so it's the views' `modelContext`.
     @MainActor
     var modelContext: ModelContext { container.modelContainer.mainContext }
+
+    /// A battle against the AI is a wild encounter: night is 20:00-06:00 on
+    /// the device clock (Dusk Ball), and a species caught before helps the
+    /// Repeat Ball.
+    @MainActor
+    func wildEncounter(with opponent: PokemonViewModel) -> WildEncounter {
+        let hour = Calendar.current.component(.hour, from: .now)
+        return WildEncounter(isNight: hour < 6 || hour >= 20, caughtBefore: opponent.pokemon.isCaught)
+    }
+
+    /// Marks the Pokémon with `id` as caught in the Pokédex.
+    @MainActor
+    func markCaught(_ id: Int) {
+        let descriptor = FetchDescriptor<Pokemon>(predicate: #Predicate { $0.id == id })
+        guard let pokemon = try? modelContext.fetch(descriptor).first else { return }
+        pokemon.isCaught = true
+        try? modelContext.save()
+    }
 
     /// "My bag", as the bag a battle starts with.
     @MainActor

@@ -6,9 +6,11 @@ import PokeBattleKit
 /// The `...Tick` counters are triggers, not values: bumping one fires a
 /// one-shot effect even when the same amount repeats. `shakeTick` animates
 /// `ShakeEffect` through one full wave and drives hit haptics; `damageTick`
-/// gives each damage `FloatingValuePopup` a fresh identity so it replays.
+/// gives each damage `FloatingValuePopup` a fresh identity so it replays;
+/// `wiggleTick` wiggles the sprite when an item lands on it (no haptics).
 struct SideCues: Equatable {
     var shakeTick: Int = 0
+    var wiggleTick: Int = 0
     var damageAmount: Int?
     var damageTick: Int = 0
     var color: Color?
@@ -30,6 +32,15 @@ final class BattleAnimator {
     var playerCues:   SideCues = SideCues()
     var opponentCues: SideCues = SideCues()
     var attackTick: Int = 0
+    /// The item flying to (or, for a Poké Ball, resting on) a combatant.
+    var thrownItem: ThrownItem?
+    /// The side pulled into a Poké Ball; its sprite is hidden.
+    var capturedSide: Side?
+    /// Wobbles the resting Poké Ball once per bump.
+    var ballShakeTick: Int = 0
+
+    /// How long a thrown item takes to land.
+    static let throwDuration: Duration = .milliseconds(550)
 
     func cues(for side: Side) -> SideCues {
         side == .player ? playerCues : opponentCues
@@ -49,6 +60,8 @@ final class BattleAnimator {
         attackingSide = nil
         faintedSide = nil
         hasEntered = false
+        thrownItem = nil
+        capturedSide = nil
         playerCues.damageAmount = nil
         opponentCues.damageAmount = nil
     }
@@ -85,6 +98,45 @@ final class BattleAnimator {
         try? await Task.sleep(for: .milliseconds(450))
     }
 
+    /// An item thrown from `side`'s trainer: onto its own Pokémon (which
+    /// then wiggles), or for a Poké Ball onto the opponent, which is pulled
+    /// into the ball.
+    func playItemThrow(side: Side, itemName: String) async {
+        let isBall = BattleItem.named(itemName)?.isBall == true
+        let target = isBall ? side.opposite : side
+        thrownItem = ThrownItem(itemName: itemName, isBall: isBall, from: side, to: target)
+        try? await Task.sleep(for: Self.throwDuration + .milliseconds(50))
+        if isBall {
+            withAnimation(DesignKit.Animation.Primitive.easeOut25) { capturedSide = target }
+            try? await Task.sleep(for: .milliseconds(350))
+        } else {
+            withAnimation(DesignKit.Animation.Primitive.easeOut20) { thrownItem = nil }
+            mutateCues(target) { $0.wiggleTick += 1 }
+            try? await Task.sleep(for: .milliseconds(450))
+        }
+    }
+
+    /// The resting ball wobbles `count` times.
+    func playBallShakes(_ count: Int) async {
+        guard count > 0 else {
+            try? await Task.sleep(for: .milliseconds(300))
+            return
+        }
+        for _ in 0..<count {
+            ballShakeTick += 1
+            try? await Task.sleep(for: .milliseconds(600))
+        }
+    }
+
+    /// The Pokémon pops back out and the ball is gone.
+    func playBreakFree() async {
+        withAnimation(DesignKit.Animation.Primitive.spring35d50) {
+            capturedSide = nil
+            thrownItem = nil
+        }
+        try? await Task.sleep(for: .milliseconds(300))
+    }
+
     func postDamage(side: Side, amount: Int) {
         guard amount > 0 else { return }
         mutateCues(side) {
@@ -105,8 +157,28 @@ final class BattleAnimator {
             await playRecoil(side: side, amount: amount)
         case .fainted(let side):
             await playFaint(side: side)
+        case .usedItem(let side, let itemName):
+            await playItemThrow(side: side, itemName: itemName)
+        case .ballShook(_, let count):
+            await playBallShakes(count)
+        case .brokeFree:
+            await playBreakFree()
         default:
             break
         }
     }
+}
+
+/// An item on its way from a trainer to a combatant. A fresh `id` per
+/// throw, so its view replays the throw.
+struct ThrownItem: Equatable, Identifiable {
+    let id = UUID()
+    /// PokeAPI name, for the sprite.
+    let itemName: String
+    /// A Poké Ball, thrown by the Pokémon at the opponent.
+    let isBall: Bool
+    /// The side whose trainer threw it.
+    let from: Side
+    /// The combatant it lands on.
+    let to: Side
 }

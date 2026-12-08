@@ -49,10 +49,13 @@ extension BattleViewModelProtocol {
     var playerBag: BattleBag { state?.playerBag ?? .empty }
 
     /// Whether an item can be used right now: a move could be chosen, this
-    /// isn't a recharge turn, and the battle's item limit isn't reached.
+    /// isn't a recharge turn, and there are item uses left or a wild
+    /// opponent to throw a Poké Ball at (balls don't count toward the
+    /// limit).
     var canUseItem: Bool {
         guard canSelectMove, let state else { return false }
-        return !state.player.mustRecharge && state.itemUsesLeft(for: .player) != 0
+        return !state.player.mustRecharge
+            && (state.itemUsesLeft(for: .player) != 0 || state.canCatch(by: .player))
     }
 
     /// Items the player may still use this battle; `nil` with no limit.
@@ -87,6 +90,10 @@ final class BattleViewModel {
     private let spriteColors:   SpriteColorResolver
     private let eventPlayer:    BattleEventPlayer
     private let difficulty:     Difficulty
+    /// Records a catch of the opponent in the Pokédex, by Pokémon id.
+    private let onCatch:        @MainActor (Int) -> Void
+    /// The opponent was caught, so there's no one left to rematch.
+    private var opponentCaught = false
     private(set) var typeChart: TypeChart?
 
     let playerPokemon:   PokemonViewModel
@@ -112,9 +119,11 @@ final class BattleViewModel {
         playerMoves: [Move],
         opponentMoves: [Move],
         playerBag: BattleBag,
+        wild: WildEncounter?,
         difficulty: Difficulty,
         aiService: any MoveChoosing,
-        services: BattleServices
+        services: BattleServices,
+        onCatch: @escaping @MainActor (Int) -> Void
     ) {
         self.playerPokemon   = player
         self.opponentPokemon = opponent
@@ -123,6 +132,7 @@ final class BattleViewModel {
         self.opponentMoves   = opponentMoves
         self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
         self.difficulty      = difficulty
+        self.onCatch         = onCatch
         self.spriteColors    = SpriteColorResolver(
             spriteLoader: services.spriteLoader,
             imageColorAnalyzer: services.imageColorAnalyzer
@@ -160,7 +170,8 @@ final class BattleViewModel {
             opponent: o,
             playerBag: playerBag,
             opponentBag: ItemStrategy.bag(for: difficulty),
-            itemUseLimit: services.rules.itemsPerBattle
+            itemUseLimit: services.rules.itemsPerBattle,
+            wild: wild
         )
         self.initialState = initialState
         self.state = initialState
@@ -207,7 +218,8 @@ extension BattleViewModel: BattleViewModelProtocol {
         await play(.item(item))
     }
 
-    var canRestart: Bool { winner != nil && !isResolvingTurn && typeChart != nil }
+    /// Not after a catch: the opponent is in a Poké Ball now.
+    var canRestart: Bool { winner != nil && !isResolvingTurn && typeChart != nil && !opponentCaught }
 
     func restart() async {
         guard canRestart, let typeChart else { return }
@@ -257,7 +269,16 @@ private extension BattleViewModel {
         if case .move(let move) = action {
             aiDriver.recordPlayerUsed(move.name, in: events)
         }
+        if events.contains(where: Self.isOpponentCaught) {
+            opponentCaught = true
+            onCatch(opponentPokemon.id)
+        }
         isResolvingTurn = false
+    }
+
+    static func isOpponentCaught(_ event: Event) -> Bool {
+        if case .caught(.opponent) = event { return true }
+        return false
     }
 
     /// An item from the opponent's bag if `ItemStrategy` picks one, judged

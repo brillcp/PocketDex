@@ -119,6 +119,13 @@ private struct PokedexGridItem: View {
                 )
             }
         }
+        .overlay(alignment: .topLeading) {
+            if pokemon.isCaught {
+                SpriteImage(url: CaughtBadge.spriteURL, style: .plain)
+                    .frame(width: DesignKit.Spacing.Primitive.s24, height: DesignKit.Spacing.Primitive.s24)
+                    .padding(DesignKit.Spacing.Primitive.s4)
+            }
+        }
         .overlay {
             Rectangle()
                 .strokeBorder(.white, lineWidth: 3)
@@ -127,6 +134,11 @@ private struct PokedexGridItem: View {
         .font(.pixel12)
         .matchedTransitionSource(id: pokemon.id, in: namespace)
     }
+}
+
+/// The Poké Ball shown on a caught Pokémon's cell.
+enum CaughtBadge {
+    static let spriteURL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
 }
 
 /// Id pill and name overlaid on the sprite cell.

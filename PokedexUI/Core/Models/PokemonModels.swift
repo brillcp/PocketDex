@@ -5,7 +5,8 @@ import SwiftData
 /// Persistence-only: network payloads decode into `PokemonDTO` and
 /// `PokedexStore` builds these rows on its background context, so model
 /// instances never cross actors. The UI reads them on the main context;
-/// `isBookmarked` is the only field the app changes after import.
+/// `isBookmarked` and `isCaught` are the only fields the app changes after
+/// import.
 ///
 /// The inline defaults let SwiftData's automatic migration fill in fields
 /// for rows stored before those fields existed.
@@ -16,6 +17,8 @@ final class Pokemon {
     var weight: Int
     var height: Int
     var isBookmarked: Bool = false
+    /// Caught with a Poké Ball in a wild battle.
+    var isCaught: Bool = false
     var cries: Cries
     var sprite: Sprite
     var abilities: [Ability]

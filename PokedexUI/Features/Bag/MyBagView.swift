@@ -13,6 +13,7 @@ enum MyBag {
 /// live, so an item leaves the list (animated) when its last one is
 /// removed. Items are added from the item lists, not here.
 struct MyBagView: View {
+    @Environment(\.dismiss) private var dismiss
     @Query(sort: \BagItem.itemName) private var bag: [BagItem]
 
     var body: some View {
@@ -33,11 +34,20 @@ struct MyBagView: View {
             }
         }
         .applyPokedexStyling(title: MyBag.title)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .cancel, action: close)
+            }
+        }
     }
 }
 
 // MARK: - Private
 private extension MyBagView {
+    func close() {
+        dismiss()
+    }
+
     func cell(for entry: BagItem) -> some View {
         BagItemCard(itemName: entry.itemName) {
             BagCountControl(itemName: entry.itemName)

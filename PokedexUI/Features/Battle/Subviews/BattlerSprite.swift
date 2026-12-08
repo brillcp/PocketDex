@@ -1,7 +1,8 @@
 import SwiftUI
 import PokeBattleKit
 
-/// One combatant's animated sprite with lunge, shake, faint, and victory effects.
+/// One combatant's animated sprite with lunge, shake, faint, item wiggle,
+/// capture, and victory effects.
 ///
 /// Takes plain values (not the animator) so it only re-renders when its
 /// own side's cues change.
@@ -14,6 +15,9 @@ struct BattlerSprite: View {
     let shakeTick: Int
     let damageAmount: Int?
     let damageTick: Int
+    let wiggleTick: Int
+    /// Pulled into a Poké Ball: shrunk away until it breaks free.
+    let isCaptured: Bool
     let isWinner: Bool
 
     @State private var celebratingTilt: Double = 0
@@ -23,14 +27,26 @@ struct BattlerSprite: View {
             .frame(width: 160, height: 148)
         .modifier(ShakeEffect(progress: CGFloat(shakeTick)))
         .rotationEffect(.degrees(celebratingTilt))
+        .keyframeAnimator(initialValue: 0.0, trigger: wiggleTick) { content, angle in
+            content.rotationEffect(.degrees(angle), anchor: .bottom)
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(-10, duration: 0.08)
+                CubicKeyframe(10, duration: 0.12)
+                CubicKeyframe(-6, duration: 0.1)
+                CubicKeyframe(0, duration: 0.1)
+            }
+        }
+        .scaleEffect(isCaptured ? 0.1 : 1)
         .offset(
             x: lungeOffset.width + entryOffset,
             y: lungeOffset.height
         )
-        .opacity(isFainted ? 0 : 1)
+        .opacity(isFainted || isCaptured ? 0 : 1)
         .overlay(alignment: .top) { damagePopup }
         .animation(DesignKit.Animation.Primitive.spring35d50, value: shakeTick)
         .animation(DesignKit.Animation.Primitive.easeOut50, value: isFainted)
+        .animation(DesignKit.Animation.Primitive.easeOut25, value: isCaptured)
         .onChange(of: isWinner) { _, newValue in
             if newValue {
                 withAnimation(DesignKit.Animation.Primitive.bouncy35.repeatForever(autoreverses: true)) {

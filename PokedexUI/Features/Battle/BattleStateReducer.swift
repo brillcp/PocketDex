@@ -32,12 +32,14 @@ enum BattleStateReducer {
                 $0.toxicCounter = 0
             }
         case .usedItem(let side, let itemName):
+            // Poké Balls don't count toward the item limit.
+            let counts = BattleItem.named(itemName)?.isBall != true
             if side == .player {
                 state.playerBag.remove(itemName)
-                state.playerItemsUsed += 1
+                if counts { state.playerItemsUsed += 1 }
             } else {
                 state.opponentBag.remove(itemName)
-                state.opponentItemsUsed += 1
+                if counts { state.opponentItemsUsed += 1 }
             }
         case .thawed(let side):
             mutate(side, in: &state) { $0.status = Status.none }
@@ -46,7 +48,7 @@ enum BattleStateReducer {
         case .statChanged(let side, let stat, let delta):
             mutate(side, in: &state) { $0.applyStage(stat, delta: delta) }
         case .used, .missed, .fullyParalyzed, .fastAsleep, .frozenSolid, .recharging, .lostFocus,
-             .flinched, .failed, .hitCount, .fainted, .ended:
+             .flinched, .failed, .hitCount, .fainted, .ended, .ballShook, .caught, .brokeFree:
             break
         }
     }
