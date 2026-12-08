@@ -89,6 +89,9 @@ private extension BattleView {
                     bagColumn
                 }
             }
+            .disabled(!viewModel.canAct)
+            .opacity(viewModel.canAct ? 1 : Opacity.disabled)
+            .animation(DesignKit.Animation.Primitive.easeInOut20, value: viewModel.canAct)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .overlay {
@@ -132,9 +135,6 @@ private extension BattleView {
         } action: { frame in
             bagFrame = frame
         }
-        .disabled(!viewModel.canUseItem)
-        .opacity(viewModel.canUseItem ? 1 : Opacity.disabled)
-        .animation(DesignKit.Animation.Primitive.easeInOut20, value: viewModel.canUseItem)
         .animation(DesignKit.Animation.Primitive.easeInOut20, value: viewModel.stage.itemUsesLeft)
     }
 
@@ -157,11 +157,11 @@ private extension BattleView {
         Task { await viewModel.perform(.item(item)) }
     }
 
-    /// `MoveCell` is equatable, so only the enabled/disabled change during a
-    /// turn re-renders the cells.
+    /// `MoveCell` is equatable, so a turn doesn't re-render the cells. The
+    /// whole panel (moves and bag) is disabled together while the player
+    /// can't act.
     func moveGrid(state: BattleState) -> some View {
-        let disabled = !viewModel.canAct
-        return LazyVGrid(columns: GridLayout.two.layout, spacing: GridLayout.two.spacing) {
+        LazyVGrid(columns: GridLayout.two.layout, spacing: GridLayout.two.spacing) {
             ForEach(viewModel.stage.moves, id: \.name) { move in
                 Button {
                     Task { await viewModel.perform(.move(move)) }
@@ -169,12 +169,8 @@ private extension BattleView {
                     MoveCell(move: move, mode: .battle, effectiveness: viewModel.stage.effectiveness(for: move))
                         .equatable()
                 }
-                .disabled(disabled)
                 .sensoryFeedback(.impact(weight: .light), trigger: viewModel.stage.isResolvingTurn)
             }
         }
-        .disabled(disabled)
-        .opacity(disabled ? Opacity.disabled : 1)
-        .animation(DesignKit.Animation.Primitive.easeInOut20, value: disabled)
     }
 }
