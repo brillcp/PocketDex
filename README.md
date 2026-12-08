@@ -309,7 +309,7 @@ The guest reverses `.player`/`.opponent` in received events via `side.opposite` 
 
 - **Separate VM, not branching**: `MultiplayerBattleViewModel` conforms to `BattleViewModelProtocol` alongside `BattleViewModel`. `BattleView` renders either without knowing which one it has.
 - **Shared components**: `PokemonPickerGrid`, `PokemonSpriteCard`, `MoveLoadoutView`, `MovePickerGrid`, and `MoveSelection` (observable selection state class) are used by both single-player and multiplayer flows. `BattleStateReducer` handles state mutation for both battle VMs. Screen-level orchestration stays separate.
-- **Rematch reuses MC session**: no need to re-discover. Just exchange new `ChallengePayload`s.
+- **Rematch reuses the session**: once a battle is over, either player can ask for a rematch (`.rematch`). When both have asked, each device starts over from the opening state with the same Pokémon and moves and a fresh `PeerBattle`, so turn numbers start over on both sides.
 
 ---
 

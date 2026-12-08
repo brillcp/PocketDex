@@ -4,16 +4,26 @@ import PokeBattleKit
 /// Per-side animation cue bundle.
 ///
 /// The `...Tick` counters are triggers, not values: bumping one fires a
-/// one-shot effect even when the same amount repeats. `shakeTick` animates
-/// `ShakeEffect` through one full wave and drives hit haptics; `damageTick`
-/// gives each damage `FloatingValuePopup` a fresh identity so it replays;
-/// `wiggleTick` wiggles the sprite when an item lands on it (no haptics).
+/// one-shot effect even when the same value repeats. `shakeTick` animates
+/// `ShakeEffect` through one full wave and drives hit haptics; `popupTick`
+/// gives each `FloatingValuePopup` (damage, a heal, a stat change) a fresh
+/// identity so it replays; `wiggleTick` wiggles the sprite when an item
+/// lands on it (no haptics); `statusTick` flashes the sprite in
+/// `flashStatus`'s color.
 struct SideCues: Equatable {
     var shakeTick: Int = 0
     var wiggleTick: Int = 0
-    var damageAmount: Int?
-    var damageTick: Int = 0
+    var popup: SpritePopup?
+    var popupTick: Int = 0
+    var flashStatus: Status?
+    var statusTick: Int = 0
     var color: Color?
+}
+
+/// A label floating up from a sprite: "-42", "+20", "+1 ATK".
+struct SpritePopup: Equatable {
+    let text: String
+    let color: Color
 }
 
 /// How long the battle's animations take. The animator waits these out
@@ -112,8 +122,8 @@ final class BattleAnimator {
         hasEntered = false
         thrownItem = nil
         capturedSide = nil
-        playerCues.damageAmount = nil
-        opponentCues.damageAmount = nil
+        playerCues.popup = nil
+        opponentCues.popup = nil
     }
 
     func playEntrance() async {
@@ -190,14 +200,39 @@ final class BattleAnimator {
 
     func postDamage(side: Side, amount: Int) {
         guard amount > 0 else { return }
+        postPopup(SpritePopup(text: "-\(amount)", color: Color.pokedexRed), on: side)
+    }
+
+    func postHeal(side: Side, amount: Int) {
+        guard amount > 0 else { return }
+        postPopup(SpritePopup(text: "+\(amount)", color: .green), on: side)
+    }
+
+    /// "+1 ATK" in green for a rise, "-2 DEF" in red for a drop.
+    func postStatChange(side: Side, stat: String, delta: Int) {
+        guard delta != 0 else { return }
+        let change = delta > 0 ? "+\(delta)" : "\(delta)"
+        let color = delta > 0 ? Color.green : Color.pokedexRed
+        postPopup(SpritePopup(text: "\(change) \(Localized("battle.stat.\(stat)"))", color: color), on: side)
+    }
+
+    func postPopup(_ popup: SpritePopup, on side: Side) {
         mutateCues(side) {
-            $0.damageAmount = amount
-            $0.damageTick += 1
+            $0.popup = popup
+            $0.popupTick += 1
         }
     }
 
-    /// Route a `Event` to the matching animation cue. Events that
-    /// don't drive a sprite/HUD change (status text, etc.) no-op here.
+    /// The sprite flashes in the color of the status that just landed.
+    func flash(_ status: Status, on side: Side) {
+        mutateCues(side) {
+            $0.flashStatus = status
+            $0.statusTick += 1
+        }
+    }
+
+    /// Route a `Event` to the matching animation cue. Events that only add
+    /// a log line (misses, a status ticking, ...) no-op here.
     func play(_ event: Event) async {
         switch event {
         case .used(let side, _):
@@ -218,6 +253,12 @@ final class BattleAnimator {
             await playBallShakes(count)
         case .brokeFree:
             await playBreakFree()
+        case .healed(let side, let amount):
+            postHeal(side: side, amount: amount)
+        case .statChanged(let side, let stat, let delta):
+            postStatChange(side: side, stat: stat, delta: delta)
+        case .statusApplied(let side, let status):
+            flash(status, on: side)
         default:
             break
         }

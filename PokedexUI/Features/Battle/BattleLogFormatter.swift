@@ -62,7 +62,7 @@ struct BattleLogFormatter {
         case .brokeFree(let side):
             return line("battleLog.brokeFree", nameAttr(side), colored(Localized("battleLog.brokeFree.highlight"), Color.pokedexRed))
         case .statusCured(let side, let status):
-            return line("battleLog.statusCured", nameAttr(side), colored(status.displayName, statusColor(status)))
+            return line("battleLog.statusCured", nameAttr(side), colored(status.displayName, status.color))
         case .missed(let side):
             return line("battleLog.missed", nameAttr(side))
         case .damaged(let side, let amount, let effectiveness, let crit):
@@ -80,12 +80,12 @@ struct BattleLogFormatter {
             }
             return result
         case .statusApplied(let side, let status):
-            return line("battleLog.statusApplied", nameAttr(side), colored(status.displayName, statusColor(status)))
+            return line("battleLog.statusApplied", nameAttr(side), colored(status.displayName, status.color))
         case .statusTick(let side, let status, let amount):
             return line(
                 "battleLog.statusTick",
                 nameAttr(side),
-                colored(status.displayName, statusColor(status)),
+                colored(status.displayName, status.color),
                 colored("-\(amount)", Color.pokedexRed)
             )
         case .statChanged(let side, let stat, let delta):
@@ -105,15 +105,15 @@ struct BattleLogFormatter {
         case .wokeUp(let side):
             return line("battleLog.wokeUp", nameAttr(side))
         case .fastAsleep(let side):
-            return line("battleLog.condition", nameAttr(side), colored(Localized("battleLog.condition.fastAsleep"), statusColor(.sleep)))
+            return line("battleLog.condition", nameAttr(side), colored(Localized("battleLog.condition.fastAsleep"), Status.sleep.color))
         case .recharging(let side):
             return line("battleLog.recharging", nameAttr(side), colored(Localized("battleLog.recharging.highlight"), .gray))
         case .frozenSolid(let side):
-            return line("battleLog.condition", nameAttr(side), colored(Localized("battleLog.condition.frozenSolid"), statusColor(.freeze)))
+            return line("battleLog.condition", nameAttr(side), colored(Localized("battleLog.condition.frozenSolid"), Status.freeze.color))
         case .thawed(let side):
-            return line("battleLog.thawed", nameAttr(side), colored(Localized("battleLog.thawed.highlight"), statusColor(.freeze)))
+            return line("battleLog.thawed", nameAttr(side), colored(Localized("battleLog.thawed.highlight"), Status.freeze.color))
         case .fullyParalyzed(let side):
-            return line("battleLog.condition", nameAttr(side), colored(Localized("battleLog.condition.fullyParalyzed"), statusColor(.paralysis)))
+            return line("battleLog.condition", nameAttr(side), colored(Localized("battleLog.condition.fullyParalyzed"), Status.paralysis.color))
         case .lostFocus(let side):
             return line("battleLog.lostFocus", nameAttr(side), colored(Localized("battleLog.lostFocus.highlight"), .gray))
         case .flinched(let side):
@@ -154,6 +154,11 @@ struct BattleLogFormatter {
     /// Prompt shown when the peer has already committed and is waiting on us.
     func chooseMove() -> AttributedString {
         colored(Localized("battleLog.pickMove"), .yellow)
+    }
+
+    /// Prompt shown when the peer has asked for a rematch.
+    func rematchRequested() -> AttributedString {
+        colored(Localized("battleLog.rematchRequested", opponentName), .yellow)
     }
 }
 
@@ -196,16 +201,5 @@ private extension BattleLogFormatter {
         let resolved = color.resolve(in: .init())
         let luminance = 0.2126 * Double(resolved.red) + 0.7152 * Double(resolved.green) + 0.0722 * Double(resolved.blue)
         return luminance < 0.32 ? .white : color
-    }
-
-    func statusColor(_ status: Status) -> Color {
-        switch status {
-        case .none: .white
-        case .paralysis: .yellow
-        case .burn: .orange
-        case .poison: .purple
-        case .sleep: .gray
-        case .freeze: .cyan
-        }
     }
 }

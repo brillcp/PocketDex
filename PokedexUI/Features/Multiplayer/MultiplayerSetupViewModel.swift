@@ -190,7 +190,11 @@ private extension MultiplayerSetupViewModel {
             connectionLost()
         case .turn(.battleEnded):
             receivedBattleEnded = true
-        case .turn, .rematch:
+        case .rematch:
+            // The battle may start over; its own winner says whether it's
+            // over until then.
+            receivedBattleEnded = false
+        case .turn:
             break
         }
     }

@@ -12,6 +12,7 @@ enum MultipeerProtocol {
     /// smaller loadouts, and Pokémon weight in `PokemonSummary`. 4: bag
     /// items (the bag in challenges, `itemCommitted`, and the usedItem and
     /// statusCured events). 5: Poké Balls (ballShook, caught, brokeFree
-    /// events) and the per-battle item limit.
-    static let version: Int = 5
+    /// events) and the per-battle item limit. 6: rematches (both devices
+    /// answer `.rematch`).
+    static let version: Int = 6
 }

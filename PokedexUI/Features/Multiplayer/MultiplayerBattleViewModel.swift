@@ -10,13 +10,25 @@ import PokeBattleKit
 /// stale messages. This view model feeds it actions and the peer's `.turn`
 /// messages, and carries out the steps it returns: send, prompt, play. What's
 /// shown lives in its `BattleStage`.
+///
+/// A rematch (`BattleRematching`) starts once both players have asked: each
+/// device sends `.rematch`, and whichever hears the other's after asking
+/// itself starts over from the opening state with a fresh `PeerBattle`.
 @MainActor
 @Observable
 final class MultiplayerBattleViewModel {
     private let multipeer: any PeerMessaging
+    private let role: PeerBattle.Role
+    private let peerMoves: [Move]
+    /// The opening state, kept so a rematch can start over from it.
+    private let initialState: BattleState
     /// `nil` if the catalogue hadn't loaded, so the battle can't start.
     private var battle: PeerBattle?
     private var listenTask: Task<Void, Never>?
+    /// This player has asked for a rematch.
+    private var wantsRematch = false
+    /// The other player has asked for a rematch.
+    private var peerWantsRematch = false
 
     let stage: BattleStage
 
@@ -57,6 +69,9 @@ final class MultiplayerBattleViewModel {
             services: services
         )
         self.multipeer = multipeer
+        self.role = role
+        self.peerMoves = peerMoves
+        self.initialState = initialState
         self.stage = stage
         // Both peers use the chart for effectiveness labels; only the host's
         // `PeerBattle` runs the engine.
@@ -90,6 +105,25 @@ extension MultiplayerBattleViewModel: BattleViewModelProtocol {
         guard canAct else { return }
         if case .item = action, !canUseItem { return }
         await commit(action)
+    }
+}
+
+extension MultiplayerBattleViewModel: BattleRematching {
+    /// Once the battle is over, until this player has asked.
+    var canRestart: Bool {
+        stage.winner != nil && !stage.isResolvingTurn && battle != nil && !wantsRematch
+    }
+
+    /// Asks the other player, or accepts if they've already asked.
+    func restart() async {
+        guard canRestart else { return }
+        wantsRematch = true
+        multipeer.send(.rematch)
+        if peerWantsRematch {
+            await startRematch()
+        } else {
+            stage.showTransient(.prompt(stage.formatter.waitingForOpponent()))
+        }
     }
 }
 
@@ -129,7 +163,14 @@ private extension MultiplayerBattleViewModel {
             // Leaving after the battle is decided is normal; keep the result.
             guard stage.winner == nil else { return }
             stage.errorMessage = Localized("multiplayer.error.disconnected")
-        case .hello, .challengeProposed, .challengeAccepted, .challengeDeclined, .rematch:
+        case .rematch:
+            peerWantsRematch = true
+            if wantsRematch {
+                await startRematch()
+            } else {
+                stage.showTransient(.prompt(stage.formatter.rematchRequested()))
+            }
+        case .hello, .challengeProposed, .challengeAccepted, .challengeDeclined:
             break
         }
     }
@@ -149,6 +190,16 @@ private extension MultiplayerBattleViewModel {
                 stage.winner = BattleEventPlayer.shownWinner(w)
             }
         }
+    }
+
+    /// Both players asked: start over from the opening state, with turn
+    /// numbers from the start on both devices.
+    func startRematch() async {
+        wantsRematch = false
+        peerWantsRematch = false
+        guard let typeChart = stage.typeChart else { return }
+        battle = PeerBattle(role: role, state: initialState, typeChart: typeChart, peerMoves: peerMoves)
+        await stage.restart(from: initialState)
     }
 
     /// The host syncs to its engine's state afterwards; the guest has no

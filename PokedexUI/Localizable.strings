@@ -3,6 +3,13 @@
 /** Battle **/
 "battle.error.dataNotLoaded" = "Battle data is still loading. Try again in a moment.";
 "battle.level %lld" = "Lv.%lld";
+"battle.stat.attack" = "ATK";
+"battle.stat.defense" = "DEF";
+"battle.stat.special-attack" = "SP.ATK";
+"battle.stat.special-defense" = "SP.DEF";
+"battle.stat.speed" = "SPD";
+"battle.stat.accuracy" = "ACC";
+"battle.stat.evasion" = "EVA";
 "battle.title %@ %@" = "%1$@ vs %2$@";
 "battle.rematch" = "Rematch";
 "battle.bag.count %lld" = "x%lld";
@@ -40,6 +47,7 @@
 "battleLog.notVeryEffective" = " (not very effective)";
 "battleLog.opponentReady" = "%@ is ready to battle!";
 "battleLog.pickMove" = "Pick a move";
+"battleLog.rematchRequested" = "%@ wants a rematch!";
 "battleLog.recharging" = "%1$@ must %2$@";
 "battleLog.recharging.highlight" = "recharge";
 "battleLog.recoil" = "%1$@ took %2$@ damage";

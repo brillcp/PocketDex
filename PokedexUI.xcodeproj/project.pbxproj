@@ -90,6 +90,7 @@
 		D5BA14002E70000000000401 /* Chip.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA14012E70000000000402 /* Chip.swift */; };
 		D5BA14022E70000000000403 /* MoveCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA14032E70000000000404 /* MoveCell.swift */; };
 		D5BA14042E70000000000405 /* TypeColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA14052E70000000000406 /* TypeColor.swift */; };
+		D5BA600000000000000000C7 /* StatusColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000C6 /* StatusColor.swift */; };
 		D5BA14062E70000000000408 /* PrimaryCapsuleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA14072E70000000000409 /* PrimaryCapsuleButton.swift */; };
 		D5BA14082E70000000000410 /* PixelSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA14092E70000000000411 /* PixelSpinner.swift */; };
 		D5BA140A2E70000000000412 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA140B2E70000000000413 /* FlowLayout.swift */; };
@@ -232,6 +233,7 @@
 		D5BA14012E70000000000402 /* Chip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chip.swift; sourceTree = "<group>"; };
 		D5BA14032E70000000000404 /* MoveCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveCell.swift; sourceTree = "<group>"; };
 		D5BA14052E70000000000406 /* TypeColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypeColor.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000C6 /* StatusColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusColor.swift; sourceTree = "<group>"; };
 		D5BA14072E70000000000409 /* PrimaryCapsuleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryCapsuleButton.swift; sourceTree = "<group>"; };
 		D5BA14092E70000000000411 /* PixelSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelSpinner.swift; sourceTree = "<group>"; };
 		D5BA140B2E70000000000413 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
@@ -426,6 +428,7 @@
 			isa = PBXGroup;
 			children = (
 				D5BA14052E70000000000406 /* TypeColor.swift */,
+				D5BA600000000000000000C6 /* StatusColor.swift */,
 			);
 			path = Colors;
 			sourceTree = "<group>";
@@ -817,6 +820,7 @@
 				D5BA60000000000000000053 /* BattleStage.swift in Sources */,
 				D53B9A1A3080F48700C51FC7 /* DifficultyMenu.swift in Sources */,
 				D5BA14042E70000000000405 /* TypeColor.swift in Sources */,
+				D5BA600000000000000000C7 /* StatusColor.swift in Sources */,
 				9396D23C273EBBED00AF0C94 /* RootTabView.swift in Sources */,
 				D58F9B032E1FC82800BB2D36 /* ItemListView.swift in Sources */,
 				D5751CF22E363A1E0090FB5F /* SearchViewModel.swift in Sources */,

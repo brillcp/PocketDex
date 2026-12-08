@@ -156,12 +156,19 @@ extension Fixtures {
     }
 
     /// A Pokémon as it crosses the wire to the other device.
-    static func summary(id: Int, name: String) -> PokemonSummary {
+    static func summary(id: Int, name: String, stats: [String: Int] = statLookup) -> PokemonSummary {
         PokemonSummary(
             id: id, name: name, frontSprite: "", backSprite: nil,
-            typeNames: ["normal"], statLookup: statLookup, cryURL: nil
+            typeNames: ["normal"], statLookup: stats, cryURL: nil
         )
     }
+
+    /// Hits hard and can't take a hit: a battle between two is over in a
+    /// couple of rounds.
+    static let glassCannon = [
+        "hp": 1, "attack": 255, "defense": 5,
+        "special-attack": 5, "special-defense": 5, "speed": 80,
+    ]
 }
 
 /// Waits for `condition`, checking between turns of the main actor, for up

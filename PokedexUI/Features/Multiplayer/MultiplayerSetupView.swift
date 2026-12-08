@@ -25,7 +25,7 @@ struct MultiplayerSetupView: View {
                     MultiplayerPickerSheet(viewModel: viewModel)
                 }
                 .navigationDestination(item: $viewModel.launch) { launch in
-                    BattleView(viewModel: launch.viewModel)
+                    BattleView(viewModel: launch.viewModel, rematch: launch.viewModel)
                 }
                 .onChange(of: viewModel.launch) { _, new in
                     if new == nil, viewModel.phase == .launching {

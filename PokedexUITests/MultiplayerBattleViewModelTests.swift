@@ -52,6 +52,58 @@ struct MultiplayerBattleViewModelTests {
         #expect(hostState.opponent.currentHP == guestState.player.currentHP)
     }
 
+    @Test("Asking for a rematch alone waits for the other player")
+    func rematchWaits() async throws {
+        let (hostLink, guestLink) = FakeMessaging.pair()
+        let host = viewModel(role: .host, messaging: hostLink, stats: Fixtures.glassCannon)
+        let guest = viewModel(role: .guest, messaging: guestLink, stats: Fixtures.glassCannon)
+        await host.prepare()
+        await guest.prepare()
+        try await playUntilWinner(host, guest)
+
+        #expect(host.canRestart)
+        await host.restart()
+
+        guard case .rematch? = hostLink.sent.last else {
+            Issue.record("Expected a rematch request, sent \(hostLink.sent)")
+            return
+        }
+        #expect(!host.canRestart, "Already asked")
+        #expect(host.stage.winner != nil, "Still the finished battle")
+        try await waitUntil { guest.stage.log.last?.kind == .prompt }
+        #expect(guest.canRestart, "The guest can accept")
+    }
+
+    @Test("A rematch starts on both devices once both ask, from the opening state")
+    func rematch() async throws {
+        let (hostLink, guestLink) = FakeMessaging.pair()
+        let host = viewModel(role: .host, messaging: hostLink, stats: Fixtures.glassCannon)
+        let guest = viewModel(role: .guest, messaging: guestLink, stats: Fixtures.glassCannon)
+        await host.prepare()
+        await guest.prepare()
+        try await playUntilWinner(host, guest)
+
+        await host.restart()
+        try await waitUntil { guest.stage.log.last?.kind == .prompt }
+        await guest.restart()
+        try await waitUntil { host.stage.winner == nil && guest.stage.winner == nil }
+
+        for viewModel in [host, guest] {
+            let state = try #require(viewModel.stage.state)
+            #expect(state.player.currentHP == state.player.maxHP)
+            #expect(state.opponent.currentHP == state.opponent.maxHP)
+            #expect(viewModel.canAct)
+        }
+
+        // Turn numbers start over too: a round plays out normally.
+        await host.perform(.move(tackle))
+        await guest.perform(.move(tackle))
+        try await waitUntil {
+            host.stage.state?.opponent.currentHP != host.stage.state?.opponent.maxHP
+                && guest.stage.state?.opponent.currentHP != guest.stage.state?.opponent.maxHP
+        }
+    }
+
     @Test("The peer leaving mid-battle shows an error")
     func peerLeaves() async throws {
         let messaging = FakeMessaging(role: .guest)
@@ -70,11 +122,12 @@ private extension MultiplayerBattleViewModelTests {
     func viewModel(
         role: PeerBattle.Role,
         messaging: FakeMessaging,
-        catalog: StubCatalog = StubCatalog()
+        catalog: StubCatalog = StubCatalog(),
+        stats: [String: Int] = Fixtures.statLookup
     ) -> MultiplayerBattleViewModel {
-        let (me, peer) = role == .host
-            ? (Fixtures.summary(id: 133, name: "Eevee"), Fixtures.summary(id: 16, name: "Pidgey"))
-            : (Fixtures.summary(id: 16, name: "Pidgey"), Fixtures.summary(id: 133, name: "Eevee"))
+        let eevee = Fixtures.summary(id: 133, name: "Eevee", stats: stats)
+        let pidgey = Fixtures.summary(id: 16, name: "Pidgey", stats: stats)
+        let (me, peer) = role == .host ? (eevee, pidgey) : (pidgey, eevee)
         return MultiplayerBattleViewModel(
             role: role,
             selfSummary: me,
@@ -86,5 +139,17 @@ private extension MultiplayerBattleViewModelTests {
             multipeer: messaging,
             services: .test(catalog: catalog)
         )
+    }
+
+    /// Plays rounds of Tackle until both devices show a winner.
+    func playUntilWinner(_ host: MultiplayerBattleViewModel, _ guest: MultiplayerBattleViewModel) async throws {
+        for _ in 0..<10 where host.stage.winner == nil {
+            await host.perform(.move(tackle))
+            await guest.perform(.move(tackle))
+            try await waitUntil {
+                (host.stage.winner != nil && guest.stage.winner != nil) || (host.canAct && guest.canAct)
+            }
+        }
+        try #require(host.stage.winner != nil && guest.stage.winner != nil)
     }
 }

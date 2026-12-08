@@ -19,7 +19,7 @@ struct HPCard: View, Equatable {
                     .font(.pixel12)
                     .foregroundStyle(.secondary)
                 if status != .none {
-                    Chip(status.displayName, style: .custom(background: statusColor.opacity(0.4), foreground: statusColor))
+                    Chip(status.displayName, style: .custom(background: status.color.opacity(0.4), foreground: status.color))
                 }
             }
             ProgressView(value: Double(currentHP), total: Double(maxHP))
@@ -43,16 +43,5 @@ private extension HPCard {
         if ratio > 0.5 { return .green }
         if ratio > 0.2 { return .yellow }
         return Color.pokedexRed
-    }
-
-    var statusColor: Color {
-        switch status {
-        case .paralysis: return .yellow
-        case .burn:      return .orange
-        case .poison:    return .purple
-        case .sleep:     return .gray
-        case .freeze:    return .cyan
-        case .none:      return .clear
-        }
     }
 }

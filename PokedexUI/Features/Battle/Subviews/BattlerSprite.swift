@@ -2,7 +2,8 @@ import SwiftUI
 import PokeBattleKit
 
 /// One combatant's animated sprite with lunge, shake, faint, item wiggle,
-/// capture, and victory effects.
+/// status flash, capture, and victory effects, and the labels that float
+/// up from it (damage, heals, stat changes).
 ///
 /// Takes plain values (not the animator) so it only re-renders when its
 /// own side's cues change.
@@ -13,8 +14,11 @@ struct BattlerSprite: View {
     let isFainted: Bool
     let hasEntered: Bool
     let shakeTick: Int
-    let damageAmount: Int?
-    let damageTick: Int
+    let popup: SpritePopup?
+    let popupTick: Int
+    /// Flashed once per `statusTick`, in its color.
+    let flashStatus: Status?
+    let statusTick: Int
     let wiggleTick: Int
     /// Pulled into a Poké Ball: shrunk away until it breaks free.
     let isCaptured: Bool
@@ -39,13 +43,23 @@ struct BattlerSprite: View {
                 CubicKeyframe(0, duration: 0.1)
             }
         }
+        .keyframeAnimator(initialValue: 0.0, trigger: statusTick) { [flashStatus] content, amount in
+            content.colorMultiply(.white.mix(with: flashStatus?.color ?? .white, by: amount))
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(1, duration: 0.12)
+                CubicKeyframe(0, duration: 0.12)
+                CubicKeyframe(1, duration: 0.12)
+                CubicKeyframe(0, duration: 0.18)
+            }
+        }
         .scaleEffect(isCaptured ? 0.1 : 1)
         .offset(
             x: lungeOffset.width + entryOffset,
             y: lungeOffset.height
         )
         .opacity(isFainted || isCaptured ? 0 : 1)
-        .overlay(alignment: .top) { damagePopup }
+        .overlay(alignment: .top) { floatingLabel }
         .animation(DesignKit.Animation.Primitive.spring35d50, value: shakeTick)
         .animation(.easeOut(duration: timing.faint.seconds), value: isFainted)
         .animation(.easeOut(duration: (isCaptured ? timing.capture : timing.breakFree).seconds), value: isCaptured)
@@ -79,10 +93,10 @@ private extension BattlerSprite {
     }
 
     @ViewBuilder
-    var damagePopup: some View {
-        if let amount = damageAmount, damageTick > 0 {
-            FloatingValuePopup(text: "-\(amount)", color: Color.pokedexRed)
-                .id(damageTick)
+    var floatingLabel: some View {
+        if let popup, popupTick > 0 {
+            FloatingValuePopup(text: popup.text, color: popup.color)
+                .id(popupTick)
         }
     }
 }

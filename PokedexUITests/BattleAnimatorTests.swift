@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 import PokeBattleKit
 @testable import PokedexUI
@@ -12,8 +13,8 @@ struct BattleAnimatorTests {
         await animator.play(.damaged(.opponent, amount: 12, effectiveness: 1, crit: false))
 
         #expect(animator.opponentCues.shakeTick == 1)
-        #expect(animator.opponentCues.damageAmount == 12)
-        #expect(animator.opponentCues.damageTick == 1)
+        #expect(animator.opponentCues.popup?.text == "-12")
+        #expect(animator.opponentCues.popupTick == 1)
         #expect(animator.playerCues == SideCues())
     }
 
@@ -29,9 +30,9 @@ struct BattleAnimatorTests {
         await animator.play(.statusTick(.opponent, .burn, amount: 7))
 
         #expect(animator.playerCues.shakeTick == 1)
-        #expect(animator.playerCues.damageAmount == 5)
+        #expect(animator.playerCues.popup?.text == "-5")
         #expect(animator.opponentCues.shakeTick == 0)
-        #expect(animator.opponentCues.damageAmount == 7)
+        #expect(animator.opponentCues.popup?.text == "-7")
     }
 
     @Test("An attack lunges and comes back")
@@ -76,10 +77,37 @@ struct BattleAnimatorTests {
         #expect(animator.thrownItem == nil)
     }
 
+    @Test("A heal floats up in green")
+    func heal() async {
+        await animator.play(.healed(.player, amount: 20))
+
+        #expect(animator.playerCues.popup == SpritePopup(text: "+20", color: .green))
+        #expect(animator.playerCues.shakeTick == 0)
+    }
+
+    @Test("A stat change floats up its size, green for a rise and red for a drop")
+    func statChange() async {
+        await animator.play(.statChanged(.player, stat: "attack", delta: 2))
+        await animator.play(.statChanged(.opponent, stat: "defense", delta: -1))
+
+        #expect(animator.playerCues.popup?.text.hasPrefix("+2 ") == true)
+        #expect(animator.playerCues.popup?.color == .green)
+        #expect(animator.opponentCues.popup?.text.hasPrefix("-1 ") == true)
+        #expect(animator.opponentCues.popup?.color == Color.pokedexRed)
+    }
+
+    @Test("A status that lands flashes the sprite in its color")
+    func statusFlash() async {
+        await animator.play(.statusApplied(.opponent, .burn))
+
+        #expect(animator.opponentCues.flashStatus == .burn)
+        #expect(animator.opponentCues.statusTick == 1)
+    }
+
     @Test("Events with nothing to animate change nothing")
     func nothingToAnimate() async {
-        await animator.play(.healed(.player, amount: 20))
-        await animator.play(.statChanged(.opponent, stat: "attack", delta: 1))
+        await animator.play(.missed(.player))
+        await animator.play(.statusCured(.opponent, .poison))
 
         #expect(animator.playerCues == SideCues())
         #expect(animator.opponentCues == SideCues())
@@ -94,7 +122,7 @@ struct BattleAnimatorTests {
 
         #expect(!animator.hasEntered)
         #expect(animator.faintedSide == nil)
-        #expect(animator.opponentCues.damageAmount == nil)
+        #expect(animator.opponentCues.popup == nil)
         #expect(animator.opponentCues.shakeTick == 1, "Resetting a tick would fire its effect")
     }
 }

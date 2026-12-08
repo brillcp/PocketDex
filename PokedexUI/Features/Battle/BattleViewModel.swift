@@ -33,13 +33,14 @@ extension BattleViewModelProtocol {
     }
 }
 
-/// A battle that can be replayed from the start once it's over. Only
-/// battles against the AI: a rematch between two devices would need both
-/// players to agree.
+/// A battle that can be replayed from the start once it's over, with the
+/// same Pokémon and moves. Against the AI it starts straight away; between
+/// two devices it starts once both players have asked.
 @MainActor
 protocol BattleRematching: AnyObject {
     var canRestart: Bool { get }
-    /// Reset to the opening state and replay the entrance.
+    /// Ask for a rematch: reset to the opening state and replay the
+    /// entrance, once the other side agrees where there is one.
     func restart() async
 }
 
