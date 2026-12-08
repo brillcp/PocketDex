@@ -31,7 +31,7 @@ struct DetailSection<Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            VStack(spacing: DesignKit.Spacing.Primitive.s32) {
+            VStack(spacing: DesignKit.Spacing.Primitive.s24) {
                 content()
             }
             .padding(DesignKit.Spacing.Primitive.s24)
