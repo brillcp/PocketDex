@@ -40,6 +40,8 @@ final class MultiplayerBattleViewModel {
         selfMoves: [Move],
         peerSummary: PokemonSummary,
         peerMoves: [Move],
+        selfBag: BattleBag,
+        peerBag: BattleBag,
         multipeer: any PeerMessaging,
         services: BattleServices
     ) {
@@ -77,7 +79,13 @@ final class MultiplayerBattleViewModel {
             moves: peerMoves.map { MoveSnapshot(from: $0) },
             rules: services.rules
         )
-        let initialState = BattleState(player: selfCombatant, opponent: peerCombatant)
+        let initialState = BattleState(
+            player: selfCombatant,
+            opponent: peerCombatant,
+            playerBag: selfBag,
+            opponentBag: peerBag,
+            itemUseLimit: services.rules.itemsPerBattle
+        )
         self.state = initialState
         // Both peers use the chart for effectiveness labels; only the host's
         // `PeerBattle` runs the engine.
@@ -100,7 +108,7 @@ final class MultiplayerBattleViewModel {
 extension MultiplayerBattleViewModel: BattleViewModelProtocol {
     var canSelectMove: Bool {
         guard let battle else { return false }
-        return battle.committedMove == nil && errorMessage == nil && winner == nil && !isResolvingTurn
+        return battle.committedAction == nil && errorMessage == nil && winner == nil && !isResolvingTurn
     }
 
     func prepare() async {
@@ -117,16 +125,26 @@ extension MultiplayerBattleViewModel: BattleViewModelProtocol {
     }
 
     func submit(_ move: Move) async {
-        guard canSelectMove, let steps = battle?.commit(move) else { return }
+        guard canSelectMove else { return }
+        await commit(.move(move))
+    }
 
-        animator.attackTick += 1
-        log.append(.prompt(formatter.waitingForOpponent()))
-        await perform(steps)
+    func use(_ item: BattleItem) async {
+        guard canUseItem else { return }
+        await commit(.item(item))
     }
 }
 
 // MARK: - Message handling
 private extension MultiplayerBattleViewModel {
+    /// Commits this device's action for the turn and waits for the peer.
+    func commit(_ action: BattleAction<Move>) async {
+        guard let steps = battle?.commit(action) else { return }
+        animator.attackTick += 1
+        log.append(.prompt(formatter.waitingForOpponent()))
+        await perform(steps)
+    }
+
     /// Consumes the multipeer event stream for the lifetime of the screen.
     /// `[weak self]` lets the view model deinit when the battle is popped,
     /// and `deinit` cancels the task.

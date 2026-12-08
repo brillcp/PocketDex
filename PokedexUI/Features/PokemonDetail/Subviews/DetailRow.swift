@@ -13,7 +13,7 @@ struct DetailButton: View {
                 .frame(width: DesignKit.Spacing.Primitive.s24, height: DesignKit.Spacing.Primitive.s24)
                 .padding(DesignKit.Spacing.Primitive.s12)
         }
-        .glassEffect(.clear.interactive(), in: Circle())
+        .glassEffect(.clear.interactive(), in: .circle)
     }
 }
 

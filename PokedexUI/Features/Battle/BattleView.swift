@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import PokeBattleKit
 
 /// Gameboy-styled turn-based battle screen.
@@ -6,12 +7,14 @@ import PokeBattleKit
 /// Shared by single-player (`BattleViewModel`, AI opponent) and multiplayer
 /// (`MultiplayerBattleViewModel`, remote peer): both conform to
 /// `BattleViewModelProtocol`, so this view only renders state, the log, and
-/// animator cues and forwards move taps.
+/// animator cues and forwards move taps and items picked from the bag.
 ///
 /// High-frequency animator reads are pushed down into `BattleArena` and
 /// `BattleFeedbackModifier`, so this body only re-evaluates for turn-level
 /// changes (state, log, winner, resolving flag).
 struct BattleView<ViewModel: BattleViewModelProtocol>: View {
+    @Query private var savedBag: [BagItem]
+    @State private var showsBag = false
     @State var viewModel: ViewModel
 
     var body: some View {
@@ -23,6 +26,11 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
             .foregroundStyle(.white)
             .task { await viewModel.prepare() }
             .battleFeedback(animator: viewModel.animator)
+            .sheet(isPresented: $showsBag) {
+                if let player = viewModel.state?.player {
+                    BattleBagSheet(bag: viewModel.playerBag, usesLeft: viewModel.itemUsesLeft, combatant: player, onUse: use)
+                }
+            }
             .sensoryFeedback(trigger: viewModel.winner) { _, new in
                 switch new {
                 case .player: return .success
@@ -61,19 +69,65 @@ private extension BattleView {
             .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
             BattleLogFeed(log: viewModel.log)
                 .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
-            moveGrid(state: state)
-                .overlay {
-                    if viewModel.canRestart {
-                        SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white) {
-                            Task { await viewModel.restart() }
-                        }
-                        .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
-                    }
+            HStack(spacing: GridLayout.two.spacing) {
+                moveGrid(state: state)
+                    .frame(maxWidth: .infinity)
+                if viewModel.winner == nil, !savedBag.isEmpty {
+                    bagColumn
                 }
-                .animation(DesignKit.Animation.Primitive.bouncy25, value: viewModel.canRestart)
+            }
+            // As tall as the move grid, so the bag column can match it; the
+            // grid itself still takes all the width left of the bag.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                if viewModel.canRestart {
+                    SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white) {
+                        Task { await viewModel.restart() }
+                    }
+                    .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                }
+            }
+            .animation(DesignKit.Animation.Primitive.bouncy25, value: viewModel.canRestart)
         }
         .frame(maxHeight: .infinity)
         .padding(.bottom)
+    }
+
+    /// Narrow column right of the moves, as tall as both rows: the bag
+    /// icon over how many items may still be used this battle.
+    var bagColumn: some View {
+        Button(action: showBag) {
+            VStack(spacing: DesignKit.Spacing.Primitive.s8) {
+                Image(systemName: MyBag.icon)
+                    .font(.system(size: 20))
+                if let left = viewModel.itemUsesLeft {
+                    Text("\(left)")
+                        .font(.pixel12)
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(left)))
+                }
+            }
+            .frame(width: 64)
+            .frame(maxHeight: .infinity)
+            .background(Color.cardBackground)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(MyBag.title))
+        .disabled(!viewModel.canUseItem)
+        .opacity(viewModel.canUseItem ? 1 : Opacity.disabled)
+        .animation(DesignKit.Animation.Primitive.easeInOut20, value: viewModel.canUseItem)
+        .animation(DesignKit.Animation.Primitive.easeInOut20, value: viewModel.itemUsesLeft)
+    }
+
+    func showBag() {
+        showsBag = true
+    }
+
+    func use(_ item: BattleItem) {
+        showsBag = false
+        Task { await viewModel.use(item) }
     }
 
     /// `MoveCell` is equatable, so only the enabled/disabled change during a

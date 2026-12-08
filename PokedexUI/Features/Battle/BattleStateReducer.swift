@@ -25,6 +25,20 @@ enum BattleStateReducer {
                 $0.status = status
                 if status == .sleep { $0.sleepTurns = 2 }
             }
+        case .statusCured(let side, _):
+            mutate(side, in: &state) {
+                $0.status = Status.none
+                $0.sleepTurns = 0
+                $0.toxicCounter = 0
+            }
+        case .usedItem(let side, let itemName):
+            if side == .player {
+                state.playerBag.remove(itemName)
+                state.playerItemsUsed += 1
+            } else {
+                state.opponentBag.remove(itemName)
+                state.opponentItemsUsed += 1
+            }
         case .thawed(let side):
             mutate(side, in: &state) { $0.status = Status.none }
         case .wokeUp(let side):

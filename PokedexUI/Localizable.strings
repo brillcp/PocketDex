@@ -5,6 +5,8 @@
 "battle.level %lld" = "Lv.%lld";
 "battle.title %@ %@" = "%1$@ vs %2$@";
 "battle.rematch" = "Rematch";
+"battle.bag.count %lld" = "x%lld";
+"battle.bag.usesLeft %lld" = "%lld items left this battle";
 
 /** Battle Log **/
 "battleLog.condition" = "%1$@ is %2$@";
@@ -41,11 +43,14 @@
 "battleLog.stat.roseSharply" = "sharply rose";
 "battleLog.statChanged" = "%1$@'s %2$@ %3$@";
 "battleLog.statusApplied" = "%1$@ was inflicted with %2$@";
+"battleLog.statusCured" = "%1$@'s %2$@ was cured";
 "battleLog.statusTick" = "%1$@ hurt by %2$@ (%3$@)";
 "battleLog.superEffective" = " (super effective)";
 "battleLog.thawed" = "%1$@ %2$@";
 "battleLog.thawed.highlight" = "thawed out";
 "battleLog.used" = "%1$@ used %2$@";
+"battleLog.usedItem.opponent" = "Foe used %1$@ on %2$@";
+"battleLog.usedItem.player" = "You used %1$@ on %2$@";
 "battleLog.waitingForOpponent" = "Waiting for opponent";
 "battleLog.wildAppeared" = "A wild %@ appeared!";
 "battleLog.wins" = "%1$@ %2$@";
@@ -156,6 +161,10 @@
 "multiplayer.trainer" = "Trainer";
 
 /** My Team **/
+"myBag.add" = "Add";
+"myBag.empty" = "No items";
+"myBag.remove" = "Remove";
+"myBag.title" = "My bag";
 "myTeam.empty" = "No team members";
 "myTeam.title" = "My team";
 

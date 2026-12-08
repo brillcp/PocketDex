@@ -47,6 +47,11 @@ struct BattleLogFormatter {
         switch event {
         case .used(let side, let moveName):
             return line("battleLog.used", nameAttr(side), bold(moveName))
+        case .usedItem(let side, let itemName):
+            let key = side == .player ? "battleLog.usedItem.player" : "battleLog.usedItem.opponent"
+            return line(key, bold(itemName.pretty), nameAttr(side))
+        case .statusCured(let side, let status):
+            return line("battleLog.statusCured", nameAttr(side), colored(status.displayName, statusColor(status)))
         case .missed(let side):
             return line("battleLog.missed", nameAttr(side))
         case .damaged(let side, let amount, let effectiveness, let crit):

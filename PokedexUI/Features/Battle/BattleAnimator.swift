@@ -6,7 +6,7 @@ import PokeBattleKit
 /// The `...Tick` counters are triggers, not values: bumping one fires a
 /// one-shot effect even when the same amount repeats. `shakeTick` animates
 /// `ShakeEffect` through one full wave and drives hit haptics; `damageTick`
-/// gives each `DamagePopup` a fresh identity so it replays.
+/// gives each damage `FloatingValuePopup` a fresh identity so it replays.
 struct SideCues: Equatable {
     var shakeTick: Int = 0
     var damageAmount: Int?

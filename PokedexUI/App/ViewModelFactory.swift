@@ -80,6 +80,7 @@ extension ViewModelFactory {
             opponent: opponent,
             playerMoves: playerMoves,
             opponentMoves: opponentMoves,
+            playerBag: myBag(),
             difficulty: difficulty,
             aiService: container.battleAI,
             services: container.battleServices
@@ -94,6 +95,7 @@ extension ViewModelFactory {
             multipeer: container.multipeerService,
             catalog: container.battleCatalog,
             movePools: movePools,
+            loadBag: myBag,
             makeBattle: multiplayerBattle
         )
         return MultiplayerSetupViewModel(multipeer: container.multipeerService, handshake: handshake)
@@ -107,6 +109,8 @@ extension ViewModelFactory {
             selfMoves: match.selfMoves,
             peerSummary: match.peerSummary,
             peerMoves: match.peerMoves,
+            selfBag: match.selfBag,
+            peerBag: match.peerBag,
             multipeer: container.multipeerService,
             services: container.battleServices
         )
@@ -119,6 +123,12 @@ private extension ViewModelFactory {
     /// the same container in the scene, so it's the views' `modelContext`.
     @MainActor
     var modelContext: ModelContext { container.modelContainer.mainContext }
+
+    /// "My bag", as the bag a battle starts with.
+    @MainActor
+    func myBag() -> BattleBag {
+        MyBagStore(modelContext: modelContext).battleBag()
+    }
 
     @MainActor
     var movePools: MovePoolBuilder {

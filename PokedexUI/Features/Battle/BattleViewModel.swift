@@ -27,6 +27,8 @@ protocol BattleViewModelProtocol: AnyObject {
     func prepare() async
     /// Play one turn with the player's `move`, animating events in order.
     func submit(_ move: Move) async
+    /// Play one turn in which the player uses `item` from the bag.
+    func use(_ item: BattleItem) async
     /// Whether the finished battle can be replayed from the start.
     var canRestart: Bool { get }
     /// Reset to the opening state and replay the entrance.
@@ -43,6 +45,19 @@ extension BattleViewModelProtocol {
     var canRestart: Bool { false }
     func restart() async {}
 
+    /// What's left in the player's bag this battle.
+    var playerBag: BattleBag { state?.playerBag ?? .empty }
+
+    /// Whether an item can be used right now: a move could be chosen, this
+    /// isn't a recharge turn, and the battle's item limit isn't reached.
+    var canUseItem: Bool {
+        guard canSelectMove, let state else { return false }
+        return !state.player.mustRecharge && state.itemUsesLeft(for: .player) != 0
+    }
+
+    /// Items the player may still use this battle; `nil` with no limit.
+    var itemUsesLeft: Int? { state?.itemUsesLeft(for: .player) }
+
     func effectiveness(for move: Move) -> Double? {
         guard let types = state?.opponent.typeNames, !types.isEmpty else { return nil }
         return typeChart?.multiplier(attacking: move.typeName, defenders: types)
@@ -52,10 +67,16 @@ extension BattleViewModelProtocol {
 /// Concrete `BattleViewModelProtocol` implementation for single-player
 /// battles against an AI opponent.
 ///
-/// Each turn: ask `BattleAIDriver` for the opponent's move (PokeBattleKit's
+/// Each turn: ask PokeBattleKit's `ItemStrategy` whether the opponent uses
+/// an item from its bag, otherwise `BattleAIDriver` for its move (the
 /// rule-based AI), resolve the round synchronously with the value-type
 /// `BattleEngine`, then replay the resulting events one by one: format a log
 /// line, reduce into `state`, and await the matching animation.
+///
+/// The player brings "My bag"; the opponent only has a bag on hard
+/// (`ItemStrategy.bag(for:)`). Both are the battle's own copies in
+/// `BattleState`, so the saved bag isn't used up, and each side may use up
+/// to `BattleRules.itemsPerBattle` items.
 @MainActor
 @Observable
 final class BattleViewModel {
@@ -65,6 +86,7 @@ final class BattleViewModel {
     private let aiDriver:       BattleAIDriver
     private let spriteColors:   SpriteColorResolver
     private let eventPlayer:    BattleEventPlayer
+    private let difficulty:     Difficulty
     private(set) var typeChart: TypeChart?
 
     let playerPokemon:   PokemonViewModel
@@ -89,6 +111,7 @@ final class BattleViewModel {
         opponent: PokemonViewModel,
         playerMoves: [Move],
         opponentMoves: [Move],
+        playerBag: BattleBag,
         difficulty: Difficulty,
         aiService: any MoveChoosing,
         services: BattleServices
@@ -99,6 +122,7 @@ final class BattleViewModel {
         self.playerMoves     = playerMoves
         self.opponentMoves   = opponentMoves
         self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
+        self.difficulty      = difficulty
         self.spriteColors    = SpriteColorResolver(
             spriteLoader: services.spriteLoader,
             imageColorAnalyzer: services.imageColorAnalyzer
@@ -131,9 +155,16 @@ final class BattleViewModel {
             rules: services.rules,
             level: services.rules.opponentLevel(for: difficulty)
         )
-        let initialState = BattleState(player: p, opponent: o)
+        let initialState = BattleState(
+            player: p,
+            opponent: o,
+            playerBag: playerBag,
+            opponentBag: ItemStrategy.bag(for: difficulty),
+            itemUseLimit: services.rules.itemsPerBattle
+        )
         self.initialState = initialState
         self.state = initialState
+        aiLog("Bags: player \(initialState.playerBag.counts), opponent \(initialState.opponentBag.counts), limit \(initialState.itemUseLimit.map { "\($0)" } ?? "none")")
         // Read without trapping: if the battle catalogue hasn't loaded, the
         // battle can't start and says so instead of crashing.
         if let chart = services.catalog.typeChart {
@@ -168,42 +199,12 @@ extension BattleViewModel: BattleViewModelProtocol {
     }
 
     func submit(_ move: Move) async {
-        guard canSelectMove, var eng = engine, let typeChart, let snapshot = state else { return }
-        animator.attackTick += 1
-        isResolvingTurn = true
+        await play(.move(move))
+    }
 
-        // "..." while the AI thinks; removed once its move is in.
-        log.append(.placeholder)
-
-        let opponentMove = await aiDriver.nextOpponentMove(
-            attacker: snapshot.opponent,
-            defender: snapshot.player,
-            opponentMoves: opponentMoves,
-            playerMoves: playerMoves,
-            typeChart: typeChart
-        )
-
-        withAnimation(DesignKit.Animation.Primitive.easeOut25) {
-            log.removeAll { $0.kind == .placeholder }
-        }
-
-        // Only when the opponent has no moves and Struggle isn't loaded.
-        guard let opponentMove else {
-            errorMessage = Localized("battle.error.dataNotLoaded")
-            isResolvingTurn = false
-            return
-        }
-
-        // `BattleEngine` is a struct: mutate a copy, then store it back.
-        let events = eng.resolveRound(playerMove: move, opponentMove: opponentMove)
-        self.engine = eng
-
-        await eventPlayer.play(events, into: self)
-        // Re-sync with the engine so bookkeeping the reducer doesn't mirror
-        // (sleep counters, recharge flags) can't drift from the display.
-        state = eng.state
-        aiDriver.recordPlayerUsed(move.name, in: events)
-        isResolvingTurn = false
+    func use(_ item: BattleItem) async {
+        guard canUseItem else { return }
+        await play(.item(item))
     }
 
     var canRestart: Bool { winner != nil && !isResolvingTurn && typeChart != nil }
@@ -222,6 +223,66 @@ extension BattleViewModel: BattleViewModelProtocol {
 
 // MARK: - Private
 private extension BattleViewModel {
+
+    /// One turn with the player's `action`.
+    func play(_ action: BattleAction<Move>) async {
+        guard canSelectMove, var eng = engine, let typeChart, let snapshot = state else { return }
+        animator.attackTick += 1
+        isResolvingTurn = true
+
+        // "..." while the AI thinks; removed once its action is in.
+        log.append(.placeholder)
+
+        let aiAction = await opponentAction(in: snapshot, typeChart: typeChart)
+
+        withAnimation(DesignKit.Animation.Primitive.easeOut25) {
+            log.removeAll { $0.kind == .placeholder }
+        }
+
+        // Only when the opponent has no moves and Struggle isn't loaded.
+        guard let aiAction else {
+            errorMessage = Localized("battle.error.dataNotLoaded")
+            isResolvingTurn = false
+            return
+        }
+
+        // `BattleEngine` is a struct: mutate a copy, then store it back.
+        let events = eng.resolveRound(player: action, opponent: aiAction)
+        self.engine = eng
+
+        await eventPlayer.play(events, into: self)
+        // Re-sync with the engine so bookkeeping the reducer doesn't mirror
+        // (sleep counters, recharge flags) can't drift from the display.
+        state = eng.state
+        if case .move(let move) = action {
+            aiDriver.recordPlayerUsed(move.name, in: events)
+        }
+        isResolvingTurn = false
+    }
+
+    /// An item from the opponent's bag if `ItemStrategy` picks one, judged
+    /// only on the player moves it has seen, otherwise the AI's move.
+    func opponentAction(in snapshot: BattleState, typeChart: TypeChart) async -> BattleAction<Move>? {
+        if let item = ItemStrategy.pick(
+            attacker: snapshot.opponent,
+            defender: snapshot.player.knowing(onlyMoves: aiDriver.playerSeenMoves),
+            bag: snapshot.opponentBag,
+            itemUsesLeft: snapshot.itemUsesLeft(for: .opponent),
+            typeChart: typeChart,
+            difficulty: difficulty
+        ) {
+            aiLog("Item (\(difficulty)): \(snapshot.opponent.name) \(snapshot.opponent.currentHP)/\(snapshot.opponent.maxHP) HP, \(snapshot.opponent.status.displayName) -> \(item.name)")
+            return .item(item)
+        }
+        let move = await aiDriver.nextOpponentMove(
+            attacker: snapshot.opponent,
+            defender: snapshot.player,
+            opponentMoves: opponentMoves,
+            playerMoves: playerMoves,
+            typeChart: typeChart
+        )
+        return move.map { BattleAction<Move>.move($0) }
+    }
 
     func activateEngine(state: BattleState, chart: TypeChart) {
         self.typeChart = chart

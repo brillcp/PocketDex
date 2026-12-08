@@ -84,7 +84,7 @@ extension AppContainer {
     static func makeModelContainer(inMemory: Bool = false) -> ModelContainer {
         do {
             return try ModelContainer(
-                for: Pokemon.self, ItemData.self, EvolutionChainEntity.self,
+                for: Pokemon.self, ItemData.self, EvolutionChainEntity.self, BagItem.self,
                 configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
             )
         } catch {

@@ -9,6 +9,8 @@ import PokeBattleKit
 enum MultipeerProtocol {
     /// 2: level-50 stats, new events (flinched, failed, hitCount) and new
     /// move fields. 3: freeze (frozenSolid, thawed), situational move power,
-    /// smaller loadouts, and Pokémon weight in `PokemonSummary`.
-    static let version: Int = 3
+    /// smaller loadouts, and Pokémon weight in `PokemonSummary`. 4: bag
+    /// items (the bag in challenges, `itemCommitted`, and the usedItem and
+    /// statusCured events).
+    static let version: Int = 4
 }

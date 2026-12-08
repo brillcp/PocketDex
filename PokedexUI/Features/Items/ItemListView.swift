@@ -6,6 +6,7 @@ import SwiftData
 struct ItemListView<ViewModel: ItemListViewModelProtocol>: View {
     @State var viewModel: ViewModel
     @State private var selectedItem: ItemData?
+    @State private var showsBag = false
 
     var body: some View {
         NavigationStack {
@@ -28,8 +29,17 @@ struct ItemListView<ViewModel: ItemListViewModelProtocol>: View {
             }
             .task { await viewModel.loadItems() }
             .applyPokedexStyling(title: Tabs.items.title)
+            .toolbar {
+                ToolbarItem { myBag }
+            }
             .navigationDestination(item: $selectedItem) { item in
                 ItemDetailView(viewModel: ItemDetailViewModel(item: item))
+            }
+            .sheet(isPresented: $showsBag) {
+                NavigationStack {
+                    MyBagView()
+                }
+                .presentationDetents([.medium, .large])
             }
         }
     }
@@ -37,6 +47,15 @@ struct ItemListView<ViewModel: ItemListViewModelProtocol>: View {
 
 // MARK: - Private
 private extension ItemListView {
+    var myBag: some View {
+        Button(MyBag.title, systemImage: MyBag.icon, action: showBag)
+            .labelStyle(.iconOnly)
+    }
+
+    func showBag() {
+        showsBag = true
+    }
+
     func itemRow(for item: ItemData) -> some View {
         Button {
             selectedItem = item

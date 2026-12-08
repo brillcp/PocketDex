@@ -44,7 +44,7 @@ private extension SpriteImage {
     @ViewBuilder var placeholder: some View {
         switch style {
         case .circle:
-            Color.white.opacity(0.05).clipShape(Circle())
+            Color.white.opacity(0.05).clipShape(.circle)
         case .plain:
             Color.white.opacity(0.05)
         }

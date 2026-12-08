@@ -63,35 +63,8 @@ private extension BattlerSprite {
     @ViewBuilder
     var damagePopup: some View {
         if let amount = damageAmount, damageTick > 0 {
-            DamagePopup(amount: amount)
+            FloatingValuePopup(text: "-\(amount)", color: Color.pokedexRed)
                 .id(damageTick)
         }
-    }
-}
-
-/// Single-shot floating damage label that animates up and fades on appear.
-private struct DamagePopup: View {
-    private let baseOffset: CGSize = CGSize(width: 0, height: DesignKit.Spacing.Primitive.s24)
-
-    let amount: Int
-
-    @State private var verticalOffset: CGFloat = 0
-    @State private var opacity: Double = 0
-
-    var body: some View {
-        Text("-\(amount)")
-            .font(.pixel14)
-            .foregroundStyle(Color.pokedexRed)
-            .shadow(color: .black.opacity(0.6), radius: 1, x: 0, y: 1)
-            .offset(x: baseOffset.width, y: baseOffset.height + verticalOffset)
-            .opacity(opacity)
-            .onAppear {
-                verticalOffset = 0
-                opacity = 1
-                withAnimation(DesignKit.Animation.Primitive.easeOut120) {
-                    verticalOffset = -48
-                    opacity = 0
-                }
-            }
     }
 }
