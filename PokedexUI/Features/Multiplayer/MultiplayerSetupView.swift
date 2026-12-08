@@ -34,7 +34,7 @@ struct MultiplayerSetupView: View {
                 }
                 .alert(
                     "multiplayer.invite.title",
-                    isPresented: $viewModel.nearby.isShowingInvitation,
+                    isPresented: Bindable(viewModel.nearby).isShowingInvitation,
                     presenting: viewModel.nearby.pendingInvitation
                 ) { _ in
                     Button("multiplayer.invite.accept", role: .confirm, action: viewModel.acceptInvitation)
