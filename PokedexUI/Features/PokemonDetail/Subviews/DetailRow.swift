@@ -35,7 +35,7 @@ struct DetailSection<Content: View>: View {
                 content()
             }
             .padding(DesignKit.Spacing.Primitive.s24)
-            .glassEffect(.clear, in: Rectangle())
+            .glassEffect(.clear, in: .rect)
         }
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 import PokeBattleKit
 
-/// One combatant's animated sprite with lunge, shake, faint, item wiggle,
+/// One combatant's animated sprite with lunge, shake, faint, item flash,
 /// status flash, capture, and victory effects, and the labels that float
 /// up from it (damage, heals, stat changes).
 ///
@@ -16,10 +16,11 @@ struct BattlerSprite: View {
     let shakeTick: Int
     let popup: SpritePopup?
     let popupTick: Int
-    /// Flashed once per `statusTick`, in its color.
-    let flashStatus: Status?
-    let statusTick: Int
-    let wiggleTick: Int
+    /// Flashed once per `flashTick`: red for damage, a status's color.
+    let flashColor: Color?
+    let flashTick: Int
+    /// Flashes the sprite white once per bump: an item landed on it.
+    let itemTick: Int
     /// Pulled into a Poké Ball: shrunk away until it breaks free.
     let isCaptured: Bool
     let isWinner: Bool
@@ -33,18 +34,18 @@ struct BattlerSprite: View {
             .frame(width: 160, height: 148)
         .modifier(ShakeEffect(progress: CGFloat(shakeTick)))
         .rotationEffect(.degrees(celebratingTilt))
-        .keyframeAnimator(initialValue: 0.0, trigger: wiggleTick) { content, angle in
-            content.rotationEffect(.degrees(angle), anchor: .bottom)
+        .keyframeAnimator(initialValue: 0.0, trigger: itemTick) { content, amount in
+            content.brightness(amount)
         } keyframes: { _ in
             KeyframeTrack {
-                CubicKeyframe(-10, duration: 0.08)
-                CubicKeyframe(10, duration: 0.12)
-                CubicKeyframe(-6, duration: 0.1)
-                CubicKeyframe(0, duration: 0.1)
+                CubicKeyframe(1, duration: 0.1)
+                CubicKeyframe(0, duration: 0.12)
+                CubicKeyframe(1, duration: 0.1)
+                CubicKeyframe(0, duration: 0.12)
             }
         }
-        .keyframeAnimator(initialValue: 0.0, trigger: statusTick) { [flashStatus] content, amount in
-            content.colorMultiply(.white.mix(with: flashStatus?.color ?? .white, by: amount))
+        .keyframeAnimator(initialValue: 0.0, trigger: flashTick) { [flashColor] content, amount in
+            content.colorMultiply(.white.mix(with: flashColor ?? .white, by: amount))
         } keyframes: { _ in
             KeyframeTrack {
                 CubicKeyframe(1, duration: 0.12)

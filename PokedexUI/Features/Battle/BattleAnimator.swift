@@ -7,16 +7,16 @@ import PokeBattleKit
 /// one-shot effect even when the same value repeats. `shakeTick` animates
 /// `ShakeEffect` through one full wave and drives hit haptics; `popupTick`
 /// gives each `FloatingValuePopup` (damage, a heal, a stat change) a fresh
-/// identity so it replays; `wiggleTick` wiggles the sprite when an item
-/// lands on it (no haptics); `statusTick` flashes the sprite in
-/// `flashStatus`'s color.
+/// identity so it replays; `itemTick` flashes the sprite white when an
+/// item lands on it (no haptics); `flashTick` flashes the sprite in
+/// `flashColor`: red when it takes damage, a status's color when one lands.
 struct SideCues: Equatable {
     var shakeTick: Int = 0
-    var wiggleTick: Int = 0
+    var itemTick: Int = 0
     var popup: SpritePopup?
     var popupTick: Int = 0
-    var flashStatus: Status?
-    var statusTick: Int = 0
+    var flashColor: Color?
+    var flashTick: Int = 0
     var color: Color?
 }
 
@@ -28,7 +28,7 @@ struct SpritePopup: Equatable {
 
 /// How long the battle's animations take. The animator waits these out
 /// between events and the views animate with the same values, so the two
-/// stay in step. Springs and keyframe wiggles keep their own shape; the
+/// stay in step. Springs and keyframe flashes keep their own shape; the
 /// waits after them cover it. A value, so tests can play a battle with
 /// ``instant``.
 struct BattleTiming: Equatable, Sendable {
@@ -45,7 +45,8 @@ struct BattleTiming: Equatable, Sendable {
     var throwSettle: Duration = .milliseconds(50)
     /// One frame: a thrown item is drawn at its start before it flies.
     var frame: Duration = .milliseconds(16)
-    var itemWiggle: Duration = .milliseconds(450)
+    /// An item's flash on the Pokémon it lands on.
+    var itemFlash: Duration = .milliseconds(450)
     /// A Pokémon shrinking into a Poké Ball.
     var capture: Duration = .milliseconds(350)
     /// One wobble of a resting Poké Ball.
@@ -61,7 +62,7 @@ struct BattleTiming: Equatable, Sendable {
     static let instant = BattleTiming(
         betweenEvents: .zero, beforeWinnerCry: .zero, entranceDelay: .zero, attackLunge: .zero,
         hit: .zero, faint: .zero, throwFlight: .zero, throwSettle: .zero, frame: .zero,
-        itemWiggle: .zero, capture: .zero, ballShake: .zero, ballStill: .zero, breakFree: .zero
+        itemFlash: .zero, capture: .zero, ballShake: .zero, ballStill: .zero, breakFree: .zero
     )
 }
 
@@ -160,7 +161,7 @@ final class BattleAnimator {
 
     /// An item thrown by `side`'s trainer at its target (the item's
     /// `target`: its own Pokémon, or the opponent for a Poké Ball). An
-    /// item for its own Pokémon makes it wiggle; a Poké Ball pulls the
+    /// item for its own Pokémon flashes it white; a Poké Ball pulls the
     /// opponent in and stays, for the shakes.
     func playItemThrow(side: Side, itemName: String) async {
         let item = BattleItem.named(itemName)
@@ -172,8 +173,8 @@ final class BattleAnimator {
             try? await Task.sleep(for: timing.capture)
         } else {
             withAnimation(DesignKit.Animation.Primitive.easeOut20) { thrownItem = nil }
-            mutateCues(target) { $0.wiggleTick += 1 }
-            try? await Task.sleep(for: timing.itemWiggle)
+            mutateCues(target) { $0.itemTick += 1 }
+            try? await Task.sleep(for: timing.itemFlash)
         }
     }
 
@@ -198,9 +199,11 @@ final class BattleAnimator {
         try? await Task.sleep(for: timing.breakFree)
     }
 
+    /// The damage floats up and the sprite flashes red.
     func postDamage(side: Side, amount: Int) {
         guard amount > 0 else { return }
         postPopup(SpritePopup(text: "-\(amount)", color: Color.pokedexRed), on: side)
+        flash(Color.pokedexRed, on: side)
     }
 
     func postHeal(side: Side, amount: Int) {
@@ -223,11 +226,10 @@ final class BattleAnimator {
         }
     }
 
-    /// The sprite flashes in the color of the status that just landed.
-    func flash(_ status: Status, on side: Side) {
+    func flash(_ color: Color, on side: Side) {
         mutateCues(side) {
-            $0.flashStatus = status
-            $0.statusTick += 1
+            $0.flashColor = color
+            $0.flashTick += 1
         }
     }
 
@@ -258,7 +260,7 @@ final class BattleAnimator {
         case .statChanged(let side, let stat, let delta):
             postStatChange(side: side, stat: stat, delta: delta)
         case .statusApplied(let side, let status):
-            flash(status, on: side)
+            flash(status.color, on: side)
         default:
             break
         }

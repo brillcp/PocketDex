@@ -34,7 +34,6 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
                 navColor: .darkGrey
             )
             .foregroundStyle(.white)
-            // No switching tabs mid-battle (e.g. to add items to the bag).
             .toolbarVisibility(.hidden, for: .tabBar)
             .task { await viewModel.prepare() }
             .battleFeedback(animator: viewModel.stage.animator)

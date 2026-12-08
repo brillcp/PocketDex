@@ -8,11 +8,13 @@ import PokeBattleKit
 struct BattleAnimatorTests {
     let animator = BattleAnimator(timing: .instant)
 
-    @Test("A hit shakes its target and shows the damage")
+    @Test("A hit shakes its target, flashes it red and shows the damage")
     func hit() async {
         await animator.play(.damaged(.opponent, amount: 12, effectiveness: 1, crit: false))
 
         #expect(animator.opponentCues.shakeTick == 1)
+        #expect(animator.opponentCues.flashColor == Color.pokedexRed)
+        #expect(animator.opponentCues.flashTick == 1)
         #expect(animator.opponentCues.popup?.text == "-12")
         #expect(animator.opponentCues.popupTick == 1)
         #expect(animator.playerCues == SideCues())
@@ -24,7 +26,7 @@ struct BattleAnimatorTests {
         #expect(animator.opponentCues == SideCues())
     }
 
-    @Test("Recoil shakes the attacker; burn and poison only show the damage")
+    @Test("Recoil shakes the attacker; burn and poison only flash and show the damage")
     func selfDamage() async {
         await animator.play(.recoil(.player, amount: 5))
         await animator.play(.statusTick(.opponent, .burn, amount: 7))
@@ -33,6 +35,8 @@ struct BattleAnimatorTests {
         #expect(animator.playerCues.popup?.text == "-5")
         #expect(animator.opponentCues.shakeTick == 0)
         #expect(animator.opponentCues.popup?.text == "-7")
+        #expect(animator.playerCues.flashTick == 1, "Every lost HP flashes red")
+        #expect(animator.opponentCues.flashTick == 1)
     }
 
     @Test("An attack lunges and comes back")
@@ -47,11 +51,11 @@ struct BattleAnimatorTests {
         #expect(animator.faintedSide == .opponent)
     }
 
-    @Test("A potion lands on the user's own Pokémon and wiggles it")
+    @Test("A potion lands on the user's own Pokémon and flashes it")
     func potion() async {
         await animator.play(.usedItem(.opponent, itemName: "hyper-potion"))
 
-        #expect(animator.opponentCues.wiggleTick == 1)
+        #expect(animator.opponentCues.itemTick == 1)
         #expect(animator.thrownItem == nil)
         #expect(animator.capturedSide == nil)
     }
@@ -100,8 +104,8 @@ struct BattleAnimatorTests {
     func statusFlash() async {
         await animator.play(.statusApplied(.opponent, .burn))
 
-        #expect(animator.opponentCues.flashStatus == .burn)
-        #expect(animator.opponentCues.statusTick == 1)
+        #expect(animator.opponentCues.flashColor == Status.burn.color)
+        #expect(animator.opponentCues.flashTick == 1)
     }
 
     @Test("Events with nothing to animate change nothing")

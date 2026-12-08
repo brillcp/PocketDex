@@ -27,8 +27,6 @@ struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
     var body: some View {
         ScrollView {
             VStack(spacing: DesignKit.Spacing.Primitive.s16) {
-                // Reserve room for the backdrop sprite, which stays fixed
-                // behind the content and blurs as it scrolls over it.
                 Spacer().frame(height: 320)
                 loadedContent(pokemon: viewModel.pokemon)
             }

@@ -13,7 +13,7 @@ struct BattleBagSheet: View {
     @Query(sort: \BagItem.itemName) private var savedBag: [BagItem]
     @State private var headerHeight: CGFloat = 0
     /// Measured from the cells; starts at a `BagItemCard`'s usual height.
-    @State private var cellHeight: CGFloat = 124
+    @State private var cellHeight: CGFloat = 132
 
     /// The battle as it stands: the battle's copy of the bag, item uses
     /// left, and who an item would act on.
@@ -42,7 +42,7 @@ struct BattleBagSheet: View {
 private extension BattleBagSheet {
     /// The header plus two grid rows, and a little room at the bottom.
     var sheetHeight: CGFloat {
-        headerHeight + cellHeight * 2 + GridLayout.three.spacing + DesignKit.Spacing.Primitive.s16
+        headerHeight + cellHeight * 3 + GridLayout.three.spacing + DesignKit.Spacing.Primitive.s16
     }
 
     var header: some View {

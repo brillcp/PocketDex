@@ -27,7 +27,7 @@ struct GenderRow: View {
                                 .fill(.pink)
                                 .frame(width: proxy.size.width * female)
                         }
-                        .clipShape(Capsule())
+                        .clipShape(.capsule)
                     }
                     .frame(height: DesignKit.Spacing.Primitive.s12)
                     HStack {
@@ -39,7 +39,7 @@ struct GenderRow: View {
                             "♀ \(female, format: Self.percentFormat)"
                         )
                     }
-                    .font(.pixel12)
+                    .font(.pixel14)
                     .foregroundStyle(textColor.opacity(0.8))
                 }
             }

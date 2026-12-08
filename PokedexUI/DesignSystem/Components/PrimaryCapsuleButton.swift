@@ -32,7 +32,7 @@ struct PrimaryCapsuleButton: View {
             .padding(.vertical, DesignKit.Spacing.Primitive.s16)
             .foregroundStyle(.white)
         }
-        .glassEffect(.regular.tint(.pokedexRed.opacity(0.8)).interactive())
+        .glassEffect(.clear.tint(.pokedexRed.opacity(0.8)).interactive())
         .disabled(!isEnabled || isLoading)
         .sensoryFeedback(.impact(weight: .medium), trigger: tapTrigger)
     }
@@ -43,6 +43,8 @@ struct PrimaryCapsuleButton: View {
 /// tinted to match the sprite-derived text color). No loading state or
 /// haptic, unlike `PrimaryCapsuleButton`.
 struct SecondaryCapsuleButton: View {
+    @State private var tapTrigger = false
+
     let icon: String
     let title: LocalizedStringKey
     let color: Color
@@ -50,7 +52,10 @@ struct SecondaryCapsuleButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            tapTrigger.toggle()
+            action()
+        } label: {
             Label(title, systemImage: icon)
                 .font(.pixel14)
                 .padding(.vertical, DesignKit.Spacing.Primitive.s10)
@@ -59,5 +64,6 @@ struct SecondaryCapsuleButton: View {
         }
         .glassEffect(.clear.interactive())
         .disabled(!isEnabled)
+        .sensoryFeedback(.impact(weight: .medium), trigger: tapTrigger)
     }
 }

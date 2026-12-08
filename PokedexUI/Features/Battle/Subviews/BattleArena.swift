@@ -44,9 +44,9 @@ private extension BattleArena {
             shakeTick: cues.shakeTick,
             popup: cues.popup,
             popupTick: cues.popupTick,
-            flashStatus: cues.flashStatus,
-            statusTick: cues.statusTick,
-            wiggleTick: cues.wiggleTick,
+            flashColor: cues.flashColor,
+            flashTick: cues.flashTick,
+            itemTick: cues.itemTick,
             isCaptured: animator.capturedSide == side,
             isWinner: winner == side,
             timing: animator.timing
