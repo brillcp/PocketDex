@@ -44,6 +44,8 @@ private extension BattleArena {
             shakeTick: cues.shakeTick,
             popup: cues.popup,
             popupTick: cues.popupTick,
+            damageFlashColor: cues.damageFlashColor,
+            damageFlashTick: cues.damageFlashTick,
             flashColor: cues.flashColor,
             flashTick: cues.flashTick,
             itemTick: cues.itemTick,

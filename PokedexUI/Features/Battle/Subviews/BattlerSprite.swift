@@ -16,7 +16,10 @@ struct BattlerSprite: View {
     let shakeTick: Int
     let popup: SpritePopup?
     let popupTick: Int
-    /// Flashed once per `flashTick`: red for damage, a status's color.
+    /// Flashed once per `damageFlashTick`: it lost HP.
+    let damageFlashColor: Color?
+    let damageFlashTick: Int
+    /// Flashed twice per `flashTick`, in a status's color.
     let flashColor: Color?
     let flashTick: Int
     /// Flashes the sprite white once per bump: an item landed on it.
@@ -44,6 +47,14 @@ struct BattlerSprite: View {
                 CubicKeyframe(0, duration: 0.12)
             }
         }
+        .keyframeAnimator(initialValue: 0.0, trigger: damageFlashTick) { [damageFlashColor] content, amount in
+            content.colorMultiply(.white.mix(with: damageFlashColor ?? Color.pokedexRed, by: amount))
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(1, duration: 0.1)
+                CubicKeyframe(0, duration: 0.2)
+            }
+        }
         .keyframeAnimator(initialValue: 0.0, trigger: flashTick) { [flashColor] content, amount in
             content.colorMultiply(.white.mix(with: flashColor ?? .white, by: amount))
         } keyframes: { _ in
@@ -54,6 +65,7 @@ struct BattlerSprite: View {
                 CubicKeyframe(0, duration: 0.18)
             }
         }
+        .brightness(isCaptured ? 1 : 0)
         .scaleEffect(isCaptured ? 0.1 : 1)
         .offset(
             x: lungeOffset.width + entryOffset,

@@ -8,13 +8,17 @@ import PokeBattleKit
 /// `ShakeEffect` through one full wave and drives hit haptics; `popupTick`
 /// gives each `FloatingValuePopup` (damage, a heal, a stat change) a fresh
 /// identity so it replays; `itemTick` flashes the sprite white when an
-/// item lands on it (no haptics); `flashTick` flashes the sprite in
-/// `flashColor`: red when it takes damage, a status's color when one lands.
+/// item lands on it (no haptics); `damageFlashTick` flashes the sprite
+/// once in `damageFlashColor` when it loses HP (red for a hit or recoil, the
+/// status's color for burn or poison damage); `flashTick` flashes it twice in `flashColor`,
+/// the color of a status that lands.
 struct SideCues: Equatable {
     var shakeTick: Int = 0
     var itemTick: Int = 0
     var popup: SpritePopup?
     var popupTick: Int = 0
+    var damageFlashColor: Color?
+    var damageFlashTick: Int = 0
     var flashColor: Color?
     var flashTick: Int = 0
     var color: Color?
@@ -199,11 +203,15 @@ final class BattleAnimator {
         try? await Task.sleep(for: timing.breakFree)
     }
 
-    /// The damage floats up and the sprite flashes red.
-    func postDamage(side: Side, amount: Int) {
+    /// The damage floats up and the sprite flashes once in `flashColor`:
+    /// red for a hit, the status's color for burn or poison damage.
+    func postDamage(side: Side, amount: Int, flashColor: Color = Color.pokedexRed) {
         guard amount > 0 else { return }
         postPopup(SpritePopup(text: "-\(amount)", color: Color.pokedexRed), on: side)
-        flash(Color.pokedexRed, on: side)
+        mutateCues(side) {
+            $0.damageFlashColor = flashColor
+            $0.damageFlashTick += 1
+        }
     }
 
     func postHeal(side: Side, amount: Int) {
@@ -242,8 +250,8 @@ final class BattleAnimator {
         case .damaged(let side, let amount, let effectiveness, _):
             postDamage(side: side, amount: amount)
             await playHit(side: side, amount: amount, effectiveness: effectiveness)
-        case .statusTick(let side, _, let amount):
-            postDamage(side: side, amount: amount)
+        case .statusTick(let side, let status, let amount):
+            postDamage(side: side, amount: amount, flashColor: status.color)
         case .recoil(let side, let amount):
             postDamage(side: side, amount: amount)
             await playRecoil(side: side, amount: amount)

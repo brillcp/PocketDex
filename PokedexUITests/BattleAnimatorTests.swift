@@ -8,13 +8,14 @@ import PokeBattleKit
 struct BattleAnimatorTests {
     let animator = BattleAnimator(timing: .instant)
 
-    @Test("A hit shakes its target, flashes it red and shows the damage")
+    @Test("A hit shakes its target, flashes it red once and shows the damage")
     func hit() async {
         await animator.play(.damaged(.opponent, amount: 12, effectiveness: 1, crit: false))
 
         #expect(animator.opponentCues.shakeTick == 1)
-        #expect(animator.opponentCues.flashColor == Color.pokedexRed)
-        #expect(animator.opponentCues.flashTick == 1)
+        #expect(animator.opponentCues.damageFlashTick == 1)
+        #expect(animator.opponentCues.damageFlashColor == Color.pokedexRed)
+        #expect(animator.opponentCues.flashTick == 0, "Not the status flash")
         #expect(animator.opponentCues.popup?.text == "-12")
         #expect(animator.opponentCues.popupTick == 1)
         #expect(animator.playerCues == SideCues())
@@ -26,7 +27,7 @@ struct BattleAnimatorTests {
         #expect(animator.opponentCues == SideCues())
     }
 
-    @Test("Recoil shakes the attacker; burn and poison only flash and show the damage")
+    @Test("Recoil shakes the attacker red; burn and poison flash in their own color")
     func selfDamage() async {
         await animator.play(.recoil(.player, amount: 5))
         await animator.play(.statusTick(.opponent, .burn, amount: 7))
@@ -35,8 +36,10 @@ struct BattleAnimatorTests {
         #expect(animator.playerCues.popup?.text == "-5")
         #expect(animator.opponentCues.shakeTick == 0)
         #expect(animator.opponentCues.popup?.text == "-7")
-        #expect(animator.playerCues.flashTick == 1, "Every lost HP flashes red")
-        #expect(animator.opponentCues.flashTick == 1)
+        #expect(animator.playerCues.damageFlashTick == 1, "Every lost HP flashes")
+        #expect(animator.playerCues.damageFlashColor == Color.pokedexRed)
+        #expect(animator.opponentCues.damageFlashTick == 1)
+        #expect(animator.opponentCues.damageFlashColor == Status.burn.color)
     }
 
     @Test("An attack lunges and comes back")
