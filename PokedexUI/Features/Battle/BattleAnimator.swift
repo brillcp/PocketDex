@@ -18,29 +18,41 @@ struct SideCues: Equatable {
 
 /// How long the battle's animations take. The animator waits these out
 /// between events and the views animate with the same values, so the two
-/// stay in step.
-enum BattleTiming {
+/// stay in step. Springs and keyframe wiggles keep their own shape; the
+/// waits after them cover it. A value, so tests can play a battle with
+/// ``instant``.
+struct BattleTiming: Equatable, Sendable {
     /// The pause after each event's animation, so the log can be read.
-    static let betweenEvents: Duration = .milliseconds(650)
-    static let beforeWinnerCry: Duration = .milliseconds(350)
-    static let entranceDelay: Duration = .milliseconds(250)
-    static let attackLunge: Duration = .milliseconds(110)
-    static let hit: Duration = .milliseconds(250)
-    static let faint: Duration = .milliseconds(450)
+    var betweenEvents: Duration = .milliseconds(650)
+    var beforeWinnerCry: Duration = .milliseconds(350)
+    var entranceDelay: Duration = .milliseconds(250)
+    var attackLunge: Duration = .milliseconds(110)
+    var hit: Duration = .milliseconds(250)
+    var faint: Duration = .milliseconds(450)
     /// An item's flight from the trainer to its target.
-    static let throwFlight: Duration = .milliseconds(550)
+    var throwFlight: Duration = .milliseconds(550)
     /// Margin after the flight before the item takes effect.
-    static let throwSettle: Duration = .milliseconds(50)
+    var throwSettle: Duration = .milliseconds(50)
     /// One frame: a thrown item is drawn at its start before it flies.
-    static let frame: Duration = .milliseconds(16)
-    static let itemWiggle: Duration = .milliseconds(450)
+    var frame: Duration = .milliseconds(16)
+    var itemWiggle: Duration = .milliseconds(450)
     /// A Pokémon shrinking into a Poké Ball.
-    static let capture: Duration = .milliseconds(350)
+    var capture: Duration = .milliseconds(350)
     /// One wobble of a resting Poké Ball.
-    static let ballShake: Duration = .milliseconds(600)
+    var ballShake: Duration = .milliseconds(600)
     /// A ball that doesn't move at all.
-    static let ballStill: Duration = .milliseconds(300)
-    static let breakFree: Duration = .milliseconds(300)
+    var ballStill: Duration = .milliseconds(300)
+    var breakFree: Duration = .milliseconds(300)
+
+    /// The battle screen's timing.
+    static let standard = BattleTiming()
+
+    /// No waits at all: events play straight through, for tests.
+    static let instant = BattleTiming(
+        betweenEvents: .zero, beforeWinnerCry: .zero, entranceDelay: .zero, attackLunge: .zero,
+        hit: .zero, faint: .zero, throwFlight: .zero, throwSettle: .zero, frame: .zero,
+        itemWiggle: .zero, capture: .zero, ballShake: .zero, ballStill: .zero, breakFree: .zero
+    )
 }
 
 extension Duration {
@@ -60,6 +72,9 @@ extension Duration {
 @MainActor
 @Observable
 final class BattleAnimator {
+    /// How long each animation is waited out.
+    let timing: BattleTiming
+
     var attackingSide: Side?
     var faintedSide: Side?
     var hasEntered: Bool = false
@@ -72,6 +87,10 @@ final class BattleAnimator {
     var capturedSide: Side?
     /// Wobbles the resting Poké Ball once per bump.
     var ballShakeTick: Int = 0
+
+    init(timing: BattleTiming = .standard) {
+        self.timing = timing
+    }
 
     func cues(for side: Side) -> SideCues {
         side == .player ? playerCues : opponentCues
@@ -98,15 +117,15 @@ final class BattleAnimator {
     }
 
     func playEntrance() async {
-        try? await Task.sleep(for: BattleTiming.entranceDelay)
+        try? await Task.sleep(for: timing.entranceDelay)
         withAnimation(DesignKit.Animation.Primitive.spring60d75) {
             hasEntered = true
         }
     }
 
     func playAttack(side: Side) async {
-        withAnimation(DesignKit.Animation.Primitive.easeOut10) { attackingSide = side }
-        try? await Task.sleep(for: BattleTiming.attackLunge)
+        withAnimation(.easeOut(duration: timing.attackLunge.seconds)) { attackingSide = side }
+        try? await Task.sleep(for: timing.attackLunge)
         withAnimation(DesignKit.Animation.Primitive.spring18d40) { attackingSide = nil }
     }
 
@@ -114,19 +133,19 @@ final class BattleAnimator {
         if effectiveness > 0, amount > 0 {
             mutateCues(side) { $0.shakeTick += 1 }
         }
-        try? await Task.sleep(for: BattleTiming.hit)
+        try? await Task.sleep(for: timing.hit)
     }
 
     func playRecoil(side: Side, amount: Int) async {
         if amount > 0 {
             mutateCues(side) { $0.shakeTick += 1 }
         }
-        try? await Task.sleep(for: BattleTiming.hit)
+        try? await Task.sleep(for: timing.hit)
     }
 
     func playFaint(side: Side) async {
-        withAnimation(DesignKit.Animation.Primitive.easeIn50) { faintedSide = side }
-        try? await Task.sleep(for: BattleTiming.faint)
+        withAnimation(.easeIn(duration: timing.faint.seconds)) { faintedSide = side }
+        try? await Task.sleep(for: timing.faint)
     }
 
     /// An item thrown by `side`'s trainer at its target (the item's
@@ -135,38 +154,38 @@ final class BattleAnimator {
     /// opponent in and stays, for the shakes.
     func playItemThrow(side: Side, itemName: String) async {
         let item = BattleItem.named(itemName)
-        let target = item?.target == .opponent ? side.opposite : side
+        let target = item?.targetSide(whenUsedBy: side) ?? side
         thrownItem = ThrownItem(itemName: itemName, from: side, to: target)
-        try? await Task.sleep(for: BattleTiming.throwFlight + BattleTiming.throwSettle)
-        if item?.catchBonus != nil {
-            withAnimation(DesignKit.Animation.Primitive.easeOut25) { capturedSide = target }
-            try? await Task.sleep(for: BattleTiming.capture)
+        try? await Task.sleep(for: timing.throwFlight + timing.throwSettle)
+        if item?.isPokeBall == true {
+            withAnimation(.easeOut(duration: timing.capture.seconds)) { capturedSide = target }
+            try? await Task.sleep(for: timing.capture)
         } else {
             withAnimation(DesignKit.Animation.Primitive.easeOut20) { thrownItem = nil }
             mutateCues(target) { $0.wiggleTick += 1 }
-            try? await Task.sleep(for: BattleTiming.itemWiggle)
+            try? await Task.sleep(for: timing.itemWiggle)
         }
     }
 
     /// The resting ball wobbles `count` times.
     func playBallShakes(_ count: Int) async {
         guard count > 0 else {
-            try? await Task.sleep(for: BattleTiming.ballStill)
+            try? await Task.sleep(for: timing.ballStill)
             return
         }
         for _ in 0..<count {
             ballShakeTick += 1
-            try? await Task.sleep(for: BattleTiming.ballShake)
+            try? await Task.sleep(for: timing.ballShake)
         }
     }
 
     /// The Pokémon pops back out and the ball is gone.
     func playBreakFree() async {
-        withAnimation(DesignKit.Animation.Primitive.spring35d50) {
+        withAnimation(.easeOut(duration: timing.breakFree.seconds)) {
             capturedSide = nil
             thrownItem = nil
         }
-        try? await Task.sleep(for: BattleTiming.breakFree)
+        try? await Task.sleep(for: timing.breakFree)
     }
 
     func postDamage(side: Side, amount: Int) {

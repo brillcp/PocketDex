@@ -19,6 +19,8 @@ struct BattlerSprite: View {
     /// Pulled into a Poké Ball: shrunk away until it breaks free.
     let isCaptured: Bool
     let isWinner: Bool
+    /// Fainting and capture take as long as the animator waits for them.
+    let timing: BattleTiming
 
     @State private var celebratingTilt: Double = 0
 
@@ -45,8 +47,8 @@ struct BattlerSprite: View {
         .opacity(isFainted || isCaptured ? 0 : 1)
         .overlay(alignment: .top) { damagePopup }
         .animation(DesignKit.Animation.Primitive.spring35d50, value: shakeTick)
-        .animation(DesignKit.Animation.Primitive.easeOut50, value: isFainted)
-        .animation(DesignKit.Animation.Primitive.easeOut25, value: isCaptured)
+        .animation(.easeOut(duration: timing.faint.seconds), value: isFainted)
+        .animation(.easeOut(duration: (isCaptured ? timing.capture : timing.breakFree).seconds), value: isCaptured)
         .onChange(of: isWinner) { _, newValue in
             if newValue {
                 withAnimation(DesignKit.Animation.Primitive.bouncy35.repeatForever(autoreverses: true)) {

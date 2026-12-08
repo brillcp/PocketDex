@@ -133,6 +133,9 @@
 		D5BA600000000000000000B5 /* NearbyTrainersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F5 /* NearbyTrainersTests.swift */; };
 		D5BA600000000000000000B6 /* BattleStageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F6 /* BattleStageTests.swift */; };
 		D5BA600000000000000000B7 /* BattleViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F7 /* BattleViewModelTests.swift */; };
+		D5BA600000000000000000BA /* BattleAnimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000FA /* BattleAnimatorTests.swift */; };
+		D5BA600000000000000000B9 /* MultiplayerBattleViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F9 /* MultiplayerBattleViewModelTests.swift */; };
+		D5BA600000000000000000B8 /* MultiplayerHandshakeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000F8 /* MultiplayerHandshakeTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -273,6 +276,9 @@
 		D5BA600000000000000000F5 /* NearbyTrainersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyTrainersTests.swift; sourceTree = "<group>"; };
 		D5BA600000000000000000F6 /* BattleStageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleStageTests.swift; sourceTree = "<group>"; };
 		D5BA600000000000000000F7 /* BattleViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleViewModelTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000FA /* BattleAnimatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleAnimatorTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F9 /* MultiplayerBattleViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerBattleViewModelTests.swift; sourceTree = "<group>"; };
+		D5BA600000000000000000F8 /* MultiplayerHandshakeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerHandshakeTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -656,6 +662,9 @@
 				D5BA600000000000000000F5 /* NearbyTrainersTests.swift */,
 				D5BA600000000000000000F6 /* BattleStageTests.swift */,
 				D5BA600000000000000000F7 /* BattleViewModelTests.swift */,
+				D5BA600000000000000000FA /* BattleAnimatorTests.swift */,
+				D5BA600000000000000000F9 /* MultiplayerBattleViewModelTests.swift */,
+				D5BA600000000000000000F8 /* MultiplayerHandshakeTests.swift */,
 			);
 			path = PokedexUITests;
 			sourceTree = "<group>";
@@ -897,6 +906,9 @@
 				D5BA600000000000000000B5 /* NearbyTrainersTests.swift in Sources */,
 				D5BA600000000000000000B6 /* BattleStageTests.swift in Sources */,
 				D5BA600000000000000000B7 /* BattleViewModelTests.swift in Sources */,
+				D5BA600000000000000000BA /* BattleAnimatorTests.swift in Sources */,
+				D5BA600000000000000000B9 /* MultiplayerBattleViewModelTests.swift in Sources */,
+				D5BA600000000000000000B8 /* MultiplayerHandshakeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1205,7 +1217,7 @@
 			repositoryURL = "https://github.com/brillcp/pokebattlekit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.6;
+				minimumVersion = 0.2.8;
 			};
 		};
 		D57366012E2114C100FE4ED0 /* XCRemoteSwiftPackageReference "Networking" */ = {

@@ -1,7 +1,7 @@
 import PokeBattleKit
 
 /// What a battle screen needs, and nothing more: cries, sprite colors, the
-/// move and type catalogue, and the battle rules. Both battle view models
+/// move and type catalogue, the battle rules and the animation timing. Both battle view models
 /// (AI and multiplayer) take this instead of the whole `AppContainer`.
 struct BattleServices: Sendable {
     let audioPlayer: AudioPlaying
@@ -11,6 +11,8 @@ struct BattleServices: Sendable {
     /// Level and battle length; both sides (and both peers) build their
     /// combatants with these.
     let rules: BattleRules
+    /// How long the battle's animations take.
+    var timing: BattleTiming = .standard
 }
 
 extension AppContainer {

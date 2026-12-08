@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import SwiftData
+import Testing
 import PokeBattleKit
 @testable import PokedexUI
 
@@ -37,12 +38,14 @@ struct FirstMoveChooser: MoveChoosing {
     }
 }
 
-/// Keeps the catches in memory.
+/// Keeps the bag and the catches in memory.
 @MainActor
 final class FakeTrainer: TrainerStoring {
     private(set) var caught: [Int] = []
 
-    func battleBag() -> BattleBag { .empty }
+    var bag: BattleBag = .empty
+
+    func battleBag() -> BattleBag { bag }
     func addToBag(_ itemName: String) {}
     func removeFromBag(_ itemName: String) {}
     func isOnTeam(_ id: Int) -> Bool { false }
@@ -53,24 +56,82 @@ final class FakeTrainer: TrainerStoring {
 }
 
 extension BattleServices {
-    /// Silent, spriteless services around `catalog`, with the standard rules.
+    /// Silent, spriteless services around `catalog`, with the standard rules
+    /// and no waits between events.
     static func test(catalog: any BattleCatalogReading = StubCatalog()) -> BattleServices {
         BattleServices(
             audioPlayer: SilentAudio(),
             spriteLoader: NoSprites(),
             imageColorAnalyzer: NoColors(),
             catalog: catalog,
-            rules: .standard
+            rules: .standard,
+            timing: .instant
         )
     }
 }
 
+/// No form falls back to a base species' moves.
+struct NoBaseForms: BaseFormLookup {
+    func baseFormMoveNames(of pokemon: Pokemon) -> [String]? { nil }
+}
+
+/// One device's end of a connection. Messages sent here arrive at `peer`
+/// (and are kept in `sent`); `deliver` hands this device an event.
+@MainActor
+final class FakeMessaging: PeerMessaging {
+    private var continuations: [AsyncStream<MultipeerEvent>.Continuation] = []
+
+    private(set) var sent: [BattleMessage<PokemonSummary>] = []
+    var role: PeerBattle.Role?
+    weak var peer: FakeMessaging?
+
+    init(role: PeerBattle.Role?) {
+        self.role = role
+    }
+
+    func events() -> AsyncStream<MultipeerEvent> {
+        AsyncStream { continuations.append($0) }
+    }
+
+    func send(_ message: BattleMessage<PokemonSummary>) {
+        sent.append(message)
+        peer?.deliver(.message(message))
+    }
+
+    func disconnect() {}
+
+    func deliver(_ event: MultipeerEvent) {
+        for continuation in continuations {
+            continuation.yield(event)
+        }
+    }
+
+    /// A host and a guest, connected to each other.
+    static func pair() -> (host: FakeMessaging, guest: FakeMessaging) {
+        let host = FakeMessaging(role: .host)
+        let guest = FakeMessaging(role: .guest)
+        host.peer = guest
+        guest.peer = host
+        return (host, guest)
+    }
+}
+
 extension Fixtures {
-    /// A Pokémon in the app's own model, as a battle gets it: even base
-    /// stats and a capture rate, saved in `context`.
+    static let statLookup = [
+        "hp": 80, "attack": 80, "defense": 80,
+        "special-attack": 80, "special-defense": 80, "speed": 80,
+    ]
+
+    /// A Pokémon in the app's own model: even base stats and a capture
+    /// rate, saved in `context`.
     @MainActor
-    static func pokemonViewModel(id: Int, name: String, types: [String] = ["normal"], in context: ModelContext) -> PokemonViewModel {
-        let statNames = ["hp", "attack", "defense", "special-attack", "special-defense", "speed"]
+    static func pokemon(
+        id: Int,
+        name: String,
+        types: [String] = ["normal"],
+        moveNames: [String] = [],
+        in context: ModelContext
+    ) -> Pokemon {
         let pokemon = Pokemon(
             id: id,
             name: name,
@@ -79,12 +140,41 @@ extension Fixtures {
             cries: Cries(latest: nil),
             sprite: Sprite(front: "", back: nil),
             abilities: [],
-            moveNames: [],
+            moveNames: moveNames,
             types: types.map { Type(type: APIItem(name: $0, url: "")) },
-            stats: statNames.map { Stat(baseStat: 80, stat: APIItem(name: $0, url: "")) },
+            stats: statLookup.map { Stat(baseStat: $0.value, stat: APIItem(name: $0.key, url: "")) },
             captureRate: 255
         )
         context.insert(pokemon)
-        return PokemonViewModel(pokemon: pokemon)
+        return pokemon
+    }
+
+    /// The same, as a battle against the AI gets it.
+    @MainActor
+    static func pokemonViewModel(id: Int, name: String, types: [String] = ["normal"], in context: ModelContext) -> PokemonViewModel {
+        PokemonViewModel(pokemon: pokemon(id: id, name: name, types: types, in: context))
+    }
+
+    /// A Pokémon as it crosses the wire to the other device.
+    static func summary(id: Int, name: String) -> PokemonSummary {
+        PokemonSummary(
+            id: id, name: name, frontSprite: "", backSprite: nil,
+            typeNames: ["normal"], statLookup: statLookup, cryURL: nil
+        )
+    }
+}
+
+/// Waits for `condition`, checking between turns of the main actor, for up
+/// to `timeout`. For work that finishes on another task, like a message
+/// arriving through a stream.
+@MainActor
+func waitUntil(timeout: Duration = .seconds(2), _ condition: () -> Bool) async throws {
+    let deadline = ContinuousClock.now + timeout
+    while !condition() {
+        guard ContinuousClock.now < deadline else {
+            Issue.record("Timed out waiting")
+            return
+        }
+        try await Task.sleep(for: .milliseconds(5))
     }
 }

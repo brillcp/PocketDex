@@ -106,8 +106,8 @@ PokedexUI/
     ├── Components/                 Chip, MoveCell, PokemonGrid, PokemonPickerGrid, ...
     ├── Colors/                     TypeColor
     └── Spacing, Font, Color, GridLayout, SortType, Tabs, View, String+Formatting
-PokedexUITests/                     Swift Testing: battle catalogue, battle stage and view model,
-                                    AI driver and debug log, nearby trainers
+PokedexUITests/                     Swift Testing: battle catalogue, stage, animator and view model,
+                                    AI driver and debug log, nearby trainers, multiplayer handshake and battle
 ```
 
 Run the tests with ⌘U. They use stand-ins for the network, audio, sprites and the trainer's store, and an in-memory SwiftData store, so they need no network or simulator setup beyond the app's own.

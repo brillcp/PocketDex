@@ -46,7 +46,8 @@ private extension BattleArena {
             damageTick: cues.damageTick,
             wiggleTick: cues.wiggleTick,
             isCaptured: animator.capturedSide == side,
-            isWinner: winner == side
+            isWinner: winner == side,
+            timing: animator.timing
         )
         .onGeometryChange(for: CGRect.self) { proxy in
             proxy.frame(in: .named(BattleScreen.space))

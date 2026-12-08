@@ -56,7 +56,7 @@ final class BattleStage {
         entrance: Entrance,
         services: BattleServices
     ) {
-        let animator = BattleAnimator()
+        let animator = BattleAnimator(timing: services.timing)
         let formatter = BattleLogFormatter(playerName: player.name, opponentName: opponent.name)
         self.player = player
         self.opponent = opponent

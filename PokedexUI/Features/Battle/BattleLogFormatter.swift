@@ -48,7 +48,7 @@ struct BattleLogFormatter {
         case .used(let side, let moveName):
             return line("battleLog.used", nameAttr(side), bold(moveName))
         case .usedItem(let side, let itemName):
-            if BattleItem.named(itemName)?.target == .opponent {
+            if BattleItem.named(itemName)?.isPokeBall == true {
                 let key = side == .player ? "battleLog.threwBall.player" : "battleLog.threwBall.opponent"
                 return line(key, bold(itemName.pretty), nameAttr(side.opposite))
             }

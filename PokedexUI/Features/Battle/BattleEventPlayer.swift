@@ -59,7 +59,7 @@ struct BattleEventPlayer {
                 sink.state = snapshot
             }
             await animator.play(event)
-            try? await Task.sleep(for: BattleTiming.betweenEvents)
+            try? await Task.sleep(for: animator.timing.betweenEvents)
             if case .ended(let w) = event {
                 let shown = Self.shownWinner(w)
                 sink.winner = shown
@@ -75,7 +75,7 @@ struct BattleEventPlayer {
 private extension BattleEventPlayer {
     func playCry(of side: Side) async {
         guard let cry = side == .player ? playerCry : opponentCry else { return }
-        try? await Task.sleep(for: BattleTiming.beforeWinnerCry)
+        try? await Task.sleep(for: animator.timing.beforeWinnerCry)
         await audioPlayer.play(from: cry)
     }
 }

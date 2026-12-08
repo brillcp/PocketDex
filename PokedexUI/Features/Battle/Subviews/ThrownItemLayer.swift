@@ -17,7 +17,8 @@ struct ThrownItemLayer: View {
                 itemName: thrown.itemName,
                 start: start(for: thrown, target: target),
                 end: CGPoint(x: target.midX, y: target.midY),
-                shakeTick: animator.ballShakeTick
+                shakeTick: animator.ballShakeTick,
+                timing: animator.timing
             )
             .id(thrown.id)
             .transition(.opacity)
@@ -51,6 +52,7 @@ private struct ThrownItemView: View {
     let start: CGPoint
     let end: CGPoint
     let shakeTick: Int
+    let timing: BattleTiming
 
     var body: some View {
         ItemImage(itemName: itemName, style: .plain)
@@ -70,12 +72,11 @@ private struct ThrownItemView: View {
     }
 
     /// Waits a frame so the item is first drawn at the start of the arc,
-    /// then flies it, in `BattleTiming.throwFlight` like the animator waits
-    /// for. Animating straight from `onAppear` can be folded into the
+    /// then flies it, in `timing.throwFlight` like the animator waits for. Animating straight from `onAppear` can be folded into the
     /// insertion, which drew it already at the end.
     private func launch() async {
-        try? await Task.sleep(for: BattleTiming.frame)
-        withAnimation(.easeOut(duration: BattleTiming.throwFlight.seconds)) {
+        try? await Task.sleep(for: timing.frame)
+        withAnimation(.easeOut(duration: timing.throwFlight.seconds)) {
             progress = 1
         }
     }
