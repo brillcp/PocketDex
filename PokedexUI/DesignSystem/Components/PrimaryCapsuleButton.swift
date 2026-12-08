@@ -32,7 +32,7 @@ struct PrimaryCapsuleButton: View {
             .padding(.vertical, DesignKit.Spacing.Primitive.s16)
             .foregroundStyle(.white)
         }
-        .glassEffect(.clear.tint(.pokedexRed.opacity(0.8)).interactive())
+        .glassEffect(.regular.tint(.pokedexRed.opacity(0.8)).interactive())
         .disabled(!isEnabled || isLoading)
         .sensoryFeedback(.impact(weight: .medium), trigger: tapTrigger)
     }
