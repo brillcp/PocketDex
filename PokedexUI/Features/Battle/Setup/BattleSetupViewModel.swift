@@ -8,21 +8,19 @@ import PokeBattleKit
 /// Derived from the view model's inputs rather than stored, so it can never
 /// disagree with them.
 enum BattleSetupPhase: Equatable {
-    /// Building display data and move pools.
+    /// Rolling the wild level and building the move pools.
     case loading
     /// Player is choosing; fewer than four moves selected.
     case picking
-    /// Waiting for the AI to choose the opponent's loadout.
-    case awaitingAI
-    /// Player's four moves are in; "Start" asks the AI for its loadout.
-    case readyToRequest
-    /// Both loadouts are set; the view pushes the battle.
-    case readyToStart
+    /// The player's moves are in; "Start" launches the battle.
+    case ready
 }
 
 /// Pre-battle loadout preparation protocol.
 @MainActor
 protocol BattleSetupViewModelProtocol {
+    /// The player's Pokémon.
+    var fighter: OwnedPokemon { get }
     var playerSummary:   Pokemon { get }
     var opponentSummary: Pokemon { get }
     var playerPokemon:   PokemonViewModel? { get }
@@ -30,75 +28,81 @@ protocol BattleSetupViewModelProtocol {
     var selection: MoveSelection { get }
     /// For move effectiveness labels; `nil` while the catalogue loads.
     var typeChart: TypeChart? { get }
-    /// The player's level.
+    /// The player's Pokémon's level.
     var playerLevel: Int { get }
-    /// The opponent's level at `difficulty`.
-    func opponentLevel(for difficulty: Difficulty) -> Int
+    /// The wild Pokémon's level; `nil` until `prepare()` has rolled it.
+    var opponentLevel: Int? { get }
+    /// The moves the wild Pokémon knows; `nil` until `prepare()`.
     var opponentLoadout: [Move]? { get }
     var errorMessage: String? { get }
     var phase: BattleSetupPhase { get }
 
     func prepare() async
-    /// Asks the AI for its loadout at `difficulty`.
-    func requestOpponentLoadout(difficulty: Difficulty) async
+    /// Saves the picked moves as the ones the player's Pokémon carries.
+    func carrySelection()
 }
 
-/// Concrete implementation of `BattleSetupViewModelProtocol`.
+/// Concrete implementation of `BattleSetupViewModelProtocol`: one of the
+/// player's Pokémon against a wild one.
+///
+/// The player picks from the moves their Pokémon has learned, starting
+/// from the ones it carries. The wild Pokémon is met at a level rolled from
+/// its species and knows the last four moves its species learns by then,
+/// as in the games: the same four it carries if it's caught.
 @MainActor
 @Observable
 final class BattleSetupViewModel {
-    private var opponentPool: [Move] = []
-    private let aiService:    any LoadoutChoosing
-    private let catalog:      BattleCatalog
-    private let movePools:    MovePoolBuilder
-    private let rules:        BattleRules
+    private let store:      any OwnedPokemonStoring
+    private let wildLevels: any WildLevelRolling
+    private let catalog:    BattleCatalog
+    private let movePools:  MovePoolBuilder
+    private let rules:      BattleRules
 
+    let fighter:         OwnedPokemon
     let playerSummary:   Pokemon
     let opponentSummary: Pokemon
-    let selection = MoveSelection()
+    let selection = MoveSelection(loadoutSize: OwnedPokemon.maxCarriedMoves)
 
-    var playerPokemon:    PokemonViewModel?
-    var opponentPokemon:  PokemonViewModel?
-    var opponentLoadout:  [Move]?
-    var errorMessage: String?
-    private(set) var isPickingLoadout: Bool = false
+    var playerPokemon:   PokemonViewModel?
+    var opponentPokemon: PokemonViewModel?
+    var opponentLevel:   Int?
+    var opponentLoadout: [Move]?
+    var errorMessage:    String?
 
+    /// `fighter` is the player's Pokémon, of species `fighterSpecies`.
     init(
-        player: Pokemon,
+        fighter: OwnedPokemon,
+        fighterSpecies: Pokemon,
         opponent: Pokemon,
-        aiService: any LoadoutChoosing,
+        store: any OwnedPokemonStoring,
+        wildLevels: any WildLevelRolling,
         catalog: BattleCatalog,
         movePools: MovePoolBuilder,
         rules: BattleRules
     ) {
-        self.playerSummary   = player
+        self.fighter         = fighter
+        self.playerSummary   = fighterSpecies
         self.opponentSummary = opponent
-        self.aiService       = aiService
+        self.store           = store
+        self.wildLevels      = wildLevels
         self.catalog         = catalog
         self.movePools       = movePools
         self.rules           = rules
     }
 }
 
-// MARK: - BattleSetupViewModelProtocol
-
+// MARK: - Public functions
 extension BattleSetupViewModel: BattleSetupViewModelProtocol {
     var typeChart: TypeChart? { catalog.typeChart }
-    var playerLevel: Int { rules.level }
-
-    func opponentLevel(for difficulty: Difficulty) -> Int {
-        rules.opponentLevel(for: difficulty)
-    }
+    var playerLevel: Int { fighter.level }
 
     var phase: BattleSetupPhase {
         guard playerPokemon != nil,
               opponentPokemon != nil,
+              opponentLoadout != nil,
               !selection.pool.isEmpty
         else { return .loading }
-        guard selection.isFull else { return .picking }
-        if isPickingLoadout { return .awaitingAI }
-        if opponentLoadout != nil { return .readyToStart }
-        return .readyToRequest
+        return selection.isFull ? .ready : .picking
     }
 
     func prepare() async {
@@ -120,58 +124,48 @@ extension BattleSetupViewModel: BattleSetupViewModelProtocol {
             return
         }
 
-        let playerMoves   = movePools.moves(for: player.pokemon)
-        let opponentMoves = movePools.moves(for: opponent.pokemon)
+        let level = await wildLevels.level(for: opponentSummary)
+        let fighterCombatant = Combatant(pokemon: player, moves: [], rules: rules, level: playerLevel)
+        let wildCombatant = Combatant(pokemon: opponent, moves: [], rules: rules, level: level)
 
+        let playerMoves = movePools.moves(named: fighter.learnedMoves)
+        let wildMoves = wildLoadout(level: level, wild: wildCombatant, against: fighterCombatant, typeChart: chart)
         guard !playerMoves.isEmpty else {
             errorMessage = Localized("battleSetup.error.movepool", playerSummary.name)
             return
         }
-        guard !opponentMoves.isEmpty else {
+        guard !wildMoves.isEmpty else {
             errorMessage = Localized("battleSetup.error.movepool", opponentSummary.name)
             return
         }
 
-        // Best moves for this matchup first, then the recommended loadout
-        // pre-selected, so the strongest swaps sit right below it.
-        let fighter = Combatant(pokemon: player, moves: [], rules: rules)
-        let foe = Combatant(pokemon: opponent, moves: [], rules: rules)
+        // Best moves for this matchup first, then the carried ones selected
+        // and moved to the top, so the strongest swaps sit right below them.
         selection.load(ranked: LoadoutStrategy.shortlist(
-            fighter: fighter, opponent: foe, moves: playerMoves, typeChart: chart, limit: playerMoves.count
+            fighter: fighterCombatant, opponent: wildCombatant, moves: playerMoves, typeChart: chart, limit: playerMoves.count
         ))
-        selection.recommend(LoadoutStrategy.heuristicPick(fighter: fighter, opponent: foe, moves: playerMoves, typeChart: chart))
-        self.opponentPool = opponentMoves
+        selection.recommend(fighter.carriedMoves.compactMap { name in playerMoves.first { $0.name == name } })
+        opponentLevel = level
+        opponentLoadout = wildMoves
     }
 
-    /// Picked after the player locks in, so the AI can counter the player's
-    /// actual moves.
-    func requestOpponentLoadout(difficulty: Difficulty) async {
-        guard let player = playerPokemon,
-              let opponent = opponentPokemon else { return }
+    func carrySelection() {
+        store.setCarriedMoves(selection.selectedMoves.map(\.name), for: fighter)
+    }
+}
 
-        guard let chart = catalog.typeChart else { return }
-        isPickingLoadout = true
-        let fighter = Combatant(pokemon: opponent, moves: [], rules: rules, level: rules.opponentLevel(for: difficulty))
-        let foe     = Combatant(pokemon: player,  moves: [], rules: rules)
-        let chosen  = selection.selectedMoves
-
-        let picks = await aiService.chooseLoadout(
-            for: fighter,
-            against: foe,
-            moves: opponentPool,
-            playerMoves: chosen,
-            typeChart: chart,
-            difficulty: difficulty
+// MARK: - Private functions
+private extension BattleSetupViewModel {
+    /// The last four moves the wild Pokémon's species learns by `level`. A
+    /// species PokeAPI lists no level-up moves for (some forms) takes the
+    /// best four it can learn at all instead.
+    func wildLoadout(level: Int, wild: Combatant, against fighter: Combatant, typeChart: TypeChart) -> [Move] {
+        let known = opponentSummary.learnset.moves(upTo: level).suffix(OwnedPokemon.maxCarriedMoves)
+        if !known.isEmpty {
+            return movePools.moves(named: Array(known))
+        }
+        return LoadoutStrategy.heuristicPick(
+            fighter: wild, opponent: fighter, moves: movePools.moves(for: opponentSummary), typeChart: typeChart
         )
-
-        guard !picks.isEmpty else {
-            errorMessage = Localized("battleSetup.error.opponentLoadout")
-            isPickingLoadout = false
-            return
-        }
-        withAnimation(DesignKit.Animation.Primitive.easeInOut25) {
-            self.opponentLoadout = picks
-        }
-        isPickingLoadout = false
     }
 }

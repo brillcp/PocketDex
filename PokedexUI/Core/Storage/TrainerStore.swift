@@ -25,8 +25,6 @@ protocol TrainerStoring {
 
     /// Whether the Pokémon with `id` has been caught.
     func isCaught(_ id: Int) -> Bool
-    /// Records a catch of the Pokémon with `id` in the Pokédex.
-    func markCaught(_ id: Int)
 }
 
 /// The Pokémon the player owns: their starter and catches, with their
@@ -35,6 +33,9 @@ protocol TrainerStoring {
 protocol OwnedPokemonStoring {
     /// Every Pokémon the player owns, oldest first.
     func ownedPokemon() -> [OwnedPokemon]
+    /// The Pokédex species with `id`, or `nil` if the Pokédex doesn't have
+    /// it.
+    func species(id: Int) -> Pokemon?
     /// Adds a Pokémon of `species` at `level` (the starter, or a catch) and
     /// records the species as caught. Returns it.
     @discardableResult
@@ -97,18 +98,16 @@ struct TrainerStore: TrainerStoring {
     func isCaught(_ id: Int) -> Bool {
         pokemon(id)?.isCaught ?? false
     }
-
-    func markCaught(_ id: Int) {
-        guard let pokemon = pokemon(id), !pokemon.isCaught else { return }
-        pokemon.isCaught = true
-        try? modelContext.save()
-    }
 }
 
 extension TrainerStore: OwnedPokemonStoring {
     func ownedPokemon() -> [OwnedPokemon] {
         let descriptor = FetchDescriptor<OwnedPokemon>(sortBy: [SortDescriptor(\.caughtAt)])
         return (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    func species(id: Int) -> Pokemon? {
+        pokemon(id)
     }
 
     @discardableResult

@@ -7,6 +7,9 @@ struct BattleArena: View {
     let state: BattleState
     let animator: BattleAnimator
     let winner: Side?
+    /// The level the player's Pokémon has grown to after the battle, if it
+    /// has.
+    var playerLevel: Int?
     /// Each sprite's frame on the battle screen, for aiming thrown items.
     @Binding var spriteFrames: [Side: CGRect]
 
@@ -67,7 +70,7 @@ private extension BattleArena {
             }
             HPCard(
                 name: c.name,
-                level: c.level,
+                level: side == .player ? playerLevel ?? c.level : c.level,
                 currentHP: c.currentHP,
                 maxHP: c.maxHP,
                 status: c.status

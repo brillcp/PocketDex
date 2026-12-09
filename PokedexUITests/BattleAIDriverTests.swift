@@ -34,21 +34,6 @@ struct BattleAIDriverTests {
         #expect(await chooser.calls.first?.seen == ["tackle"])
     }
 
-    @Test("Forgets the battle on reset")
-    func reset() async {
-        let chooser = RotatingChooser()
-        let driver = BattleAIDriver(service: chooser, difficulty: .fair)
-        driver.recordPlayerUsed("tackle", in: [.used(.player, moveName: "tackle")])
-        _ = await nextMove(driver)
-        driver.reset()
-        _ = await nextMove(driver)
-
-        let last = await chooser.calls.last
-        #expect(driver.playerSeenMoves.isEmpty)
-        #expect(last?.turn == 1)
-        #expect(last?.recent == [])
-    }
-
     @Test("Uses an item from its bag when one helps")
     func usesItem() async {
         var opponent = Fixtures.combatant("Pidgey", moves: moves)

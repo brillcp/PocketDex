@@ -31,12 +31,6 @@ struct StarterPickView: View {
                 turntable
                 nameAndTypes
                 Spacer()
-                Text("starter.message \(StarterPickViewModel.level)")
-                    .font(.pixel14)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(DesignKit.Spacing.Primitive.s10)
-                    .padding(.horizontal, DesignKit.Spacing.Primitive.s44)
-                Spacer()
             }
             .padding(.top, DesignKit.Spacing.Primitive.s24)
             .safeAreaBar(edge: .bottom, content: continueButton)
@@ -85,13 +79,10 @@ private extension StarterPickView {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: Self.spriteSize)
+        .frame(height: 320)
         .contentShape(.rect)
         .highPriorityGesture(turning)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
-        .accessibilityElement()
-        .accessibilityLabel(front?.name ?? "")
-        .accessibilityAdjustableAction(adjust)
     }
 
     var turning: some Gesture {
@@ -157,6 +148,14 @@ private extension StarterPickView {
                 }
                 .id(front.id)
                 .transition(.blurReplace)
+
+                if let flavorText = front.flavorText?.pretty {
+                    Text(flavorText)
+                        .font(.pixel14)
+                        .lineSpacing(DesignKit.Spacing.Primitive.s8)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, DesignKit.Spacing.Primitive.s44)
+                }
             }
             .animation(DesignKit.Animation.Primitive.bouncy25, value: front.id)
         }
@@ -201,7 +200,7 @@ private struct TurntableSpot: ViewModifier {
             .scaleEffect(0.55 + 0.45 * nearness)
             .blur(radius: (1 - nearness) * 1.5)
             .opacity(0.4 + 0.6 * nearness)
-            .offset(x: sin(angle) * radius, y: nearness * 32)
+            .offset(x: sin(angle) * radius, y: nearness * 64)
             .zIndex(nearness)
     }
 }

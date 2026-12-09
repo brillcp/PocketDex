@@ -18,30 +18,19 @@ struct HPCard: View, Equatable {
                 Text("battle.level \(level)")
                     .font(.pixel12)
                     .foregroundStyle(.secondary)
+                    .contentTransition(.numericText(value: Double(level)))
+                    .animation(DesignKit.Animation.Primitive.snappy, value: level)
                 if status != .none {
                     Chip(status.displayName, style: .custom(background: status.color.opacity(0.4), foreground: status.color))
                 }
             }
-            ProgressView(value: Double(currentHP), total: Double(maxHP))
-                .tint(hpTint)
-                .animation(DesignKit.Animation.Primitive.easeOut40, value: currentHP)
-            Text("\(currentHP) / \(maxHP)")
-                .font(.pixel12)
-                .foregroundStyle(.secondary)
-                .contentTransition(.numericText(value: Double(currentHP)))
-                .animation(DesignKit.Animation.Primitive.easeOut40, value: currentHP)
+            Meter(value: Double(currentHP), total: Double(maxHP), tint: .hp(current: currentHP, max: maxHP)) {
+                Text("\(currentHP) / \(maxHP)")
+                    .contentTransition(.numericText(value: Double(currentHP)))
+            }
+            .animation(DesignKit.Animation.Primitive.easeOut40, value: currentHP)
         }
         .padding(DesignKit.Spacing.Primitive.s12)
         .glassEffect(.clear, in: RoundedRectangle.card)
-    }
-}
-
-// MARK: - Private
-private extension HPCard {
-    var hpTint: Color {
-        let ratio = Double(currentHP) / Double(maxHP)
-        if ratio > 0.5 { return .green }
-        if ratio > 0.2 { return .yellow }
-        return Color.pokedexRed
     }
 }

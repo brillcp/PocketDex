@@ -35,17 +35,6 @@ struct AIDebugLogTests {
             == "Item (hard): Pidgey 10/\(user.maxHP) HP PSN -> hyper-potion")
     }
 
-    @Test("A loadout line lists the moves in order")
-    func loadout() {
-        let line = AIDebugLog.line(for: .loadout(
-            [Fixtures.move("tackle"), Fixtures.move("ember", type: "fire")],
-            fighter: Fixtures.combatant("Charmander"),
-            opponent: Fixtures.combatant("Bulbasaur"),
-            difficulty: .fair
-        ))
-        #expect(line == "Loadout for Charmander vs Bulbasaur (fair): tackle, ember")
-    }
-
     @Test("A bags line lists each bag sorted, and the limit")
     func bags() {
         let state = Fixtures.state(opponentBag: ItemStrategy.bag(for: .hard))

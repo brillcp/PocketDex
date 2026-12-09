@@ -10,7 +10,7 @@ import PokeBattleKit
 /// persisted rows through its own main-actor `ModelContext` / `@Query`.
 ///
 /// Split by role: the Pokédex and Items tabs import (`PokedexImporting`),
-/// search and the fighter picker read snapshots (`PokedexSnapshotReading`).
+/// search reads snapshots (`PokedexSnapshotReading`).
 protocol PokedexImporting: Sendable {
     /// Download every pokemon (details, species, evolution chains) and
     /// persist them, unless they're already stored. `onProgress` reports
@@ -24,9 +24,6 @@ protocol PokedexSnapshotReading: Sendable {
     /// Full-text search haystacks for every stored pokemon, built off the
     /// main actor.
     func searchIndex() async -> [PokemonSearchEntry]
-    /// Matchmaking snapshots for every stored pokemon, built off the main
-    /// actor.
-    func battleCandidates() async -> [Candidate]
 }
 
 typealias PokedexRepositoryProtocol = PokedexImporting & PokedexSnapshotReading
@@ -146,10 +143,6 @@ extension PokedexRepository: PokedexRepositoryProtocol {
 
     func searchIndex() async -> [PokemonSearchEntry] {
         await resolvedStore().searchIndex()
-    }
-
-    func battleCandidates() async -> [Candidate] {
-        await resolvedStore().battleCandidates()
     }
 }
 

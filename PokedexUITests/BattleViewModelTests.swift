@@ -7,7 +7,6 @@ import PokeBattleKit
 @Suite("Battle view model")
 struct BattleViewModelTests {
     let container = AppContainer.makeModelContainer(inMemory: true)
-    let trainer = FakeTrainer()
     let tackle = Fixtures.move("tackle")
 
     @Test("Can't start without the type chart")
@@ -17,12 +16,11 @@ struct BattleViewModelTests {
         #expect(!viewModel.canAct)
     }
 
-    @Test("Can act at the start, with no rematch yet")
+    @Test("Can act at the start")
     func start() {
         let viewModel = viewModel()
         #expect(viewModel.canAct)
         #expect(viewModel.canUseItem, "The bag opens to browse, even empty")
-        #expect(!viewModel.canRestart)
     }
 
     @Test("An item that would do nothing isn't used up")
@@ -49,17 +47,40 @@ struct BattleViewModelTests {
         #expect(viewModel.canAct, "Nobody fainted, so the next turn is open")
     }
 
-    @Test("Catching the wild opponent records it and rules out a rematch")
+    @Test("Each side fights at its own level")
+    func levels() throws {
+        let viewModel = viewModel(playerLevel: 5, opponentLevel: 12)
+        let state = try #require(viewModel.stage.state)
+        #expect(state.player.level == 5)
+        #expect(state.opponent.level == 12)
+        #expect(viewModel.stage.playerLevel == nil, "Not grown yet")
+    }
+
+    @Test("Nothing to continue to while the battle is on")
+    func notOver() async {
+        let viewModel = viewModel()
+        #expect(!viewModel.canContinue)
+        await viewModel.perform(.move(tackle))
+        #expect(!viewModel.canContinue)
+        #expect(viewModel.reward == nil)
+    }
+
+    @Test("Catching the wild opponent adds it at its level and gives the fighter experience")
     func catches() async throws {
-        let viewModel = viewModel(playerBag: BattleBag(["master-ball": 1]), wild: WildEncounter())
+        let viewModel = viewModel(playerBag: BattleBag(["master-ball": 1]), wild: WildEncounter(), playerLevel: 5, opponentLevel: 7)
         let ball = try #require(BattleItem.named("master-ball"))
         #expect(viewModel.canUseItem)
 
         await viewModel.perform(.item(ball))
 
         #expect(viewModel.stage.winner == .player)
-        #expect(trainer.caught == [16])
-        #expect(!viewModel.canRestart)
+        let caught = store.ownedPokemon().filter { $0.speciesID == 16 }
+        #expect(caught.map(\.level) == [7])
+        let reward = try #require(viewModel.reward)
+        #expect(reward.experience > 0)
+        #expect(reward.pokemon.speciesID == 133, "The fighter gains it, not the catch")
+        #expect((viewModel.stage.playerLevel ?? 5) == reward.after.level, "The card follows a level-up")
+        #expect(viewModel.canContinue)
         #expect(!viewModel.canAct)
     }
 }
@@ -67,15 +88,26 @@ struct BattleViewModelTests {
 // MARK: - Private functions
 
 private extension BattleViewModelTests {
+    var store: TrainerStore { TrainerStore(modelContext: container.mainContext) }
+
     func viewModel(
         catalog: StubCatalog = StubCatalog(),
         playerBag: BattleBag = .empty,
-        wild: WildEncounter? = nil
+        wild: WildEncounter? = nil,
+        playerLevel: Int = 50,
+        opponentLevel: Int = 50
     ) -> BattleViewModel {
         let context = container.mainContext
+        let eevee = Fixtures.pokemon(id: 133, name: "eevee", growthRateName: "medium", in: context)
+        let pidgey = Fixtures.pokemon(id: 16, name: "pidgey", in: context)
+        pidgey.baseExperience = 50
+        let fighter = OwnedPokemon(species: eevee, level: playerLevel)
+        context.insert(fighter)
         return BattleViewModel(
-            player: Fixtures.pokemonViewModel(id: 133, name: "eevee", in: context),
-            opponent: Fixtures.pokemonViewModel(id: 16, name: "pidgey", in: context),
+            fighter: fighter,
+            player: PokemonViewModel(pokemon: eevee),
+            opponent: PokemonViewModel(pokemon: pidgey),
+            opponentLevel: opponentLevel,
             playerMoves: [tackle],
             opponentMoves: [tackle],
             playerBag: playerBag,
@@ -83,7 +115,8 @@ private extension BattleViewModelTests {
             difficulty: .fair,
             aiService: FirstMoveChooser(),
             services: .test(catalog: catalog),
-            trainer: trainer
+            store: store,
+            rewards: BattleRewards(store: store, evolutions: FixedEvolution())
         )
     }
 }

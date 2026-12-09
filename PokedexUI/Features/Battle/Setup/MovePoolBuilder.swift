@@ -26,8 +26,9 @@ struct StoreBaseFormLookup: BaseFormLookup {
     }
 }
 
-/// Builds a Pokémon's move pool for the loadout screen: every battle-ready
-/// move it can learn, ranked by impact.
+/// Builds move pools for the loadout screens: every battle-ready move a
+/// species can learn, or just the ones a Pokémon has learned, ranked by
+/// impact.
 ///
 /// Follows PokeBattleKit's rules so every Pokémon can battle: a form with
 /// too few usable moves also gets its base species' moves (`PokemonForms`),
@@ -46,6 +47,13 @@ struct MovePoolBuilder {
         }
         let pool = LoadoutStrategy.withFallbackAttack(battleReady(names, in: allMoves), struggle: catalog.move(named: "struggle"))
         return Self.rankedByImpact(pool)
+    }
+
+    /// The battle-ready moves among `names` (moves a Pokémon has learned),
+    /// ranked by impact, with Struggle added when none of them attacks.
+    func moves(named names: [String]) -> [Move] {
+        let ready = names.compactMap { catalog.move(named: $0) }.filter(\.isBattleReady)
+        return Self.rankedByImpact(LoadoutStrategy.withFallbackAttack(ready, struggle: catalog.move(named: "struggle")))
     }
 
     /// Damage-first sort: damaging moves by power descending, then accuracy.

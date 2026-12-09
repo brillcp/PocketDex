@@ -1,15 +1,15 @@
 import SwiftUI
 import PokeBattleKit
 
-/// Loadout screen for picking 4 moves before battle.
+/// Loadout screen for picking the moves the player's Pokémon takes into a
+/// wild battle, from the ones it has learned.
 ///
-/// Flow: pick four moves, tap Start (asks the AI for the opponent's
-/// loadout), and the battle launches automatically once `phase` reaches
-/// `.readyToStart`. The `BattleViewModel` is built here and passed up
-/// through `onStart` in a `BattleLaunch`.
+/// Flow: the carried moves start selected; change them if you like and
+/// tap Start, which saves them as carried and launches the battle. The
+/// `BattleViewModel` is built here and passed up through `onStart` in a
+/// `BattleLaunch`.
 struct BattleLoadoutView<ViewModel: BattleSetupViewModelProtocol>: View {
     @Environment(\.viewModels) private var viewModels
-    @AppStorage(BattleDifficulty.key) private var difficulty = BattleDifficulty.defaultValue
 
     @State private var viewModel: ViewModel
     private let onStart: (BattleLaunch) -> Void
@@ -24,25 +24,26 @@ struct BattleLoadoutView<ViewModel: BattleSetupViewModelProtocol>: View {
             .applyPokedexStyling(title: "loadout.title", navColor: .darkGrey)
             .foregroundStyle(.white)
             .task { await viewModel.prepare() }
-            .onChange(of: viewModel.phase) { _, newPhase in
-                if newPhase == .readyToStart { startBattle() }
-            }
     }
 }
 
 // MARK: - Private
 private extension BattleLoadoutView {
     func startBattle() {
-        guard let player = viewModel.playerPokemon,
+        guard viewModel.phase == .ready,
+              let player = viewModel.playerPokemon,
               let opponent = viewModel.opponentPokemon,
+              let opponentLevel = viewModel.opponentLevel,
               let opponentMoves = viewModel.opponentLoadout
         else { return }
+        viewModel.carrySelection()
         let battleViewModel = viewModels.battle(
+            fighter: viewModel.fighter,
             player: player,
             opponent: opponent,
+            opponentLevel: opponentLevel,
             playerMoves: viewModel.selection.selectedMoves,
-            opponentMoves: opponentMoves,
-            difficulty: difficulty
+            opponentMoves: opponentMoves
         )
         onStart(BattleLaunch(viewModel: battleViewModel))
     }
@@ -78,17 +79,13 @@ private extension BattleLoadoutView {
     // MARK: - Loadout
 
     var loadout: some View {
-        let busy = viewModel.phase == .awaitingAI
-        return ScrollView {
+        ScrollView {
             VStack {
                 matchupRow
                 typeMatchup
                 movePicker
             }
         }
-        .disabled(busy)
-        .opacity(busy ? Opacity.disabled : 1)
-        .animation(DesignKit.Animation.Primitive.easeInOut20, value: busy)
         .scrollIndicators(.hidden)
         .safeAreaBar(edge: .bottom) { bottomBar }
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.selection.isFull)
@@ -104,12 +101,8 @@ private extension BattleLoadoutView {
                 Chip("VS", style: .primary, size: .medium)
                 Spacer()
             }
-            if let opponent = viewModel.opponentPokemon {
-                fighterCard(
-                    pokemon: opponent,
-                    summary: viewModel.opponentSummary,
-                    level: viewModel.opponentLevel(for: difficulty)
-                )
+            if let opponent = viewModel.opponentPokemon, let level = viewModel.opponentLevel {
+                fighterCard(pokemon: opponent, summary: viewModel.opponentSummary, level: level)
             }
         }
     }
@@ -127,8 +120,6 @@ private extension BattleLoadoutView {
             Text("battle.level \(level)")
                 .font(.pixel12)
                 .foregroundStyle(.secondary)
-                .contentTransition(.numericText(value: Double(level)))
-                .animation(DesignKit.Animation.Primitive.snappy, value: level)
 
             HStack(spacing: DesignKit.Spacing.Primitive.s4) {
                 ForEach(pokemon.typeNames, id: \.self) { type in
@@ -226,35 +217,21 @@ private extension BattleLoadoutView {
         MovePickerGrid(
             moveSelection: viewModel.selection,
             opponentTypes: viewModel.opponentPokemon?.typeNames ?? [],
-            typeChart: viewModel.typeChart
+            typeChart: viewModel.typeChart,
+            recommendationTitle: "loadout.carried"
         )
     }
 
     // MARK: - Bottom bar
 
-    /// Difficulty menu, plus the Start button once four moves are picked.
+    /// The Start button, once the moves are picked.
+    @ViewBuilder
     var bottomBar: some View {
-        HStack(spacing: DesignKit.Spacing.Primitive.s12) {
-            if viewModel.selection.isFull {
-                battleButton.transition(.move(edge: .bottom).combined(with: .blurReplace))
-            }
-            DifficultyMenu()
+        if viewModel.phase == .ready {
+            PrimaryCapsuleButton(icon: "bolt.fill", title: "loadout.start", action: startBattle)
+                .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
+                .padding(.bottom, DesignKit.Spacing.Primitive.s8)
+                .transition(.move(edge: .bottom).combined(with: .blurReplace))
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
-        .padding(.bottom, DesignKit.Spacing.Primitive.s8)
-    }
-
-    var battleButton: some View {
-        let phase = viewModel.phase
-        return PrimaryCapsuleButton(
-            icon: "bolt.fill",
-            title: "loadout.start",
-            isEnabled: phase == .readyToStart || phase == .readyToRequest,
-            isLoading: phase == .awaitingAI,
-            action: phase == .readyToStart
-                ? startBattle
-                : { Task { await viewModel.requestOpponentLoadout(difficulty: difficulty) } }
-        )
     }
 }

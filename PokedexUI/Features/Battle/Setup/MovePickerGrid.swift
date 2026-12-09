@@ -8,14 +8,16 @@ import PokeBattleKit
 /// first (pre-selected), then the rest, best first for this matchup when
 /// the setup ranked it. Tapping a card toggles it in place with a selection
 /// tick, so the grid never reshuffles. The header shows the count and, when
-/// there's a recommendation, either a "Recommended" chip or a button to
-/// reset to it. Nothing is dimmed when the loadout is full; tapping another
+/// there's a recommendation, either a chip naming it ("Recommended", or
+/// "Carried" for the moves a Pokémon carries) or a button to reset to it. Nothing is dimmed when the loadout is full; tapping another
 /// move then shows a hint instead.
 struct MovePickerGrid: View {
     let moveSelection: MoveSelection
     var opponentTypes: [String] = []
     /// For effectiveness labels; none are shown while it's `nil`.
     var typeChart: TypeChart?
+    /// The chip shown while the recommended moves are selected.
+    var recommendationTitle: LocalizedStringKey = "loadout.recommended"
 
     @State private var showsFullHint = false
 
@@ -50,7 +52,7 @@ private extension MovePickerGrid {
             HStack(spacing: DesignKit.Spacing.Primitive.s8) {
                 Text("loadout.moves.count \(moveSelection.selectedNames.count) \(moveSelection.maxSelections)")
                 if moveSelection.isRecommended {
-                    Chip("loadout.recommended", style: .primary, size: .small)
+                    Chip(recommendationTitle, style: .primary, size: .small)
                 }
                 Spacer()
                 if !moveSelection.recommendedNames.isEmpty, !moveSelection.isRecommended {

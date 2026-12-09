@@ -47,6 +47,9 @@ final class BattleStage {
     var isResolvingTurn = false
     var winner: Side?
     var errorMessage: String?
+    /// The level the player's Pokémon has grown to after the battle, for
+    /// its HP card; `nil` while it's still the level it fought at.
+    var playerLevel: Int?
 
     init(
         player: Fighter,
@@ -137,6 +140,24 @@ extension BattleStage {
         }
     }
 
+    /// What the player's Pokémon gained, as the games show it: "+150 XP"
+    /// floating over it with the experience line, a line for each new level
+    /// (its HP card following), then a line for each move learned.
+    func playReward(_ reward: BattleReward) async {
+        let color = animator.playerCues.color
+        animator.postExperience(reward.experience)
+        await showLine(formatter.experienceGained(reward.experience, playerColor: color))
+        if reward.levelledUp {
+            for level in (reward.before.level + 1)...reward.after.level {
+                playerLevel = level
+                await showLine(formatter.grewToLevel(level, playerColor: color))
+            }
+        }
+        for move in reward.newMoves {
+            await showLine(formatter.learned(move, playerColor: color))
+        }
+    }
+
     /// Back to `initialState` for a rematch, with the entrance again.
     func restart(from initialState: BattleState) async {
         animator.reset()
@@ -149,6 +170,12 @@ extension BattleStage {
 
 // MARK: - Private functions
 private extension BattleStage {
+    /// A log line, with time to read it.
+    func showLine(_ line: AttributedString) async {
+        log.append(.regular(line))
+        try? await Task.sleep(for: animator.timing.betweenEvents)
+    }
+
     func playEntrance() async {
         let line: (Color?) -> AttributedString = switch entrance {
         case .wild: formatter.wildAppeared

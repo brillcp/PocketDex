@@ -1,4 +1,5 @@
 import Foundation
+import PokeBattleKit
 import SwiftData
 
 /// Root of a recursive evolution tree from `/evolution-chain/{id}`.
@@ -97,5 +98,61 @@ extension EvolutionChain {
             node = next
         }
         return out
+    }
+}
+
+extension EvolutionChain {
+    /// Where the species named `speciesName` stands in this chain, for the
+    /// level it's met at in the wild; `nil` if the chain doesn't have it.
+    /// Every branch is searched, so Eevee's forms are found too.
+    func wildStage(of speciesName: String) -> WildLevel.Stage? {
+        chain.wildStage(of: speciesName, isFirst: true, previousLevel: nil)
+    }
+}
+
+extension EvolutionChain {
+    /// The evolutions the species named `speciesName` takes by levelling
+    /// up, each with the level it takes. Empty if it evolves no further by
+    /// level, or the chain doesn't have it.
+    func levelEvolutions(of speciesName: String) -> [LevelEvolution] {
+        guard let link = chain.link(named: speciesName) else { return [] }
+        return link.evolvesTo.compactMap { next in
+            next.evolutionLevel.map { LevelEvolution(species: next.species.name, minLevel: $0) }
+        }
+    }
+
+    /// The Pokédex id of the species named `speciesName` in this chain.
+    func speciesID(named speciesName: String) -> Int? {
+        chain.link(named: speciesName)?.species.id
+    }
+}
+
+private extension EvolutionLink {
+    /// This link or the one below it for the species named `speciesName`.
+    func link(named speciesName: String) -> EvolutionLink? {
+        if species.name == speciesName { return self }
+        for next in evolvesTo {
+            if let found = next.link(named: speciesName) { return found }
+        }
+        return nil
+    }
+
+    /// The level this stage is reached at by levelling up, if it is.
+    var evolutionLevel: Int? {
+        evolutionDetails.first { $0.trigger?.name == "level-up" && $0.minLevel != nil }?.minLevel
+    }
+
+    func wildStage(of speciesName: String, isFirst: Bool, previousLevel: Int?) -> WildLevel.Stage? {
+        if species.name == speciesName {
+            if isFirst { return evolvesTo.isEmpty ? .noLine : .firstOfLine }
+            if let evolutionLevel { return .evolvesAt(level: evolutionLevel) }
+            return .evolvesOtherwise(previousLevel: previousLevel)
+        }
+        for next in evolvesTo {
+            if let stage = next.wildStage(of: speciesName, isFirst: false, previousLevel: evolutionLevel) {
+                return stage
+            }
+        }
+        return nil
     }
 }

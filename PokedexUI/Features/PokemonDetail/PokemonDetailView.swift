@@ -11,7 +11,8 @@ struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
     @Environment(\.viewModels) private var viewModels
 
     @State private var viewModel: ViewModel
-    /// "Battle" challenges this Pokémon; the sheet picks the player's fighter.
+    /// "Battle" challenges a wild one of this Pokémon; the sheet picks which
+    /// of the player's Pokémon fights it.
     @State private var showFighterPicker = false
     @State private var battleLaunch: BattleLaunch?
     @State private var evolutionTarget: Pokemon?
@@ -58,17 +59,14 @@ struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
         }
         .sheet(isPresented: $showFighterPicker) {
             FighterPickerView(
-                viewModel: viewModels.fighterPicker(
-                    against: viewModel.pokemon.pokemon,
-                    opponentTypes: viewModel.pokemon.typeNames
-                )
+                viewModel: viewModels.fighterPicker(against: viewModel.pokemon.pokemon)
             ) { launch in
                 showFighterPicker = false
                 battleLaunch = launch
             }
         }
         .navigationDestination(item: $battleLaunch) { launch in
-            BattleView(viewModel: launch.viewModel, rematch: launch.viewModel)
+            BattleView(viewModel: launch.viewModel, conclusion: launch.viewModel)
         }
         .navigationDestination(item: $selectedType) { typeName in
             TypePokemonListView(typeName: typeName)

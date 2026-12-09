@@ -34,8 +34,8 @@ extension BattleViewModelProtocol {
 }
 
 /// A battle that can be replayed from the start once it's over, with the
-/// same Pokémon and moves. Against the AI it starts straight away; between
-/// two devices it starts once both players have asked.
+/// same Pokémon and moves: between two devices, once both players have
+/// asked. Wild battles have none.
 @MainActor
 protocol BattleRematching: AnyObject {
     var canRestart: Bool { get }
@@ -44,8 +44,25 @@ protocol BattleRematching: AnyObject {
     func restart() async
 }
 
-/// `BattleViewModelProtocol` and `BattleRematching` for single-player
-/// battles against an AI opponent.
+/// A wild battle, which has an after-battle for the player: what their
+/// Pokémon gained, then on to the results screen.
+@MainActor
+protocol BattleConcluding: AnyObject {
+    /// The battle is over and its after-battle lines have played, so the
+    /// player can move on.
+    var canContinue: Bool { get }
+    /// What the player's Pokémon gained; `nil` after a loss.
+    var reward: BattleReward? { get }
+}
+
+/// `BattleViewModelProtocol` and `BattleConcluding` for battles against a
+/// wild Pokémon, played by the AI.
+///
+/// The player's Pokémon fights at its own level and the wild one at the
+/// level it was met at. A win or a catch gives the player's Pokémon
+/// experience (`BattleRewards`), played on the stage; a catch also adds the
+/// wild Pokémon to the player's Pokémon at its level. There's no rematch:
+/// the player battles again from the Pokémon's page.
 ///
 /// Each turn: ask `BattleAIDriver` for the opponent's action (an item from
 /// its bag or a move), resolve the round synchronously with the value-type
@@ -61,22 +78,30 @@ final class BattleViewModel {
     private let opponentMoves: [Move]
     private let playerMoves: [Move]
     private let aiDriver: BattleAIDriver
-    /// Where a catch of the opponent is recorded.
-    private let trainer: any TrainerStoring
-    private let opponentID: Int
+    /// The player's Pokémon, which gains the experience, and its species.
+    private let fighter: OwnedPokemon
+    private let fighterSpecies: Pokemon
+    /// Where a catch of the opponent joins the player's Pokémon.
+    private let store: any OwnedPokemonStoring
+    private let rewards: BattleRewards
+    /// The wild Pokémon's species, for a catch and its experience.
+    private let opponentSpecies: Pokemon
+    private let opponentLevel: Int
     /// The authoritative battle; the stage shows a copy that follows its
     /// events.
     private var engine: BattleEngine?
-    /// The opening state, kept so a rematch can start over from it.
-    private let initialState: BattleState
-    /// The opponent was caught, so there's no one left to rematch.
-    private var opponentCaught = false
+    /// The after-battle has played (or there was none, after a loss).
+    private var isConcluded = false
 
     let stage: BattleStage
+    private(set) var reward: BattleReward?
 
+    /// `fighter` is the player's Pokémon, shown as `player`.
     init(
+        fighter: OwnedPokemon,
         player: PokemonViewModel,
         opponent: PokemonViewModel,
+        opponentLevel: Int,
         playerMoves: [Move],
         opponentMoves: [Move],
         playerBag: BattleBag,
@@ -84,21 +109,23 @@ final class BattleViewModel {
         difficulty: Difficulty,
         aiService: any MoveChoosing,
         services: BattleServices,
-        trainer: any TrainerStoring
+        store: any OwnedPokemonStoring,
+        rewards: BattleRewards
     ) {
-        // Same rules for both sides and no HP edge for the player. The
-        // difficulty sets the opponent's level, the classic way: below the
-        // player's on easy, equal on fair, above on hard.
+        // Same rules for both sides and no HP edge for the player; each
+        // fights at its own level. The difficulty sets how the AI plays and
+        // whether it has a bag, not its level.
         let p = Combatant(
             pokemon: player,
             moves: playerMoves.map { MoveSnapshot(from: $0) },
-            rules: services.rules
+            rules: services.rules,
+            level: fighter.level
         )
         let o = Combatant(
             pokemon: opponent,
             moves: opponentMoves.map { MoveSnapshot(from: $0) },
             rules: services.rules,
-            level: services.rules.opponentLevel(for: difficulty)
+            level: opponentLevel
         )
         let initialState = BattleState(
             player: p,
@@ -116,18 +143,21 @@ final class BattleViewModel {
             entrance: .wild,
             services: services
         )
-        self.playerMoves   = playerMoves
-        self.opponentMoves = opponentMoves
-        self.aiDriver      = BattleAIDriver(service: aiService, difficulty: difficulty)
-        self.trainer       = trainer
-        self.opponentID    = opponent.id
-        self.initialState  = initialState
-        self.stage         = stage
+        self.playerMoves     = playerMoves
+        self.opponentMoves   = opponentMoves
+        self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
+        self.fighter         = fighter
+        self.fighterSpecies  = player.pokemon
+        self.store           = store
+        self.rewards         = rewards
+        self.opponentSpecies = opponent.pokemon
+        self.opponentLevel   = opponentLevel
+        self.stage           = stage
         AIDebugLog.log(.bags(initialState))
         // Read without trapping: if the battle catalogue hasn't loaded, the
         // battle can't start and says so instead of crashing.
         if let chart = services.catalog.typeChart {
-            activateEngine(state: initialState, chart: chart)
+            engine = BattleEngine(state: initialState, typeChart: chart)
         } else {
             stage.errorMessage = Localized("battle.error.dataNotLoaded")
         }
@@ -150,23 +180,16 @@ extension BattleViewModel: BattleViewModelProtocol {
     }
 }
 
-extension BattleViewModel: BattleRematching {
-    /// Not after a catch: the opponent is in a Poké Ball now.
-    var canRestart: Bool {
-        stage.winner != nil && !stage.isResolvingTurn && engine != nil && !opponentCaught
-    }
-
-    func restart() async {
-        guard canRestart, let typeChart = stage.typeChart else { return }
-        activateEngine(state: initialState, chart: typeChart)
-        aiDriver.reset()
-        await stage.restart(from: initialState)
+extension BattleViewModel: BattleConcluding {
+    var canContinue: Bool {
+        isConcluded && !stage.isResolvingTurn
     }
 }
 
 // MARK: - Private functions
 private extension BattleViewModel {
-    /// One turn with the player's `action`.
+    /// One turn with the player's `action`, and the after-battle if it ends
+    /// the battle.
     func play(_ action: BattleAction<Move>) async {
         guard canAct, var engine, let typeChart = stage.typeChart, let snapshot = stage.state else { return }
         stage.beginTurn()
@@ -197,17 +220,28 @@ private extension BattleViewModel {
             aiDriver.recordPlayerUsed(move.name, in: events)
         }
         if events.contains(where: Self.isOpponentCaught) {
-            opponentCaught = true
-            trainer.markCaught(opponentID)
+            store.addPokemon(opponentSpecies, level: opponentLevel)
         }
+        if let winner = stage.winner {
+            await conclude(winner: winner)
+        }
+    }
+
+    /// A win or a catch gives the player's Pokémon its experience, shown on
+    /// the stage. A loss gives nothing.
+    func conclude(winner: Side) async {
+        if winner == .player {
+            let reward = await rewards.award(
+                to: fighter, of: fighterSpecies, forDefeating: opponentSpecies, at: opponentLevel
+            )
+            self.reward = reward
+            await stage.playReward(reward)
+        }
+        isConcluded = true
     }
 
     static func isOpponentCaught(_ event: Event) -> Bool {
         if case .caught(.opponent) = event { return true }
         return false
-    }
-
-    func activateEngine(state: BattleState, chart: TypeChart) {
-        engine = BattleEngine(state: state, typeChart: chart)
     }
 }

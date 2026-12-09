@@ -9,15 +9,21 @@ import PokeBattleKit
 /// `BattleViewModelProtocol`, so this view renders the view model's
 /// `BattleStage` (state, log, animator cues) and forwards move taps and
 /// items picked from the bag. A battle that supports a rematch passes
-/// `rematch` too.
+/// `rematch` too; a wild battle passes `conclusion`, which offers Continue
+/// once it's over: on to the results after a win or a catch, back to the
+/// Pokémon's page after a loss.
 ///
 /// High-frequency animator reads are pushed down into `BattleArena`,
 /// `ThrownItemLayer` and the battle haptics (`battleFeedback`), each in
 /// `Subviews/`, so this body only re-evaluates for turn-level changes
 /// (state, log, winner, resolving flag).
 struct BattleView<ViewModel: BattleViewModelProtocol>: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.viewModels) private var viewModels
     @Query private var savedBag: [BagItem]
     @State private var showsBag = false
+    /// The results screen, once Continue is tapped after a win or a catch.
+    @State private var results: BattleResultsViewModel?
     /// Where each sprite and the bag button sit on screen, for aiming
     /// thrown items.
     @State private var spriteFrames: [Side: CGRect] = [:]
@@ -26,6 +32,9 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
     /// Offers a rematch once the battle is over; `nil` for battles that
     /// can't have one (a battle between two devices).
     var rematch: (any BattleRematching)?
+    /// Offers Continue once the battle is over; `nil` for battles with no
+    /// after-battle (a battle between two devices).
+    var conclusion: (any BattleConcluding)?
 
     var body: some View {
         content
@@ -41,6 +50,9 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
                 if let state = viewModel.stage.state {
                     BattleBagSheet(state: state, onUse: use)
                 }
+            }
+            .sheet(item: $results, onDismiss: dismiss.callAsFunction) { results in
+                BattleResultsView(viewModel: results)
             }
             .sensoryFeedback(trigger: viewModel.stage.winner) { _, new in
                 switch new {
@@ -76,6 +88,7 @@ private extension BattleView {
                 state: state,
                 animator: viewModel.stage.animator,
                 winner: viewModel.stage.winner,
+                playerLevel: viewModel.stage.playerLevel,
                 spriteFrames: $spriteFrames
             )
             .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
@@ -97,9 +110,13 @@ private extension BattleView {
                 if canRestart {
                     SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white, action: restart)
                         .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                } else if canContinue {
+                    SecondaryCapsuleButton(icon: "arrow.right", title: "battle.continue", color: .white, action: continueOn)
+                        .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
                 }
             }
             .animation(DesignKit.Animation.Primitive.bouncy25, value: canRestart)
+            .animation(DesignKit.Animation.Primitive.bouncy25, value: canContinue)
         }
         .frame(maxHeight: .infinity)
         .coordinateSpace(.named(BattleScreen.space))
@@ -145,6 +162,21 @@ private extension BattleView {
     func restart() {
         guard let rematch else { return }
         Task { await rematch.restart() }
+    }
+
+    /// Only wild battles (`conclusion`), once the after-battle has played.
+    var canContinue: Bool {
+        conclusion?.canContinue ?? false
+    }
+
+    /// To the results after a win or a catch; back to the Pokémon's page
+    /// after a loss.
+    func continueOn() {
+        if let reward = conclusion?.reward {
+            results = viewModels.battleResults(for: reward)
+        } else {
+            dismiss()
+        }
     }
 
     func showBag() {

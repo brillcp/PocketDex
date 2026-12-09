@@ -1,6 +1,8 @@
 /* Localizable.strings */
 
 /** Battle **/
+"battle.continue" = "Continue";
+"battle.experiencePopup" = "+%lld XP";
 "battle.error.dataNotLoaded" = "Battle data is still loading. Try again in a moment.";
 "battle.level %lld" = "Lv.%lld";
 "battle.stat.attack" = "ATK";
@@ -31,6 +33,8 @@
 "battleLog.damaged" = "%1$@ took %2$@";
 "battleLog.damaged.amount" = "%lld dmg";
 "battleLog.draw" = "It's a draw.";
+"battleLog.experience" = "%1$@ gained %2$@!";
+"battleLog.experience.amount" = "%lld Exp. Points";
 "battleLog.failed" = "But it %@";
 "battleLog.failed.highlight" = "failed";
 "battleLog.fainted" = "%1$@ %2$@";
@@ -42,6 +46,9 @@
 "battleLog.hitCount" = "Hit %@!";
 "battleLog.lostFocus" = "%1$@ lost its %2$@";
 "battleLog.lostFocus.highlight" = "focus";
+"battleLog.learned" = "%1$@ learned %2$@!";
+"battleLog.levelUp" = "%1$@ grew to %2$@!";
+"battleLog.levelUp.level" = "Lv.%lld";
 "battleLog.missed" = "%@'s attack missed";
 "battleLog.noEffect" = "It had no effect on %@";
 "battleLog.notVeryEffective" = " (not very effective)";
@@ -77,7 +84,6 @@
 /** Battle Setup **/
 "battleSetup.error.catalogue" = "Couldn't load the battle data. Check your connection and try again.";
 "battleSetup.error.movepool" = "Couldn't load %@'s movepool. Check your connection and try again.";
-"battleSetup.error.opponentLoadout" = "Opponent couldn't pick a loadout.";
 "battleSetup.preparing" = "Preparing battle";
 
 /** Buttons **/
@@ -109,22 +115,14 @@
 "detail.weight" = "Weight";
 
 /** Difficulty **/
-"difficulty.easy" = "Easy";
-"difficulty.easy.summary" = "The opponent holds back";
-"difficulty.fair" = "Fair";
-"difficulty.fair.summary" = "An even fight";
-"difficulty.hard" = "Hard";
-"difficulty.hard.summary" = "The opponent always plays its best move";
-"difficulty.menu" = "Settings";
-"difficulty.title" = "Difficulty";
 
 /** Evolution **/
 "evolution.friendship" = "Friendship";
 "evolution.level" = "Lv %lld";
 
 /** Fighter Picker **/
-"fighterPicker.generation %@" = "Gen %@";
-"fighterPicker.smartPick" = "Smart pick";
+"fighterPicker.hp %lld %lld" = "HP %1$lld / %2$lld";
+"fighterPicker.xp %lld %lld" = "XP %1$lld / %2$lld";
 "fighterPicker.title" = "Choose player";
 
 /** Global **/
@@ -140,6 +138,7 @@
 "loadFailed.retry" = "Retry";
 
 /** Loadout **/
+"loadout.carried" = "Carried";
 "loadout.fullHint" = "Remove one of your moves to add another";
 "loadout.moves.count %lld %lld" = "Moves %1$lld/%2$lld";
 "loadout.recommended" = "Recommended";
@@ -149,9 +148,6 @@
 "loadout.typeMatchup" = "Type matchup";
 
 /** Matchup **/
-"matchup.even" = "Even";
-"matchup.strong" = "Strong";
-"matchup.weak" = "Weak";
 
 /** Move **/
 "move.accuracy" = "ACC";
@@ -193,6 +189,17 @@
 "pokedex.toolbar.sortBy" = "Sort by";
 
 /** Search **/
+"results.canEvolve %@ %@" = "%1$@ can evolve into %2$@!";
+"results.continue" = "Continue";
+"results.evolve" = "Evolve";
+"results.evolved %@ %@" = "%1$@ evolved into %2$@!";
+"results.evolving %@" = "What? %@ is evolving!";
+"results.experience %lld" = "+%lld Exp. Points";
+"results.grewTo %lld" = "Grew to Lv.%lld";
+"results.newMoves" = "New moves";
+"results.notNow" = "Not now";
+"results.title" = "Results";
+"results.toNextLevel %lld" = "%lld Exp. Points to the next level";
 "search.emptyHint" = "Search names, types, habitats or abilities";
 "search.section.recent" = "Recent";
 "search.section.suggested" = "Suggested";
@@ -221,7 +228,6 @@
 
 /** Tabs **/
 "starter.continue" = "Continue";
-"starter.message %lld" = "Starts at level %lld and grows stronger with every battle.";
 "starter.title" = "Select your starter";
 "tab.battle" = "Gym";
 "tab.items" = "Items";

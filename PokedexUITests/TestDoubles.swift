@@ -38,11 +38,9 @@ struct FirstMoveChooser: MoveChoosing {
     }
 }
 
-/// Keeps the bag and the catches in memory.
+/// Keeps the bag in memory.
 @MainActor
 final class FakeTrainer: TrainerStoring {
-    private(set) var caught: [Int] = []
-
     var bag: BattleBag = .empty
 
     func battleBag() -> BattleBag { bag }
@@ -51,8 +49,7 @@ final class FakeTrainer: TrainerStoring {
     func isOnTeam(_ id: Int) -> Bool { false }
     @discardableResult
     func toggleTeam(_ id: Int) -> Bool { false }
-    func isCaught(_ id: Int) -> Bool { caught.contains(id) }
-    func markCaught(_ id: Int) { caught.append(id) }
+    func isCaught(_ id: Int) -> Bool { false }
 }
 
 extension BattleServices {
@@ -68,6 +65,23 @@ extension BattleServices {
             timing: .instant
         )
     }
+}
+
+/// Serves one chain for every id, or fails when there's none.
+struct StubEvolutions: EvolutionServiceProtocol {
+    let chain: EvolutionChain?
+
+    func requestChain(id: String) async throws -> EvolutionChain {
+        guard let chain else { throw URLError(.fileDoesNotExist) }
+        return chain
+    }
+}
+
+/// Offers `species` as the evolution whenever asked; `nil` for none.
+struct FixedEvolution: EvolutionChecking {
+    var species: Pokemon?
+
+    func evolution(for pokemon: OwnedPokemon) async -> Pokemon? { species }
 }
 
 /// No form falls back to a base species' moves.

@@ -1,10 +1,8 @@
 import PokeBattleKit
 
-/// The AI opponent's decisions, one protocol per screen that asks: the
-/// battle picks moves, the fighter picker fighters, the loadout screen
-/// loadouts. Decisions take the `difficulty` to play at, so the player's
-/// setting applies from the next decision on.
-typealias BattleAIServiceProtocol = MoveChoosing & FighterChoosing & LoadoutChoosing
+/// The AI opponent's decisions: the move a wild Pokémon uses each turn,
+/// at the `difficulty` it plays at.
+typealias BattleAIServiceProtocol = MoveChoosing
 
 protocol MoveChoosing: Sendable {
     /// Pick the move for this turn. `defenderSeenMoves` is the subset of
@@ -24,63 +22,23 @@ protocol MoveChoosing: Sendable {
     ) async -> Move?
 }
 
-protocol FighterChoosing: Sendable {
-    /// Pick the player's fighter id from `candidates` to challenge
-    /// `opponent` with (the whole Pokédex is fine: the service picks among
-    /// the fair matchups).
-    func chooseFighter(
-        against opponent: Candidate,
-        candidates: [Candidate],
-        typeChart: TypeChart?
-    ) async -> Int?
-}
-
-protocol LoadoutChoosing: Sendable {
-    /// Pick the AI's loadout (up to four moves) against the player's
-    /// Pokémon.
-    func chooseLoadout(
-        for fighter: Combatant,
-        against opponent: Combatant,
-        moves: [Move],
-        playerMoves: [Move],
-        typeChart: TypeChart,
-        difficulty: Difficulty
-    ) async -> [Move]
-}
-
-/// The AI opponent, built entirely on PokeBattleKit's rule-based AI:
-/// - **Fighters:** `MatchmakingStrategy.pick` from the opponent's side, a
-///   random fair matchup by simulated battle strength (`PokemonStrength`),
-///   favouring tense ones and skipping fighters suggested against this
-///   opponent recently.
-/// - **Loadouts:** `LoadoutStrategy`'s role-based pick (two attack types,
-///   then a status, boost or heal move or more coverage), with easy mode's
-///   handicap.
-/// - **Moves:** `MoveStrategy`'s pick for the difficulty, then its
-///   corrections.
+/// The AI opponent, built on PokeBattleKit's rule-based AI: each move is
+/// `MoveStrategy`'s pick for the difficulty, then its corrections.
 ///
 /// There's no language model: every decision is deterministic per
 /// difficulty (or seeded random), instant, works on every device, and is
 /// exactly what PokeBattleKit's whole-Pokédex simulation tests. An actor so
-/// scoring the whole Pokédex for an opponent pick stays off the main actor;
-/// its only state is the recent-opponents memory, shared app-wide through
-/// `AppContainer`.
+/// the scoring stays off the main actor.
 actor BattleAIService {
-    /// Fighters suggested against each opponent recently, newest last, so
-    /// "Smart pick" doesn't keep suggesting the same one.
-    private var recentFighters: [Int: [Int]] = [:]
-    /// How many recent fighters to skip.
-    private let recentFighterMemory: Int
     /// For Struggle, the fallback when an attacker has no moves.
     private let catalog: any BattleCatalogReading
 
-    init(catalog: any BattleCatalogReading, recentFighterMemory: Int = 10) {
+    init(catalog: any BattleCatalogReading) {
         self.catalog = catalog
-        self.recentFighterMemory = recentFighterMemory
     }
 }
 
-extension BattleAIService: MoveChoosing, FighterChoosing, LoadoutChoosing {
+extension BattleAIService: MoveChoosing {
 
     func chooseMove(
         attacker: Combatant,
@@ -111,39 +69,5 @@ extension BattleAIService: MoveChoosing, FighterChoosing, LoadoutChoosing {
             pick: final.name, adjustedFrom: final.name != pick.name ? pick.name : nil
         ))
         return final
-    }
-
-    func chooseFighter(
-        against opponent: Candidate,
-        candidates: [Candidate],
-        typeChart: TypeChart?
-    ) async -> Int? {
-        // Fairness is symmetric (a 35-65% win chance either way, and the
-        // same type checks), so the matchmaking strategy picks a fair fighter
-        // when asked from the opponent's side.
-        let recent = recentFighters[opponent.id, default: []]
-        guard let pick = MatchmakingStrategy.pick(
-            for: opponent, from: candidates, typeChart: typeChart, excluding: Set(recent)
-        ) else { return nil }
-        recentFighters[opponent.id] = Array((recent + [pick.id]).suffix(recentFighterMemory))
-        let chance = MatchmakingStrategy.predictedWinChance(of: pick, against: opponent)
-        AIDebugLog.log(.fighter(pick, against: opponent, winChance: chance))
-        return pick.id
-    }
-
-    func chooseLoadout(
-        for fighter: Combatant,
-        against opponent: Combatant,
-        moves: [Move],
-        playerMoves: [Move],
-        typeChart: TypeChart,
-        difficulty: Difficulty
-    ) async -> [Move] {
-        let picks = LoadoutStrategy.adjust(
-            picks: LoadoutStrategy.heuristicPick(fighter: fighter, opponent: opponent, moves: moves, typeChart: typeChart),
-            pool: moves, fighter: fighter, opponent: opponent, typeChart: typeChart, difficulty: difficulty
-        )
-        AIDebugLog.log(.loadout(picks, fighter: fighter, opponent: opponent, difficulty: difficulty))
-        return picks
     }
 }

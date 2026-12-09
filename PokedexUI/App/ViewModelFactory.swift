@@ -47,52 +47,69 @@ extension ViewModelFactory {
         )
     }
 
-    /// The fighter picker for challenging `opponent`, and the loadout screen
-    /// it pushes for the chosen fighter.
+    /// The fighter picker for challenging a wild `opponent` with one of the
+    /// player's Pokémon, and the loadout screen it pushes for the chosen
+    /// fighter.
     @MainActor
-    func fighterPicker(against opponent: Pokemon, opponentTypes: [String]) -> FighterPickerViewModel {
+    func fighterPicker(against opponent: Pokemon) -> FighterPickerViewModel {
         FighterPickerViewModel(
             opponent: opponent,
-            opponentTypes: opponentTypes,
-            repository: container.repository,
-            aiService: container.battleAI,
+            store: trainer,
             catalog: container.battleCatalog,
-            makeSetup: { fighter in battleSetup(player: fighter, opponent: opponent) }
+            rules: container.battleRules,
+            makeSetup: { fighter in battleSetup(fighter: fighter, opponent: opponent) }
         )
     }
 
     @MainActor
-    func battleSetup(player: Pokemon, opponent: Pokemon) -> BattleSetupViewModel {
+    func battleSetup(fighter: FighterPickerViewModel.Fighter, opponent: Pokemon) -> BattleSetupViewModel {
         BattleSetupViewModel(
-            player: player,
+            fighter: fighter.owned,
+            fighterSpecies: fighter.species,
             opponent: opponent,
-            aiService: container.battleAI,
+            store: trainer,
+            wildLevels: WildLevels(evolutionService: container.evolutionService),
             catalog: container.battleCatalog,
             movePools: movePools,
             rules: container.battleRules
         )
     }
 
+    /// A wild battle: the player's `fighter`, shown as `player`, against a
+    /// wild `opponent` at `opponentLevel`.
     @MainActor
     func battle(
+        fighter: OwnedPokemon,
         player: PokemonViewModel,
         opponent: PokemonViewModel,
+        opponentLevel: Int,
         playerMoves: [Move],
-        opponentMoves: [Move],
-        difficulty: Difficulty
+        opponentMoves: [Move]
     ) -> BattleViewModel {
         BattleViewModel(
+            fighter: fighter,
             player: player,
             opponent: opponent,
+            opponentLevel: opponentLevel,
             playerMoves: playerMoves,
             opponentMoves: opponentMoves,
             playerBag: trainer.battleBag(),
             wild: wildEncounter(with: opponent),
-            difficulty: difficulty,
+            difficulty: Self.wildDifficulty,
             aiService: container.battleAI,
             services: container.battleServices,
-            trainer: trainer
+            store: trainer,
+            rewards: BattleRewards(
+                store: trainer,
+                evolutions: LevelEvolutions(evolutionService: container.evolutionService, store: trainer)
+            )
         )
+    }
+
+    /// What the player's Pokémon gained in a wild battle, and its evolution.
+    @MainActor
+    func battleResults(for reward: BattleReward) -> BattleResultsViewModel {
+        BattleResultsViewModel(reward: reward, store: trainer, catalog: container.battleCatalog)
     }
 
     /// The multiplayer lobby, its handshake, and the battle the handshake
@@ -131,6 +148,10 @@ extension ViewModelFactory {
 
 // MARK: - Private
 private extension ViewModelFactory {
+    /// How the AI plays a wild Pokémon: well, but not always its best move,
+    /// and without a bag.
+    static let wildDifficulty: Difficulty = .fair
+
     /// The UI reads through the container's main context; the app installs
     /// the same container in the scene, so it's the views' `modelContext`.
     @MainActor
@@ -140,9 +161,9 @@ private extension ViewModelFactory {
     @MainActor
     var trainer: TrainerStore { TrainerStore(modelContext: modelContext) }
 
-    /// A battle against the AI is a wild encounter: night is 20:00-06:00 on
-    /// the device clock (Dusk Ball), and a species caught before helps the
-    /// Repeat Ball.
+    /// The wild encounter's conditions for Poké Balls: night is 20:00-06:00
+    /// on the device clock (Dusk Ball), and a species caught before helps
+    /// the Repeat Ball.
     @MainActor
     func wildEncounter(with opponent: PokemonViewModel) -> WildEncounter {
         let hour = Calendar.current.component(.hour, from: .now)

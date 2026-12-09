@@ -44,13 +44,6 @@ actor PokedexStore {
         allPokemon().map { PokemonSearchEntry(id: $0.id, haystack: Pokemon.searchHaystack(for: $0)) }
     }
 
-    /// Battle-matchmaking snapshots for every stored pokemon. `Candidate`
-    /// is a Sendable value copy, so it can leave this actor where the
-    /// `Pokemon` row can't.
-    func battleCandidates() -> [Candidate] {
-        allPokemon().map { Candidate(pokemon: $0) }
-    }
-
     private func allPokemon() -> [Pokemon] {
         (try? modelContext.fetch(FetchDescriptor<Pokemon>(sortBy: [SortDescriptor(\.id)]))) ?? []
     }
