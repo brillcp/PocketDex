@@ -1,3 +1,5 @@
+import PokeBattleKit
+
 /// Sendable decoding payloads for PokeAPI responses. These are what cross
 /// from the network into `PokedexStore`; the `@Model` classes are built
 /// from them on the store's background context.
@@ -37,7 +39,15 @@ struct PokemonDTO: Decodable, Sendable {
     }
 
     struct MoveSlot: Decodable, Sendable {
+        /// How a move is learned in one game: by level, TM, tutor, breeding.
+        struct VersionGroupDetail: Decodable, Sendable {
+            let levelLearnedAt: Int
+            let moveLearnMethod: APIRef
+        }
+
         let move: APIRef
+        /// One entry per game that teaches the move.
+        let versionGroupDetails: [VersionGroupDetail]
     }
 
     struct BaseStat: Decodable, Sendable {
@@ -49,6 +59,8 @@ struct PokemonDTO: Decodable, Sendable {
     /// Raw API name (lowercase, e.g. "mr-mime"); capitalized when the
     /// `Pokemon` row is built.
     let name: String
+    /// Experience a win against it is worth; `nil` for some forms.
+    let baseExperience: Int?
     let weight: Int
     let height: Int
     let cries: Cries
@@ -57,6 +69,16 @@ struct PokemonDTO: Decodable, Sendable {
     let moves: [MoveSlot]
     let types: [TypeSlot]
     let stats: [BaseStat]
+
+    /// The moves learned by level in any game, merged by PokeBattleKit's
+    /// `Learnset`: each once, at the lowest level any game lists.
+    var learnset: Learnset {
+        Learnset(moves.flatMap { slot in
+            slot.versionGroupDetails
+                .filter { $0.moveLearnMethod.name == "level-up" }
+                .map { Learnset.Entry(move: slot.move.name, level: $0.levelLearnedAt) }
+        })
+    }
 }
 
 /// `/item/{id}` detail payload.

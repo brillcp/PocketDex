@@ -3,7 +3,7 @@ import Foundation
 /// `/pokemon-species/{id}` payload. Merged into a `Pokemon` row by
 /// `PokedexStore` at import time so the detail view can read
 /// habitat, flavor text, evolution chain id, genus, gender + capture rate,
-/// and the legendary/mythical flags from one model.
+/// growth rate, and the legendary/mythical flags from one model.
 struct PokemonSpecies: Decodable, Sendable {
     let habitat: APINamed?
     let flavorTextEntries: [FlavorTextEntry]
@@ -14,6 +14,8 @@ struct PokemonSpecies: Decodable, Sendable {
     let baseHappiness: Int?
     let generation: APINamed?
     let evolutionChain: EvolutionChainRef?
+    /// The experience curve, by PokeAPI name ("medium-slow").
+    let growthRate: APINamed?
     let isLegendary: Bool
     let isMythical: Bool
 

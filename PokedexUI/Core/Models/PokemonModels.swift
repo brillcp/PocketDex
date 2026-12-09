@@ -1,4 +1,5 @@
 import SwiftData
+import PokeBattleKit
 
 /// Full hydrated pokemon record cached on first fetch.
 ///
@@ -35,6 +36,15 @@ final class Pokemon {
     var evolutionChainId: String? = nil
     var isLegendary: Bool = false
     var isMythical: Bool = false
+    /// Experience a win against it is worth (PokeAPI's `base_experience`);
+    /// 0 when PokeAPI has none.
+    var baseExperience: Int = 0
+    /// The experience curve's PokeAPI name; `nil` without species data.
+    var growthRateName: String? = nil
+    /// Its moves learned by level, merged across games (see `learnset`):
+    /// names, and the level each is learned at, in the same order.
+    var levelUpMoveNames: [String] = []
+    var levelUpMoveLevels: [Int] = []
 
     init(
         id: Int,
@@ -56,7 +66,10 @@ final class Pokemon {
         baseHappiness: Int = 0,
         evolutionChainId: String? = nil,
         isLegendary: Bool = false,
-        isMythical: Bool = false
+        isMythical: Bool = false,
+        baseExperience: Int = 0,
+        growthRateName: String? = nil,
+        learnset: Learnset = Learnset([])
     ) {
         self.id = id
         self.name = name
@@ -78,6 +91,10 @@ final class Pokemon {
         self.evolutionChainId = evolutionChainId
         self.isLegendary = isLegendary
         self.isMythical = isMythical
+        self.baseExperience = baseExperience
+        self.growthRateName = growthRateName
+        self.levelUpMoveNames = learnset.entries.map(\.move)
+        self.levelUpMoveLevels = learnset.entries.map(\.level)
     }
 }
 
@@ -105,12 +122,25 @@ extension Pokemon {
             baseHappiness: species?.baseHappiness ?? 0,
             evolutionChainId: species?.evolutionChain?.id,
             isLegendary: species?.isLegendary ?? false,
-            isMythical: species?.isMythical ?? false
+            isMythical: species?.isMythical ?? false,
+            baseExperience: dto.baseExperience ?? 0,
+            growthRateName: species?.growthRate?.name,
+            learnset: dto.learnset
         )
     }
 }
 
 extension Pokemon {
+    /// The experience curve; `nil` without species data.
+    var growthRate: GrowthRate? {
+        growthRateName.flatMap(GrowthRate.init(rawValue:))
+    }
+
+    /// The moves it learns by level, merged across games.
+    var learnset: Learnset {
+        Learnset(zip(levelUpMoveNames, levelUpMoveLevels).map { Learnset.Entry(move: $0, level: $1) })
+    }
+
     var frontSprite: String { sprite.front }
     var backSprite: String? { sprite.back }
 

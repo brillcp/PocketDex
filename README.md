@@ -191,7 +191,7 @@ View models take only what they use: the Pokédex and Items view models take the
 
 Three top-level `@Model` types, each deduped on a unique key. Nested rows (stats, abilities, sprites, etc.) live under their parent.
 
-- `Pokemon` (id-unique): full hydrated detail, stats, sprites, moves, species fields, team flag (`isBookmarked`)
+- `Pokemon` (id-unique): full hydrated detail, stats, sprites, moves, species fields, team flag (`isBookmarked`), and what levelling needs: base experience, growth rate, and the moves learned by level, merged across games (PokeBattleKit's `Learnset`)
 - `ItemData` (title-keyed): item catalogue bucketed by category title (English effect texts only)
 - `EvolutionChainEntity` (chainId-unique): evolution chains stored as their JSON payload
 
