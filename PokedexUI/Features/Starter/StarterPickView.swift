@@ -34,8 +34,8 @@ struct StarterPickView: View {
                 Text("starter.message \(StarterPickViewModel.level)")
                     .font(.pixel14)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(DesignKit.Spacing.Primitive.s12)
-                    .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
+                    .lineSpacing(DesignKit.Spacing.Primitive.s10)
+                    .padding(.horizontal, DesignKit.Spacing.Primitive.s44)
                 Spacer()
             }
             .padding(.top, DesignKit.Spacing.Primitive.s24)
