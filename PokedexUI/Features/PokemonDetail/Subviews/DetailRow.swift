@@ -31,11 +31,9 @@ struct DetailSection<Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            VStack(spacing: DesignKit.Spacing.Primitive.s24) {
-                content()
-            }
-            .padding(DesignKit.Spacing.Primitive.s24)
-            .glassEffect(.clear, in: .rect)
+            VStack(spacing: DesignKit.Spacing.Primitive.s24, content: content)
+                .padding(DesignKit.Spacing.Primitive.s24)
+                .glassEffect(.clear, in: .rect)
         }
     }
 }

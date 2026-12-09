@@ -24,6 +24,11 @@ extension ViewModelFactory {
     }
 
     @MainActor
+    func starterPick() -> StarterPickViewModel {
+        StarterPickViewModel(store: trainer)
+    }
+
+    @MainActor
     func search() -> SearchViewModel {
         SearchViewModel(repository: container.repository)
     }

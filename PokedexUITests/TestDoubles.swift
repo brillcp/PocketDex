@@ -130,6 +130,8 @@ extension Fixtures {
         name: String,
         types: [String] = ["normal"],
         moveNames: [String] = [],
+        growthRateName: String? = nil,
+        learnset: Learnset = Learnset([]),
         in context: ModelContext
     ) -> Pokemon {
         let pokemon = Pokemon(
@@ -143,7 +145,9 @@ extension Fixtures {
             moveNames: moveNames,
             types: types.map { Type(type: APIItem(name: $0, url: "")) },
             stats: statLookup.map { Stat(baseStat: $0.value, stat: APIItem(name: $0.key, url: "")) },
-            captureRate: 255
+            captureRate: 255,
+            growthRateName: growthRateName,
+            learnset: learnset
         )
         context.insert(pokemon)
         return pokemon

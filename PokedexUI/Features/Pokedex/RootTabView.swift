@@ -16,8 +16,15 @@ import SwiftData
 /// The inline view models are safe to construct in `body`: each tab view
 /// stores its model in `@State`, which keeps the first instance for the
 /// view's lifetime and ignores the new ones built on later evaluations.
+///
+/// Until the player owns a Pokémon, the starter pick covers the tabs, as
+/// soon as the Pokédex has loaded the three starters.
 struct RootTabView<PokedexViewModel: PokedexViewModelProtocol>: View {
     @Environment(\.viewModels) private var viewModels
+    @Query private var ownedPokemon: [OwnedPokemon]
+    /// Bulbasaur, Charmander and Squirtle, once imported.
+    @Query(filter: #Predicate<Pokemon> { [1, 4, 7].contains($0.id) })
+    private var starters: [Pokemon]
 
     @State var viewModel: PokedexViewModel
     @State var multiplayerSetup: MultiplayerSetupViewModel
@@ -30,6 +37,7 @@ struct RootTabView<PokedexViewModel: PokedexViewModelProtocol>: View {
             Tab(value: Tabs.search, role: .search, content: searchTab)
         }
         .tabViewSearchActivation(.searchTabSelection)
+        .fullScreenCover(isPresented: needsStarter, content: starterPick)
         .task { await viewModel.requestPokemon() }
         .preferredColorScheme(.dark)
     }
@@ -37,6 +45,15 @@ struct RootTabView<PokedexViewModel: PokedexViewModelProtocol>: View {
 
 // MARK: - Private
 private extension RootTabView {
+    /// Shown while the player owns no Pokémon and the starters are in.
+    var needsStarter: Binding<Bool> {
+        Binding(get: { ownedPokemon.isEmpty && starters.count == 3 }, set: { _ in })
+    }
+
+    func starterPick() -> some View {
+        StarterPickView(viewModel: viewModels.starterPick())
+    }
+
     func pokedexTab() -> some View {
         PokedexContent(viewModel: viewModel)
     }

@@ -101,7 +101,8 @@ PokedexUI/
 │   │   ├── AI/                     BattleAIService (PokeBattleKit's AI), BattleAIDriver, AIDebugLog
 │   │   ├── Setup/                  Fighter picker, loadout screen
 │   │   └── Subviews/
-│   └── Multiplayer/                Gym lobby, nearby trainers, handshake, peer battle view model
+│   ├── Multiplayer/                Gym lobby, nearby trainers, handshake, peer battle view model
+│   └── Starter/                    First-launch starter pick (Bulbasaur, Charmander or Squirtle)
 └── DesignSystem/
     ├── Components/                 Chip, MoveCell, PokemonGrid, PokemonPickerGrid, ...
     ├── Colors/                     TypeColor
@@ -189,13 +190,15 @@ View models take only what they use: the Pokédex and Items view models take the
 
 ## Storage
 
-Three top-level `@Model` types, each deduped on a unique key. Nested rows (stats, abilities, sprites, etc.) live under their parent.
+Five top-level `@Model` types, each deduped on a unique key. Nested rows (stats, abilities, sprites, etc.) live under their parent.
 
 - `Pokemon` (id-unique): full hydrated detail, stats, sprites, moves, species fields, team flag (`isBookmarked`), and what levelling needs: base experience, growth rate, and the moves learned by level, merged across games (PokeBattleKit's `Learnset`)
 - `ItemData` (title-keyed): item catalogue bucketed by category title (English effect texts only)
 - `EvolutionChainEntity` (chainId-unique): evolution chains stored as their JSON payload
+- `BagItem` (item-name-unique): one item in My bag and how many the player carries into battles
+- `OwnedPokemon` (UUID-unique): a Pokémon the player owns, their starter or a catch: its species (by Pokédex id), level, experience, learned moves and the up to four it carries. Kept apart from the Pokédex rows so it survives a re-import
 
-`@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; the team flag (`isBookmarked`, named for the original bookmarks feature) is the only field the app writes after import.
+The Pokédex's `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; after import the app only writes the team flag (`isBookmarked`, named for the original bookmarks feature) and the caught flag on them. `BagItem` and `OwnedPokemon` are the player's own data, written through `TrainerStore`.
 
 Move and type effectiveness data are fetched by the app's own `PokeAPIClient` and turned into PokeBattleKit's `Move`s and `TypeChart` by `PokeAPIBattleCatalog`, which caches them as JSON files on disk via `BattleCatalogCache`. Pokemon data is immutable, so full hydration runs once and is cached forever.
 

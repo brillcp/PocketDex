@@ -220,6 +220,9 @@
 "stat.short.speed" = "SPE";
 
 /** Tabs **/
+"starter.continue" = "Continue";
+"starter.message %lld" = "Starts at level %lld and grows stronger with every battle.";
+"starter.title" = "Select your starter";
 "tab.battle" = "Gym";
 "tab.items" = "Items";
 "tab.search" = "Search";

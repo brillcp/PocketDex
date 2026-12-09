@@ -29,9 +29,32 @@ protocol TrainerStoring {
     func markCaught(_ id: Int)
 }
 
-/// `TrainerStoring` on the app's SwiftData store, through the main context:
-/// `BagItem` rows for the bag, and the `isBookmarked` and `isCaught` flags
-/// on `Pokemon` for the team and catches.
+/// The Pokémon the player owns: their starter and catches, with their
+/// levels, experience and moves (`OwnedPokemon`).
+@MainActor
+protocol OwnedPokemonStoring {
+    /// Every Pokémon the player owns, oldest first.
+    func ownedPokemon() -> [OwnedPokemon]
+    /// Adds a Pokémon of `species` at `level` (the starter, or a catch) and
+    /// records the species as caught. Returns it.
+    @discardableResult
+    func addPokemon(_ species: Pokemon, level: Int) -> OwnedPokemon
+    /// Gives `pokemon` `points` of experience, teaching it its species' moves
+    /// on the way. Returns what changed, or `nil` when the level stays.
+    @discardableResult
+    func awardExperience(_ points: Int, to pokemon: OwnedPokemon) -> OwnedPokemon.Growth?
+    /// Turns `pokemon` into `species` and records that species as caught.
+    /// Returns the moves it learned by evolving.
+    @discardableResult
+    func evolve(_ pokemon: OwnedPokemon, into species: Pokemon) -> [String]
+    /// Sets the moves `pokemon` takes into battle (up to four learned ones).
+    func setCarriedMoves(_ moves: [String], for pokemon: OwnedPokemon)
+}
+
+/// `TrainerStoring` and `OwnedPokemonStoring` on the app's SwiftData store,
+/// through the main context: `BagItem` rows for the bag, the `isBookmarked`
+/// and `isCaught` flags on `Pokemon` for the team and catches, and
+/// `OwnedPokemon` rows for the player's Pokémon.
 @MainActor
 struct TrainerStore: TrainerStoring {
     let modelContext: ModelContext
@@ -78,6 +101,43 @@ struct TrainerStore: TrainerStoring {
     func markCaught(_ id: Int) {
         guard let pokemon = pokemon(id), !pokemon.isCaught else { return }
         pokemon.isCaught = true
+        try? modelContext.save()
+    }
+}
+
+extension TrainerStore: OwnedPokemonStoring {
+    func ownedPokemon() -> [OwnedPokemon] {
+        let descriptor = FetchDescriptor<OwnedPokemon>(sortBy: [SortDescriptor(\.caughtAt)])
+        return (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    @discardableResult
+    func addPokemon(_ species: Pokemon, level: Int) -> OwnedPokemon {
+        let pokemon = OwnedPokemon(species: species, level: level)
+        modelContext.insert(pokemon)
+        species.isCaught = true
+        try? modelContext.save()
+        return pokemon
+    }
+
+    @discardableResult
+    func awardExperience(_ points: Int, to pokemon: OwnedPokemon) -> OwnedPokemon.Growth? {
+        let learnset = self.pokemon(pokemon.speciesID)?.learnset ?? Learnset([])
+        let growth = pokemon.gain(points, learnset: learnset)
+        try? modelContext.save()
+        return growth
+    }
+
+    @discardableResult
+    func evolve(_ pokemon: OwnedPokemon, into species: Pokemon) -> [String] {
+        let learned = pokemon.evolve(into: species)
+        species.isCaught = true
+        try? modelContext.save()
+        return learned
+    }
+
+    func setCarriedMoves(_ moves: [String], for pokemon: OwnedPokemon) {
+        pokemon.carry(moves)
         try? modelContext.save()
     }
 }
