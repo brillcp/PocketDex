@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/brillcp/pokebattlekit",
       "state" : {
-        "revision" : "f3086a8c29974b87388bb814d1ec5c5dec0b27a5",
-        "version" : "0.2.8"
+        "revision" : "565b4bf993733be8f4807a25e2999ca91d3d9bf3",
+        "version" : "0.2.9"
       }
     }
   ],
