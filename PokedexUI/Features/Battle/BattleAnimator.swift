@@ -52,9 +52,9 @@ struct BattleTiming: Equatable, Sendable {
     /// An item's flash on the Pokémon it lands on.
     var itemFlash: Duration = .milliseconds(450)
     /// A Pokémon shrinking into a Poké Ball.
-    var capture: Duration = .milliseconds(350)
+    var capture: Duration = .milliseconds(250)
     /// One wobble of a resting Poké Ball.
-    var ballShake: Duration = .milliseconds(600)
+    var ballShake: Duration = .milliseconds(450)
     /// A ball that doesn't move at all.
     var ballStill: Duration = .milliseconds(300)
     var breakFree: Duration = .milliseconds(300)

@@ -58,7 +58,7 @@ private struct ThrownItemView: View {
         ItemImage(itemName: itemName, style: .plain)
             .frame(width: Self.size, height: Self.size)
             .keyframeAnimator(initialValue: 0.0, trigger: shakeTick) { content, angle in
-                content.rotationEffect(.degrees(angle), anchor: .bottom)
+                content.rotationEffect(.degrees(angle), anchor: .center)
             } keyframes: { _ in
                 KeyframeTrack {
                     CubicKeyframe(-25, duration: 0.1)
