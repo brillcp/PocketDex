@@ -52,6 +52,7 @@
 		D58900C23082533300C96B56 /* FighterPickerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C13082533300C96B56 /* FighterPickerViewModel.swift */; };
 		D58900C4308254D800C96B56 /* MovePoolBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C3308254D800C96B56 /* MovePoolBuilder.swift */; };
 		D58900C63082553C00C96B56 /* ViewModelFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C53082553C00C96B56 /* ViewModelFactory.swift */; };
+		D5E00000000000000000A112 /* PreviewSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A111 /* PreviewSamples.swift */; };
 		D58900C83082575A00C96B56 /* BattleEventPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C73082575A00C96B56 /* BattleEventPlayer.swift */; };
 		D58900CC3082578D00C96B56 /* PokedexStoreProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900CB3082578D00C96B56 /* PokedexStoreProvider.swift */; };
 		D589FD4230822B9B00C96B56 /* PokemonDetailDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = D589FD4130822B9B00C96B56 /* PokemonDetailDestination.swift */; };
@@ -207,6 +208,7 @@
 		D58900C13082533300C96B56 /* FighterPickerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FighterPickerViewModel.swift; sourceTree = "<group>"; };
 		D58900C3308254D800C96B56 /* MovePoolBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovePoolBuilder.swift; sourceTree = "<group>"; };
 		D58900C53082553C00C96B56 /* ViewModelFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelFactory.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A111 /* PreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSamples.swift; sourceTree = "<group>"; };
 		D58900C73082575A00C96B56 /* BattleEventPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleEventPlayer.swift; sourceTree = "<group>"; };
 		D58900CB3082578D00C96B56 /* PokedexStoreProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokedexStoreProvider.swift; sourceTree = "<group>"; };
 		D589FD4130822B9B00C96B56 /* PokemonDetailDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokemonDetailDestination.swift; sourceTree = "<group>"; };
@@ -494,6 +496,7 @@
 				D5E0000000000000000000C2 /* AppContainer.swift */,
 				D551306A2E3C0CEC0004A44B /* EnvironmentValues */,
 				D58900C53082553C00C96B56 /* ViewModelFactory.swift */,
+				D5E00000000000000000A111 /* PreviewSamples.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -933,6 +936,7 @@
 				D5BA60000000000000000009 /* BattleBagSheet.swift in Sources */,
 				D5E0000000000000000000E5 /* BattlerSprite.swift in Sources */,
 				D58900C63082553C00C96B56 /* ViewModelFactory.swift in Sources */,
+				D5E00000000000000000A112 /* PreviewSamples.swift in Sources */,
 				D5E0000000000000000000F1 /* BattleLogFeed.swift in Sources */,
 				D5E0000000000000000000E7 /* ShakeEffect.swift in Sources */,
 				D5E00000000000000000F5F6 /* MoveSelection.swift in Sources */,

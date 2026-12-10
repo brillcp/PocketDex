@@ -21,29 +21,6 @@ struct BattleReward {
     var levelledUp: Bool { after.level > before.level }
 }
 
-extension BattleReward {
-    /// One fill of the experience bar, at `level`, from `start` to `end`
-    /// (0...1 of the way to the next level).
-    struct BarFill: Equatable {
-        let level: Int
-        let start: Double
-        let end: Double
-    }
-
-    /// The experience bar's fills, as the games show a gain: from where it
-    /// was to full at each level gained, starting over at the next level,
-    /// then on to where it is now.
-    var barFills: [BarFill] {
-        guard levelledUp else {
-            return [BarFill(level: before.level, start: before.progressToNextLevel, end: after.progressToNextLevel)]
-        }
-        let first = BarFill(level: before.level, start: before.progressToNextLevel, end: 1)
-        let between = ((before.level + 1)..<after.level).map { BarFill(level: $0, start: 0, end: 1) }
-        let last = BarFill(level: after.level, start: 0, end: after.progressToNextLevel)
-        return [first] + between + [last]
-    }
-}
-
 /// Gives the player's Pokémon its experience for a win or a catch: the
 /// Gen V formula times ``experienceMultiplier``, saved through the store,
 /// which teaches it the moves it reaches on the way. Only the Pokémon that

@@ -1,8 +1,12 @@
 import SwiftUI
 
 /// A bar with a caption under it, for HP and experience, so every meter
-/// in the app looks the same: the battle's HP cards and the fighter
-/// picker's rows.
+/// in the app looks the same: the battle's HP cards, the fighter picker's
+/// rows and the battle results.
+///
+/// The bar is drawn here rather than with `ProgressView`, whose fill
+/// cross-fades to a new value instead of sliding: an animated change
+/// here grows or shrinks the fill.
 struct Meter<Caption: View>: View {
     let value: Double
     let total: Double
@@ -11,12 +15,25 @@ struct Meter<Caption: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s6) {
-            ProgressView(value: min(value, total), total: max(total, 1))
-                .tint(tint)
+            Capsule()
+                .fill(.quinary)
+                .frame(height: DesignKit.Spacing.Primitive.s4)
+                .overlay(alignment: .leading) {
+                    GeometryReader { proxy in
+                        Capsule()
+                            .fill(tint)
+                            .frame(width: proxy.size.width * fraction)
+                    }
+                }
             caption
                 .font(.pixel9)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// 0...1 of the bar filled.
+    private var fraction: Double {
+        min(1, max(0, value / max(total, 1)))
     }
 }
 

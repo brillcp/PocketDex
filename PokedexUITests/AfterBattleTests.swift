@@ -36,23 +36,6 @@ struct AfterBattleTests {
         #expect(owned.carriedMoves.contains("smokescreen"), "Fewer than four carried, so it's carried too")
     }
 
-    @Test("The bar fills to full at each level gained, then on to where it is now")
-    func barFills() async {
-        let charmander = species(id: 4, name: "charmander")
-        let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
-        let tiny = species(id: 10, name: "caterpie", baseExperience: 1)
-
-        let big = await rewards().award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: pidgey, at: 5)
-        let small = await rewards().award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: tiny, at: 2)
-
-        let fills = big.barFills
-        #expect(fills.first == .init(level: 5, start: 0, end: 1))
-        #expect(fills.map(\.level) == Array(5...big.after.level))
-        #expect(fills.dropFirst().allSatisfy { $0.start == 0 })
-        #expect(fills.last?.end == big.after.progressToNextLevel)
-        #expect(small.barFills == [.init(level: 5, start: 0, end: small.after.progressToNextLevel)])
-    }
-
     @Test("Evolution is offered only with a level-up")
     func evolutionOnLevelUp() async {
         let charmander = species(id: 4, name: "charmander")

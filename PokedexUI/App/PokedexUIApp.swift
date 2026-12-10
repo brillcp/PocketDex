@@ -2,19 +2,40 @@ import SwiftUI
 import SwiftData
 
 /// App entry point. Injects the composition root and installs its
-/// `ModelContainer` into the scene, so every view's `@Query` and
-/// `\.modelContext` read the same store that `PokedexStore` writes to in the
-/// background.
+/// `ModelContainer`, so every view's `@Query` and `\.modelContext` read the
+/// same store that `PokedexStore` writes to in the background.
+///
+/// Xcode runs the app to host SwiftUI previews. There it shows nothing and
+/// builds nothing: no on-disk store, no first-launch Pokédex download, no
+/// nearby-player search. Previews bring their own data (`PreviewSamples`).
 @main
 struct PokedexUIApp: App {
-    private let container = AppContainer.live
-
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(\.container, container)
+            if ProcessInfo.processInfo.isRunningForPreviews {
+                EmptyView()
+            } else {
+                LiveRoot()
+            }
         }
-        .modelContainer(container.modelContainer)
+    }
+}
+
+/// The app as it runs: the live composition root around `RootView`.
+private struct LiveRoot: View {
+    private let container = AppContainer.live
+
+    var body: some View {
+        RootView()
+            .environment(\.container, container)
+            .modelContainer(container.modelContainer)
+    }
+}
+
+extension ProcessInfo {
+    /// Xcode is running the app to host SwiftUI previews.
+    var isRunningForPreviews: Bool {
+        environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
     }
 }
 

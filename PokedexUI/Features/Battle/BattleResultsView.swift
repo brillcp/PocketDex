@@ -14,6 +14,11 @@ struct BattleResultsView: View {
     /// battle to now.
     @State private var shownLevel: Int
     @State private var barFraction: Double
+    /// "+1" floating over the level for each level gained.
+    @State private var levelPopups: [FloatingPopup] = []
+    /// How many of the new moves are in, one by one once the bar has
+    /// filled.
+    @State private var shownMoveCount = 0
 
     @State var viewModel: BattleResultsViewModel
 
@@ -37,14 +42,15 @@ struct BattleResultsView: View {
             }
             .scrollIndicators(.hidden)
             .safeAreaBar(edge: .bottom, content: bottomBar)
-            .animation(DesignKit.Animation.Primitive.snappy25, value: viewModel.phase)
-            .animation(DesignKit.Animation.Primitive.snappy25, value: viewModel.declinedEvolution)
+//            .animation(DesignKit.Animation.Primitive.bouncy25, value: viewModel.phase)
+//            .animation(DesignKit.Animation.Primitive.bouncy25, value: viewModel.declinedEvolution)
             .applyPokedexStyling(title: "results.title", navColor: .darkGrey)
             .foregroundStyle(.white)
         }
         .interactiveDismissDisabled()
         .task(fillBar)
-        .sensoryFeedback(.increase, trigger: shownLevel)
+        .onChange(of: viewModel.phase, revealEvolutionMoves)
+        .sensoryFeedback(.selection, trigger: shownLevel)
         .sensoryFeedback(.success, trigger: viewModel.phase) { _, new in new == .evolved }
     }
 }
@@ -62,23 +68,26 @@ private extension BattleResultsView {
         SpriteImage(url: viewModel.species.frontSprite, style: .plain)
             .frame(width: Self.spriteSize, height: Self.spriteSize)
             .brightness(isEvolving ? 1 : 0)
-            .animation(isEvolving ? .easeInOut(duration: 0.35).repeatForever() : .default, value: isEvolving)
             .id(viewModel.species.id)
             .transition(.blurReplace)
+            .animation(isEvolving ? .easeInOut(duration: 0.35).repeatForever() : .default, value: isEvolving)
     }
 
     @ViewBuilder
     var headline: some View {
         switch viewModel.phase {
         case .summary:
-            VStack(spacing: DesignKit.Spacing.Primitive.s8) {
+            VStack(spacing: DesignKit.Spacing.Primitive.s12) {
                 Text(name).font(.pixel16)
                 Text("battle.level \(shownLevel)")
                     .font(.pixel12)
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText(value: Double(shownLevel)))
-                    .animation(DesignKit.Animation.Primitive.snappy, value: shownLevel)
+                    .overlay(alignment: .top) {
+                        FloatingValuePopups(popups: levelPopups)
+                    }
             }
+            .animation(DesignKit.Animation.Primitive.bouncy25, value: shownLevel)
         case .evolving:
             Text("results.evolving \(reward.species.name.capitalized)")
                 .font(.pixel14)
@@ -102,21 +111,20 @@ private extension BattleResultsView {
                 }
             }
             .font(.pixel12)
-            .animation(DesignKit.Animation.Primitive.snappy, value: shownLevel)
-            ProgressView(value: barFraction)
-                .tint(.cyan)
-            Text("results.toNextLevel \(reward.after.experienceToNextLevel)")
-                .font(.pixel12)
-                .foregroundStyle(.secondary)
+            Meter(value: barFraction, total: 1, tint: .cyan) {
+                Text("results.toNextLevel \(reward.after.experienceToNextLevel)")
+            }
         }
         .padding(DesignKit.Spacing.Primitive.s16)
         .background(Color.cardBackground)
+        .animation(DesignKit.Animation.Primitive.bouncy25, value: shownLevel)
     }
 
-    /// One move cell per row, with its type, power and accuracy.
+    /// One move cell per row, with its type, power and accuracy, each
+    /// coming in as it's revealed.
     @ViewBuilder
     var newMoves: some View {
-        let moves = viewModel.newMoves
+        let moves = viewModel.newMoves.prefix(shownMoveCount)
         if !moves.isEmpty {
             VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
                 Text("results.newMoves")
@@ -130,6 +138,7 @@ private extension BattleResultsView {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .transition(.move(edge: .trailing))
         }
     }
 
@@ -139,41 +148,109 @@ private extension BattleResultsView {
     func bottomBar() -> some View {
         Group {
             if let target = viewModel.evolutionOffer {
-                VStack(spacing: DesignKit.Spacing.Primitive.s12) {
+                VStack(spacing: DesignKit.Spacing.Primitive.s16) {
                     Text("results.canEvolve \(name) \(target.name.capitalized)")
                         .font(.pixel14)
+                        .lineSpacing(DesignKit.Spacing.Primitive.s12)
                         .multilineTextAlignment(.center)
                     HStack(spacing: DesignKit.Spacing.Primitive.s12) {
-                        SecondaryCapsuleButton(icon: "xmark", title: "results.notNow", color: .white, action: viewModel.declineEvolution)
+                        SecondaryCapsuleButton(icon: "xmark", title: "results.notNow", color: .white, action: declineEvolution)
                         PrimaryCapsuleButton(icon: "sparkles", title: "results.evolve", action: evolve)
                     }
+                    .transition(.blurReplace)
                 }
             } else if !isEvolving {
                 PrimaryCapsuleButton(icon: "arrow.right", title: "results.continue", action: dismiss.callAsFunction)
+                    .transition(.blurReplace)
             }
         }
         .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
         .padding(.bottom, DesignKit.Spacing.Primitive.s8)
-        .transition(.move(edge: .bottom).combined(with: .blurReplace))
     }
 
-    /// Fills the bar with the experience gained: up to full and over again
-    /// at each new level, then on to where it is now. Longer fills take
-    /// longer.
+    /// Shows the experience gained, then the new moves. With a level-up:
+    /// the bar fills to full, the level counts up one at a time with a
+    /// "+1" over it, then the bar drains to zero and fills to where it is
+    /// now. Without one, the bar just fills to where it is now.
     func fillBar() async {
         try? await Task.sleep(for: .milliseconds(400))
-        for fill in reward.barFills {
-            shownLevel = fill.level
-            barFraction = fill.start
-            let duration = 0.25 + (fill.end - fill.start) * 0.9
-            withAnimation(.easeOut(duration: duration)) {
-                barFraction = fill.end
+        if reward.levelledUp {
+            await fill(to: 1)
+            for level in (reward.before.level + 1)...reward.after.level {
+                shownLevel = level
+                showLevelPopup()
+                try? await Task.sleep(for: .milliseconds(450))
             }
-            try? await Task.sleep(for: .seconds(duration + 0.15))
+            await fill(to: 0, duration: 0.35)
         }
+        await fill(to: reward.after.progressToNextLevel)
+        await revealMoves()
+    }
+
+    /// Slides the bar to `end` and waits for it. Without a `duration`,
+    /// longer fills take longer.
+    func fill(to end: Double, duration: Double? = nil) async {
+        let duration = duration ?? 0.25 + abs(end - barFraction) * 0.9
+        withAnimation(.easeOut(duration: duration)) {
+            barFraction = end
+        }
+        try? await Task.sleep(for: .seconds(duration + 0.15))
+    }
+
+    /// A "+1" rising over the level, gone once it has faded.
+    func showLevelPopup() {
+        let popup = FloatingPopup(text: "+1", color: .green)
+        levelPopups.append(popup)
+        Task {
+            try? await Task.sleep(for: FloatingValuePopup.Style.counter.lifetime)
+            levelPopups.removeAll { $0.id == popup.id }
+        }
+    }
+
+    /// Brings in the new moves not shown yet, one after another.
+    func revealMoves() async {
+        while shownMoveCount < viewModel.newMoves.count {
+            withAnimation(DesignKit.Animation.Primitive.snappy25) {
+                shownMoveCount += 1
+            }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+    }
+
+    /// The moves learned by evolving come in once it has evolved.
+    func revealEvolutionMoves() {
+        guard viewModel.phase == .evolved else { return }
+        Task { await revealMoves() }
     }
 
     func evolve() {
         Task { await viewModel.evolve() }
     }
+
+    /// The offer bounces out and Continue comes in.
+    func declineEvolution() {
+        withAnimation(DesignKit.Animation.Primitive.bouncy35) {
+            viewModel.declineEvolution()
+        }
+    }
 }
+
+#if DEBUG
+#Preview("Level-up and evolution") {
+    BattleResultsView(viewModel: BattleResultsViewModel(
+        reward: PreviewSamples.reward(),
+        store: PreviewSamples.store,
+        catalog: PreviewSamples.catalog
+    ))
+    .modelContainer(PreviewSamples.container)
+}
+
+#Preview("No level-up") {
+    BattleResultsView(viewModel: BattleResultsViewModel(
+        reward: PreviewSamples.reward(levelUp: false),
+        store: PreviewSamples.store,
+        catalog: PreviewSamples.catalog
+    ))
+    .modelContainer(PreviewSamples.container)
+}
+#endif
