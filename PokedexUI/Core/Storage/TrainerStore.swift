@@ -3,7 +3,7 @@ import SwiftData
 import PokeBattleKit
 
 /// The player's own data, kept between launches: what's in "My bag", which
-/// Pokémon are on "My team", and which have been caught. One place for it,
+/// species are favorites, and which have been caught. One place for it,
 /// so screens and battles don't each write to SwiftData their own way.
 @MainActor
 protocol TrainerStoring {
@@ -16,12 +16,12 @@ protocol TrainerStoring {
     /// Takes one `itemName` out; its entry goes with the last one.
     func removeFromBag(_ itemName: String)
 
-    /// Whether the Pokémon with `id` is on "My team".
-    func isOnTeam(_ id: Int) -> Bool
-    /// Adds the Pokémon with `id` to "My team", or removes it. Returns
-    /// whether it's on the team now.
+    /// Whether the species with `id` is a favorite.
+    func isFavorite(_ id: Int) -> Bool
+    /// Stars the species with `id`, or unstars it. Returns whether it's a
+    /// favorite now.
     @discardableResult
-    func toggleTeam(_ id: Int) -> Bool
+    func toggleFavorite(_ id: Int) -> Bool
 
     /// Whether the Pokémon with `id` has been caught.
     func isCaught(_ id: Int) -> Bool
@@ -53,8 +53,8 @@ protocol OwnedPokemonStoring {
 }
 
 /// `TrainerStoring` and `OwnedPokemonStoring` on the app's SwiftData store,
-/// through the main context: `BagItem` rows for the bag, the `isBookmarked`
-/// and `isCaught` flags on `Pokemon` for the team and catches, and
+/// through the main context: `BagItem` rows for the bag, the `isFavorite`
+/// and `isCaught` flags on `Pokemon` for favorites and catches, and
 /// `OwnedPokemon` rows for the player's Pokémon.
 @MainActor
 struct TrainerStore: TrainerStoring {
@@ -83,16 +83,16 @@ struct TrainerStore: TrainerStoring {
         try? modelContext.save()
     }
 
-    func isOnTeam(_ id: Int) -> Bool {
-        pokemon(id)?.isBookmarked ?? false
+    func isFavorite(_ id: Int) -> Bool {
+        pokemon(id)?.isFavorite ?? false
     }
 
     @discardableResult
-    func toggleTeam(_ id: Int) -> Bool {
+    func toggleFavorite(_ id: Int) -> Bool {
         guard let pokemon = pokemon(id) else { return false }
-        pokemon.isBookmarked.toggle()
+        pokemon.isFavorite.toggle()
         try? modelContext.save()
-        return pokemon.isBookmarked
+        return pokemon.isFavorite
     }
 
     func isCaught(_ id: Int) -> Bool {

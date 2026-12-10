@@ -46,9 +46,9 @@ final class FakeTrainer: TrainerStoring {
     func battleBag() -> BattleBag { bag }
     func addToBag(_ itemName: String) {}
     func removeFromBag(_ itemName: String) {}
-    func isOnTeam(_ id: Int) -> Bool { false }
+    func isFavorite(_ id: Int) -> Bool { false }
     @discardableResult
-    func toggleTeam(_ id: Int) -> Bool { false }
+    func toggleFavorite(_ id: Int) -> Bool { false }
     func isCaught(_ id: Int) -> Bool { false }
 }
 

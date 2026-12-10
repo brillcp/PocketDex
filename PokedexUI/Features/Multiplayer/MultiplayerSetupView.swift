@@ -145,7 +145,7 @@ private struct MultiplayerPickerSheet: View {
             .foregroundStyle(.white)
             .interactiveDismissDisabled()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .cancel, action: dismiss.callAsFunction)
                 }
             }

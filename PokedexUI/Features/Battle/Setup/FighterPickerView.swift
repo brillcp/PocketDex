@@ -13,7 +13,9 @@ struct FighterPickerView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: FighterPickerViewModel
-    @Query(sort: \OwnedPokemon.caughtAt) private var owned: [OwnedPokemon]
+    /// Highest level first, then in the order caught.
+    @Query(sort: [SortDescriptor(\OwnedPokemon.level, order: .reverse), SortDescriptor(\OwnedPokemon.caughtAt)])
+    private var owned: [OwnedPokemon]
 
     init(viewModel: FighterPickerViewModel, onStart: @escaping (BattleLaunch) -> Void) {
         self.viewModel = viewModel
@@ -25,12 +27,12 @@ struct FighterPickerView: View {
             list
                 .foregroundStyle(.white)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button(role: .cancel, action: dismiss.callAsFunction)
                     }
                 }
                 .applyPokedexStyling(title: "fighterPicker.title", navColor: .darkGrey)
-                .onChange(of: OwnedKey(owned), initial: true) {
+                .onChange(of: TeamMembers.Changes(owned), initial: true) {
                     viewModel.update(owned: owned)
                 }
                 .sensoryFeedback(.impact(weight: .light), trigger: viewModel.chosen)
@@ -46,16 +48,6 @@ struct FighterPickerView: View {
 
 // MARK: - Private
 private extension FighterPickerView {
-    /// Changes when a Pokémon is added, gains experience, evolves or
-    /// changes its carried moves, so the rows follow.
-    struct OwnedKey: Equatable {
-        let rows: [String]
-
-        init(_ owned: [OwnedPokemon]) {
-            rows = owned.map { "\($0.id)-\($0.speciesID)-\($0.experience)-\($0.carriedMoves)" }
-        }
-    }
-
     /// One row per Pokémon, with what it would bring to the battle.
     var list: some View {
         ScrollView {
@@ -64,101 +56,12 @@ private extension FighterPickerView {
                     Button {
                         viewModel.chosen = fighter
                     } label: {
-                        FighterRow(fighter: fighter)
+                        TeamMemberRow(member: fighter)
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
         .scrollIndicators(.hidden)
-    }
-}
-
-/// One of the player's Pokémon as it would enter the battle: its sprite
-/// beside its name, level, HP and experience, then its types, its stats
-/// at its level and the moves it carries.
-private struct FighterRow: View {
-    let fighter: FighterPickerViewModel.Fighter
-
-    var body: some View {
-        HStack(alignment: .center, spacing: DesignKit.Spacing.Primitive.s0) {
-            SpriteImage(url: fighter.species.frontSprite, style: .plain)
-                .frame(width: 120, height: 120)
-                .overlay(alignment: .bottom) {
-                    HStack(spacing: DesignKit.Spacing.Primitive.s4) {
-                        ForEach(fighter.combatant.typeNames, id: \.self) { type in
-                            Chip.type(type)
-                        }
-                    }
-                }
-            VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s16) {
-                HStack {
-                    Text(fighter.combatant.name).font(.pixel14)
-                    Spacer()
-                    Text("battle.level \(fighter.owned.level)")
-                        .font(.pixel12)
-                        .foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s12) {
-                    hp
-                    experience
-                    stats
-//                    moves
-                }
-            }
-        }
-        .padding(.vertical)
-        .padding(.trailing)
-        .background(Color.cardBackground)
-        .contentShape(.rect)
-    }
-
-    /// Full: it's healed between battles.
-    private var hp: some View {
-        let maxHP = fighter.combatant.maxHP
-        return Meter(value: Double(maxHP), total: Double(maxHP), tint: .hp(current: maxHP, max: maxHP)) {
-            Text("fighterPicker.hp \(maxHP) \(maxHP)")
-        }
-    }
-
-    /// Its total experience out of what the next level takes.
-    private var experience: some View {
-        let progress = fighter.owned.progress
-        let next = progress.experience + progress.experienceToNextLevel
-        return Meter(value: progress.progressToNextLevel, total: 1, tint: .cyan) {
-            Text("fighterPicker.xp \(progress.experience) \(next)")
-        }
-    }
-
-    /// Attack, Defense, Sp. Atk, Sp. Def and Speed at its level.
-    private var stats: some View {
-        let combatant = fighter.combatant
-        let entries: [(LocalizedStringKey, Int)] = [
-            ("stat.short.attack", combatant.attack),
-            ("stat.short.defense", combatant.defense),
-            ("stat.short.specialAttack", combatant.specialAttack),
-            ("stat.short.specialDefense", combatant.specialDefense),
-            ("stat.short.speed", combatant.speed),
-        ]
-        return HStack(spacing: DesignKit.Spacing.Primitive.s12) {
-            ForEach(entries.indices, id: \.self) { index in
-                let (label, value) = entries[index]
-                HStack(spacing: DesignKit.Spacing.Primitive.s2) {
-                    Text(label)
-                        .foregroundStyle(.secondary)
-                    Text(value, format: .number)
-                }
-            }
-        }
-        .font(.pixel9)
-    }
-
-    /// The moves it carries, in their types' colors.
-    private var moves: some View {
-        HStack(spacing: DesignKit.Spacing.Primitive.s4) {
-            ForEach(fighter.moves, id: \.name) { move in
-                Chip(move.displayName, style: .custom(background: TypeColor.color(for: move.typeName)))
-            }
-        }
     }
 }

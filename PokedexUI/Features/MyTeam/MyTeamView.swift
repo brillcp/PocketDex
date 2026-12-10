@@ -1,52 +1,76 @@
 import SwiftUI
 import SwiftData
 
-/// "My team" screen, pushed from the pokedex toolbar, showing bookmarked
-/// Pokemon; the team is stored as `isBookmarked`. Pushed rather than a
-/// sheet so the zoom into a team member's detail works. The `@Query` predicate filters in the store and keeps the grid
-/// live: unbookmarking in a pushed detail view removes the cell on return.
-/// "My team" title and symbol, shared by the toolbar button, this screen
-/// and the fighter picker's team section.
-enum MyTeam {
-    static var title: LocalizedStringKey { "myTeam.title" }
-    static let icon = "person.2.fill"
-}
-
+/// The My team tab: every Pokémon the player owns, their starter and all
+/// their catches, strongest first. Opening one shows its moves, where its
+/// carried four are picked. The toolbar opens Favorites and My bag.
 struct MyTeamView: View {
-    @Namespace private var namespace
+    /// Highest level first, then in the order caught.
+    @Query(sort: [SortDescriptor(\OwnedPokemon.level, order: .reverse), SortDescriptor(\OwnedPokemon.caughtAt)])
+    private var owned: [OwnedPokemon]
+    @State private var showsBag = false
 
-    @Query(
-        filter: #Predicate<Pokemon> { $0.isBookmarked },
-        sort: \.id
-    ) private var team: [Pokemon]
-
-    /// When set (the side-by-side layout in regular width), taps write to
-    /// this binding instead of pushing the detail view.
-    var selection: Binding<Pokemon?>? = nil
-
-    @State private var selectedPokemon: Pokemon?
+    @State var viewModel: MyTeamViewModel
 
     var body: some View {
-        PokemonPickerGrid(
-            pokemon: team,
-            namespace: namespace,
-            // A team is a handful of Pokémon; no search field needed.
-            isSearchable: false
-        ) { pokemon in
-            if let selection {
-                selection.wrappedValue = pokemon
-            } else {
-                selectedPokemon = pokemon
+        NavigationStack {
+            list
+                .foregroundStyle(.white)
+                .applyPokedexStyling(title: Tabs.myTeam.title)
+                .toolbar {
+                    ToolbarItem { favorites }
+                    ToolbarItem { myBag }
+                }
+                .onChange(of: TeamMembers.Changes(owned), initial: true) {
+                    viewModel.update(owned: owned)
+                }
+                .navigationDestination(item: $viewModel.selected) { member in
+                    TeamMemberView(viewModel: viewModel.memberViewModel(for: member))
+                }
+                .sheet(isPresented: $showsBag) {
+                    NavigationStack {
+                        MyBagView()
+                    }
+                    .presentationDetents([.large])
+                }
+        }
+    }
+}
+
+// MARK: - Private
+private extension MyTeamView {
+    var list: some View {
+        ScrollView {
+            LazyVStack(spacing: GridLayout.two.spacing) {
+                ForEach(viewModel.team) { member in
+                    Button {
+                        viewModel.selected = member
+                    } label: {
+                        TeamMemberRow(member: member)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
-        .background {
-            if team.isEmpty {
-                Text("myTeam.empty")
-                    .foregroundStyle(.secondary)
-                    .font(.pixel14)
-            }
+        .scrollIndicators(.hidden)
+        .sensoryFeedback(.impact(weight: .light), trigger: viewModel.selected)
+    }
+
+    var favorites: some View {
+        NavigationLink {
+            FavoritesView()
+        } label: {
+            Label(Favorites.title, systemImage: Favorites.icon)
         }
-        .applyPokedexStyling(title: MyTeam.title, navColor: .darkGrey)
-        .pokemonDetailDestination(item: $selectedPokemon, zoomIn: namespace)
+        .labelStyle(.iconOnly)
+    }
+
+    var myBag: some View {
+        Button(MyBag.title, systemImage: MyBag.icon, action: showBag)
+            .labelStyle(.iconOnly)
+    }
+
+    func showBag() {
+        showsBag = true
     }
 }

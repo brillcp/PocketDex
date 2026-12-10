@@ -23,6 +23,17 @@ extension ViewModelFactory {
         ItemListViewModel(modelContext: modelContext, repository: container.repository)
     }
 
+    /// The My team tab, and the screen for each team member it opens.
+    @MainActor
+    func myTeam() -> MyTeamViewModel {
+        MyTeamViewModel(members: teamMembers, makeMemberViewModel: teamMember)
+    }
+
+    @MainActor
+    func teamMember(_ member: TeamMember) -> TeamMemberViewModel {
+        TeamMemberViewModel(member: member, store: trainer, catalog: container.battleCatalog, movePools: movePools)
+    }
+
     @MainActor
     func starterPick() -> StarterPickViewModel {
         StarterPickViewModel(store: trainer)
@@ -54,9 +65,7 @@ extension ViewModelFactory {
     func fighterPicker(against opponent: Pokemon) -> FighterPickerViewModel {
         FighterPickerViewModel(
             opponent: opponent,
-            store: trainer,
-            catalog: container.battleCatalog,
-            rules: container.battleRules,
+            members: teamMembers,
             makeSetup: { fighter in battleSetup(fighter: fighter, opponent: opponent) }
         )
     }
@@ -168,6 +177,13 @@ private extension ViewModelFactory {
     func wildEncounter(with opponent: PokemonViewModel) -> WildEncounter {
         let hour = Calendar.current.component(.hour, from: .now)
         return WildEncounter(isNight: hour < 6 || hour >= 20, caughtBefore: trainer.isCaught(opponent.id))
+    }
+
+    /// The player's Pokémon as team members, with the battle's rules and
+    /// moves.
+    @MainActor
+    var teamMembers: TeamMembers {
+        TeamMembers(store: trainer, catalog: container.battleCatalog, rules: container.battleRules)
     }
 
     @MainActor

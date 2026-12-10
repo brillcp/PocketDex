@@ -7,8 +7,8 @@ import PokeBattleKit
 protocol PokemonDetailViewModelProtocol {
     /// Display-ready data for the focused pokemon.
     var pokemon: PokemonViewModel { get }
-    /// Whether this Pokémon is on "My team", mirrored from SwiftData.
-    var isOnTeam: Bool { get }
+    /// Whether this species is a favorite, mirrored from SwiftData.
+    var isFavorite: Bool { get }
     /// Front sprite image once loaded, otherwise `nil`.
     var sprite: Image? { get }
     /// Dominant color extracted from the sprite, used as accent.
@@ -22,8 +22,8 @@ protocol PokemonDetailViewModelProtocol {
     func loadSpritesAndColor() async
     /// Fetch evolution chain from cache or network.
     func loadEvolutionChain() async
-    /// Add to or remove from "My team" on disk.
-    func toggleTeamMembership()
+    /// Star or unstar this species, on disk.
+    func toggleFavorite()
     /// Play the pokemon's cry audio.
     func playCry() async
     /// Fetch a Pokemon by species id for evolution navigation.
@@ -48,7 +48,7 @@ final class PokemonDetailViewModel {
     private let modelContext: ModelContext
 
     var pokemon: PokemonViewModel
-    var isOnTeam: Bool
+    var isFavorite: Bool
     var sprite: Image?
     var color: Color?
     var evolutionStages: [EvolutionChain.Stage] = []
@@ -63,7 +63,7 @@ final class PokemonDetailViewModel {
         battleCatalog: any BattleCatalogReading,
         trainer: any TrainerStoring
     ) {
-        self.isOnTeam = summary.isBookmarked
+        self.isFavorite = summary.isFavorite
         self.pokemon = PokemonViewModel(pokemon: summary)
         self.evolutionService = evolutionService
         self.spriteLoader = spriteLoader
@@ -98,10 +98,10 @@ extension PokemonDetailViewModel: PokemonDetailViewModelProtocol {
 
     /// Saves through the trainer store, then mirrors the new value into
     /// the display snapshot.
-    func toggleTeamMembership() {
-        let onTeam = trainer.toggleTeam(pokemon.id)
-        pokemon.isOnTeam = onTeam
-        isOnTeam = onTeam
+    func toggleFavorite() {
+        let favorite = trainer.toggleFavorite(pokemon.id)
+        pokemon.isFavorite = favorite
+        isFavorite = favorite
     }
 
     func playCry() async {

@@ -1,7 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Root tab host for pokedex, battle, items, and search. The pokedex view
+/// Root tab host: Discover (the Pokédex), My team, Gym (battles with
+/// nearby players), Items and Search. The pokedex view
 /// model is hoisted here so its grid + sort state survives tab switches,
 /// and the multiplayer lobby's so it (with its handshake) is built once
 /// rather than on every tab switch; the other tabs build theirs inline.
@@ -32,6 +33,7 @@ struct RootTabView<PokedexViewModel: PokedexViewModelProtocol>: View {
     var body: some View {
         TabView(selection: $viewModel.selectedTab) {
             Tab(Tabs.pokedex.title, systemImage: viewModel.grid.icon, value: Tabs.pokedex, content: pokedexTab)
+            Tab(Tabs.myTeam.title, systemImage: Tabs.myTeam.icon, value: Tabs.myTeam, content: myTeamTab)
             Tab(Tabs.battle.title, systemImage: Tabs.battle.icon, value: Tabs.battle, content: battleTab)
             Tab(Tabs.items.title, systemImage: Tabs.items.icon, value: Tabs.items, content: itemsTab)
             Tab(value: Tabs.search, role: .search, content: searchTab)
@@ -56,6 +58,10 @@ private extension RootTabView {
 
     func pokedexTab() -> some View {
         PokedexContent(viewModel: viewModel)
+    }
+
+    func myTeamTab() -> some View {
+        MyTeamView(viewModel: viewModels.myTeam())
     }
 
     func itemsTab() -> some View {

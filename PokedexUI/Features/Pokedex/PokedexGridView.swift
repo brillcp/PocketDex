@@ -1,14 +1,13 @@
 import SwiftUI
 import SwiftData
 
-/// Screens pushed onto the pokedex navigation stacks' paths. The tab's own
+/// Screens pushed onto the pokedex navigation stack's path. The tab's own
 /// screens all go through this one route type: mixing path pushes with an
 /// `isPresented` destination froze the app. Screens they open push their
-/// own children with item destinations (a team member's or an evolution's
-/// detail, a type list), which is fine.
+/// own children with item destinations (an evolution's detail, a type
+/// list), which is fine.
 enum PokedexRoute: Hashable {
     case pokemon(Pokemon)
-    case myTeam
 }
 
 /// Pokedex tab grid. Wraps `PokemonGrid` with color-analyzed cells,
@@ -51,9 +50,6 @@ struct PokedexGridView: View {
             switch route {
             case .pokemon(let pokemon):
                 PokemonDetailScreen(pokemon: pokemon, zoomNamespace: namespace)
-            case .myTeam:
-                // In regular width, team members open in the detail column.
-                MyTeamView(selection: selection)
             }
         }
     }

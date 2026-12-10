@@ -1,21 +1,21 @@
 /* Localizable.strings */
 
 /** Battle **/
+"battle.bag.count %lld" = "x%lld";
+"battle.bag.usesLeft %lld" = "%lld items left this battle";
 "battle.continue" = "Continue";
-"battle.experiencePopup" = "+%lld XP";
 "battle.error.dataNotLoaded" = "Battle data is still loading. Try again in a moment.";
+"battle.experiencePopup" = "+%lld XP";
 "battle.level %lld" = "Lv.%lld";
+"battle.rematch" = "Rematch";
+"battle.stat.accuracy" = "ACC";
 "battle.stat.attack" = "ATK";
 "battle.stat.defense" = "DEF";
+"battle.stat.evasion" = "EVA";
 "battle.stat.special-attack" = "SP.ATK";
 "battle.stat.special-defense" = "SP.DEF";
 "battle.stat.speed" = "SPD";
-"battle.stat.accuracy" = "ACC";
-"battle.stat.evasion" = "EVA";
 "battle.title %@ %@" = "%1$@ vs %2$@";
-"battle.rematch" = "Rematch";
-"battle.bag.count %lld" = "x%lld";
-"battle.bag.usesLeft %lld" = "%lld items left this battle";
 
 /** Battle Log **/
 "battleLog.ballShook" = "%@";
@@ -44,21 +44,21 @@
 "battleLog.healed" = "%1$@ restored %2$@";
 "battleLog.healed.amount" = "%lld HP";
 "battleLog.hitCount" = "Hit %@!";
-"battleLog.lostFocus" = "%1$@ lost its %2$@";
-"battleLog.lostFocus.highlight" = "focus";
 "battleLog.learned" = "%1$@ learned %2$@!";
 "battleLog.levelUp" = "%1$@ grew to %2$@!";
 "battleLog.levelUp.level" = "Lv.%lld";
+"battleLog.lostFocus" = "%1$@ lost its %2$@";
+"battleLog.lostFocus.highlight" = "focus";
 "battleLog.missed" = "%@'s attack missed";
 "battleLog.noEffect" = "It had no effect on %@";
 "battleLog.notVeryEffective" = " (not very effective)";
 "battleLog.opponentReady" = "%@ is ready to battle!";
 "battleLog.pickMove" = "Pick a move";
-"battleLog.rematchRequested" = "%@ wants a rematch!";
 "battleLog.recharging" = "%1$@ must %2$@";
 "battleLog.recharging.highlight" = "recharge";
 "battleLog.recoil" = "%1$@ took %2$@ damage";
 "battleLog.recoil.amount" = "%lld recoil";
+"battleLog.rematchRequested" = "%@ wants a rematch!";
 "battleLog.stat.fell" = "fell";
 "battleLog.stat.fellSharply" = "sharply fell";
 "battleLog.stat.rose" = "rose";
@@ -114,15 +114,15 @@
 "detail.types" = "Types";
 "detail.weight" = "Weight";
 
-/** Difficulty **/
-
 /** Evolution **/
 "evolution.friendship" = "Friendship";
 "evolution.level" = "Lv %lld";
 
+/** Favorites **/
+"favorites.empty" = "No favorites yet";
+"favorites.title" = "Favorites";
+
 /** Fighter Picker **/
-"fighterPicker.hp %lld %lld" = "HP %1$lld / %2$lld";
-"fighterPicker.xp %lld %lld" = "XP %1$lld / %2$lld";
 "fighterPicker.title" = "Choose player";
 
 /** Global **/
@@ -146,8 +146,6 @@
 "loadout.start" = "Start";
 "loadout.title" = "Pick moves";
 "loadout.typeMatchup" = "Type matchup";
-
-/** Matchup **/
 
 /** Move **/
 "move.accuracy" = "ACC";
@@ -173,13 +171,11 @@
 "multiplayer.ready" = "Ready";
 "multiplayer.trainer" = "Trainer";
 
-/** My Team **/
+/** My Bag **/
 "myBag.add" = "Add";
 "myBag.empty" = "No items";
 "myBag.remove" = "Remove";
 "myBag.title" = "My bag";
-"myTeam.empty" = "No team members";
-"myTeam.title" = "My team";
 
 /** Pokedex **/
 "pokedex.loadFailed.title" = "Couldn't load the Pokedex";
@@ -188,7 +184,7 @@
 "pokedex.toolbar.gridLayout" = "Change grid layout";
 "pokedex.toolbar.sortBy" = "Sort by";
 
-/** Search **/
+/** Results **/
 "results.canEvolve %@ %@" = "%1$@ can evolve into %2$@!";
 "results.continue" = "Continue";
 "results.evolve" = "Evolve";
@@ -200,6 +196,8 @@
 "results.notNow" = "Not now";
 "results.title" = "Results";
 "results.toNextLevel %lld" = "%lld Exp. Points to the next level";
+
+/** Search **/
 "search.emptyHint" = "Search names, types, habitats or abilities";
 "search.section.recent" = "Recent";
 "search.section.suggested" = "Suggested";
@@ -218,6 +216,10 @@
 "sort.type.number" = "Number";
 "sort.type.weight" = "Weight";
 
+/** Starter **/
+"starter.continue" = "Continue";
+"starter.title" = "Select your starter";
+
 /** Stats **/
 "stat.short.attack" = "ATK";
 "stat.short.defense" = "DEF";
@@ -227,8 +229,13 @@
 "stat.short.speed" = "SPE";
 
 /** Tabs **/
-"starter.continue" = "Continue";
-"starter.title" = "Select your starter";
 "tab.battle" = "Gym";
+"tab.discover" = "Discover";
 "tab.items" = "Items";
+"tab.myTeam" = "My team";
 "tab.search" = "Search";
+
+/** Team Member **/
+"teamMember.hp %lld %lld" = "HP %1$lld / %2$lld";
+"teamMember.pokedexEntry" = "Pokedex entry";
+"teamMember.xp %lld %lld" = "XP %1$lld / %2$lld";

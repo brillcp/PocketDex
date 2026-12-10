@@ -104,7 +104,10 @@ struct WildBattleTests {
         let stray = OwnedPokemon(speciesID: 9999, level: 3, growthRate: .medium, learnedMoves: [])
         context.insert(stray)
 
-        let viewModel = FighterPickerViewModel(opponent: charmander, store: store, catalog: StubCatalog(), rules: .standard) { _ in
+        let viewModel = FighterPickerViewModel(
+            opponent: charmander,
+            members: TeamMembers(store: store, catalog: StubCatalog(), rules: .standard)
+        ) { _ in
             fatalError("Not opened in this test")
         }
         viewModel.update(owned: [owned, stray])

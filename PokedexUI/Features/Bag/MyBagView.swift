@@ -35,7 +35,7 @@ struct MyBagView: View {
         }
         .applyPokedexStyling(title: MyBag.title)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button(role: .cancel, action: close)
             }
         }

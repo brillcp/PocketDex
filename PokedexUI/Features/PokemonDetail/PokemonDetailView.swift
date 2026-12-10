@@ -74,12 +74,12 @@ struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
         .pokemonDetailDestination(item: $evolutionTarget)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    viewModel.toggleTeamMembership()
-                } label: {
-                    Image(systemName: viewModel.isOnTeam ? "person.2.fill" : "person.2")
+                Button(action: viewModel.toggleFavorite) {
+                    Image(systemName: viewModel.isFavorite ? "star.fill" : "star")
                         .foregroundStyle(textColor)
+                        .contentTransition(.symbolEffect(.replace))
                 }
+                .accessibilityLabel(Favorites.title)
             }
         }
         .applyPokedexStyling(

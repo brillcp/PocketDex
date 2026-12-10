@@ -13,8 +13,7 @@ import SwiftData
 /// than a `NavigationSplitView`, because the split view can only place its
 /// sidebar on the leading edge and the grid is meant to sit on the right.
 /// The open Pokémon lives in `path` (compact) or `selection` (regular), and
-/// an open "My team" in `path` or `columnPath`; both are moved across
-/// whenever the size class changes.
+/// is moved across whenever the size class changes.
 struct PokedexContent<ViewModel: PokedexViewModelProtocol>: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -24,8 +23,6 @@ struct PokedexContent<ViewModel: PokedexViewModelProtocol>: View {
     @State private var path: [PokedexRoute] = []
     /// Detail shown in the leading column in regular width.
     @State private var selection: Pokemon?
-    /// Screens pushed in the grid column in regular width ("My team").
-    @State private var columnPath: [PokedexRoute] = []
 
     var body: some View {
         Group {
@@ -42,16 +39,13 @@ struct PokedexContent<ViewModel: PokedexViewModelProtocol>: View {
                 }
             }
         }
-        // Carry the open Pokémon and "My team" across fold/unfold so they
-        // stay on screen.
+        // Carry the open Pokémon across fold/unfold so it stays on screen.
         .onChange(of: horizontalSizeClass) { _, sizeClass in
             if sizeClass == .regular {
                 for case .pokemon(let pokemon) in path { selection = pokemon }
-                columnPath = path.contains(.myTeam) ? [.myTeam] : []
                 path = []
             } else {
-                path = columnPath + (selection.map { [.pokemon($0)] } ?? [])
-                columnPath = []
+                path = selection.map { [.pokemon($0)] } ?? []
             }
         }
     }
@@ -65,7 +59,7 @@ struct PokedexContent<ViewModel: PokedexViewModelProtocol>: View {
 
             Divider()
 
-            NavigationStack(path: $columnPath) {
+            NavigationStack {
                 PokedexGridColumn(viewModel: viewModel, selection: $selection)
             }
             .containerRelativeFrame(.horizontal) { width, _ in width * 0.4 }
@@ -128,19 +122,11 @@ private struct PokedexToolbar<ViewModel: PokedexViewModelProtocol>: ToolbarConte
     var body: some ToolbarContent {
         ToolbarItem { gridLayoutButton }
         ToolbarItem { sortMenu }
-        ToolbarItem { myTeam }
     }
 
     private var gridLayoutButton: some View {
         Button("pokedex.toolbar.gridLayout", systemImage: viewModel.grid.otherIcon) {
             withAnimation(DesignKit.Animation.Primitive.bouncy25) { viewModel.grid.toggle() }
-        }
-        .labelStyle(.iconOnly)
-    }
-
-    private var myTeam: some View {
-        NavigationLink(value: PokedexRoute.myTeam) {
-            Label(MyTeam.title, systemImage: MyTeam.icon)
         }
         .labelStyle(.iconOnly)
     }

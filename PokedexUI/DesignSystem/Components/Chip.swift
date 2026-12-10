@@ -33,8 +33,6 @@ struct Chip: View {
             .padding(.horizontal, size.horizontalPadding)
             .padding(.vertical, size.verticalPadding)
             .foregroundStyle(style.foreground)
-            // Every style is softened the same way, so custom colors
-            // (type colors, sprite tints) read like the built-in ones.
             .background(style.background.opacity(0.7))
             .clipShape(RoundedRectangle.chip)
     }

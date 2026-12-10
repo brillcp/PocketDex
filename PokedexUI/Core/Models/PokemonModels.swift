@@ -6,7 +6,7 @@ import PokeBattleKit
 /// Persistence-only: network payloads decode into `PokemonDTO` and
 /// `PokedexStore` builds these rows on its background context, so model
 /// instances never cross actors. The UI reads them on the main context;
-/// `isBookmarked` and `isCaught` are the only fields the app changes after
+/// `isFavorite` and `isCaught` are the only fields the app changes after
 /// import.
 ///
 /// The inline defaults let SwiftData's automatic migration fill in fields
@@ -17,7 +17,8 @@ final class Pokemon {
     var name: String
     var weight: Int
     var height: Int
-    var isBookmarked: Bool = false
+    /// Starred by the player, separate from owning one.
+    var isFavorite: Bool = false
     /// Caught with a Poké Ball in a wild battle.
     var isCaught: Bool = false
     var cries: Cries
