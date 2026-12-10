@@ -50,6 +50,7 @@
 "battleLog.lostFocus" = "%1$@ lost its %2$@";
 "battleLog.lostFocus.highlight" = "focus";
 "battleLog.missed" = "%@'s attack missed";
+"battleLog.money" = "You got %@ for winning!";
 "battleLog.noEffect" = "It had no effect on %@";
 "battleLog.notVeryEffective" = " (not very effective)";
 "battleLog.opponentReady" = "%@ is ready to battle!";
@@ -147,6 +148,11 @@
 "loadout.title" = "Pick moves";
 "loadout.typeMatchup" = "Type matchup";
 
+/** Money **/
+"money.amount" = "$%lld";
+"money.amount %lld" = "$%lld";
+"money.label %lld" = "%lld Poke Dollars";
+
 /** Move **/
 "move.accuracy" = "ACC";
 "move.power" = "PWR";
@@ -172,9 +178,9 @@
 "multiplayer.trainer" = "Trainer";
 
 /** My Bag **/
-"myBag.add" = "Add";
+"myBag.buy" = "Buy";
 "myBag.empty" = "No items";
-"myBag.remove" = "Remove";
+"myBag.sell" = "Sell";
 "myBag.title" = "My bag";
 
 /** Pokedex **/
@@ -192,6 +198,7 @@
 "results.evolving %@" = "What? %@ is evolving!";
 "results.experience %lld" = "+%lld Exp. Points";
 "results.grewTo %lld" = "Grew to Lv.%lld";
+"results.money %lld" = "+$%lld";
 "results.newMoves" = "New moves";
 "results.notNow" = "Not now";
 "results.title" = "Results";

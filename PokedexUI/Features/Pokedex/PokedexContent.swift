@@ -14,10 +14,10 @@ import SwiftData
 /// sidebar on the leading edge and the grid is meant to sit on the right.
 /// The open Pokémon lives in `path` (compact) or `selection` (regular), and
 /// is moved across whenever the size class changes.
-struct PokedexContent<ViewModel: PokedexViewModelProtocol>: View {
+struct PokedexContent: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    let viewModel: ViewModel
+    let viewModel: PokedexViewModel
 
     /// Pushed screens in compact width.
     @State private var path: [PokedexRoute] = []
@@ -69,8 +69,8 @@ struct PokedexContent<ViewModel: PokedexViewModelProtocol>: View {
 
 /// Grid, styling, and toolbar. A separate view so loading progress, sort,
 /// and grid changes don't re-evaluate the detail column.
-private struct PokedexGridColumn<ViewModel: PokedexViewModelProtocol>: View {
-    let viewModel: ViewModel
+private struct PokedexGridColumn: View {
+    let viewModel: PokedexViewModel
     let selection: Binding<Pokemon?>?
 
     var body: some View {
@@ -116,8 +116,8 @@ private struct PokedexDetailColumn: View {
 ///
 /// Holds the view model in `@State` only to get `$viewModel` bindings for the
 /// sort picker; the parent passes the same long-lived reference each time.
-private struct PokedexToolbar<ViewModel: PokedexViewModelProtocol>: ToolbarContent {
-    @State var viewModel: ViewModel
+private struct PokedexToolbar: ToolbarContent {
+    @State var viewModel: PokedexViewModel
 
     var body: some ToolbarContent {
         ToolbarItem { gridLayoutButton }

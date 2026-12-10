@@ -8,12 +8,12 @@ import SwiftData
 /// against precomputed haystacks. The search field is applied to the
 /// `NavigationStack`, so in the search tab it sits above the keyboard and
 /// stays out of the other tabs.
-struct SearchView<ViewModel: SearchViewModelProtocol>: View {
+struct SearchView: View {
     @FocusState private var isSearchFocused: Bool
     @Namespace private var namespace
     @Query(sort: \Pokemon.id) private var corpus: [Pokemon]
 
-    @State var viewModel: ViewModel
+    @State var viewModel: SearchViewModel
     @State private var selectedPokemon: Pokemon?
 
     var body: some View {
@@ -64,7 +64,7 @@ private extension SearchView {
                         selectedPokemon = $0
                     }
                 }
-                SuggestedTermsSection(terms: ViewModel.suggestedTerms, onSelect: selectSuggestedTerm)
+                SuggestedTermsSection(terms: SearchViewModel.suggestedTerms, onSelect: selectSuggestedTerm)
                 if !viewModel.recentSearches.isEmpty {
                     RecentSearchesSection(
                         terms: viewModel.recentSearches,

@@ -40,16 +40,14 @@ struct FirstMoveChooser: MoveChoosing {
 
 /// Keeps the bag in memory.
 @MainActor
-final class FakeTrainer: TrainerStoring {
+final class FakeBag: BagStoring {
     var bag: BattleBag = .empty
 
     func battleBag() -> BattleBag { bag }
-    func addToBag(_ itemName: String) {}
-    func removeFromBag(_ itemName: String) {}
-    func isFavorite(_ id: Int) -> Bool { false }
+    func count(of itemName: String) -> Int { bag.counts[itemName] ?? 0 }
+    func add(_ itemName: String, count: Int) {}
     @discardableResult
-    func toggleFavorite(_ id: Int) -> Bool { false }
-    func isCaught(_ id: Int) -> Bool { false }
+    func remove(_ itemName: String) -> Bool { false }
 }
 
 extension BattleServices {

@@ -13,6 +13,7 @@ enum MultipeerProtocol {
     /// items (the bag in challenges, `itemCommitted`, and the usedItem and
     /// statusCured events). 5: Poké Balls (ballShook, caught, brokeFree
     /// events) and the per-battle item limit. 6: rematches (both devices
-    /// answer `.rematch`).
-    static let version: Int = 6
+    /// answer `.rematch`). 7: Normal Rules: each player's own Pokémon, with
+    /// its own level in `PokemonSummary` for experience.
+    static let version: Int = 7
 }

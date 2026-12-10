@@ -20,11 +20,7 @@ struct FavoritesView: View {
     @State private var selectedPokemon: Pokemon?
 
     var body: some View {
-        PokemonPickerGrid(
-            pokemon: favorites,
-            namespace: namespace,
-            isSearchable: false
-        ) { pokemon in
+        PokemonPickerGrid(pokemon: favorites, namespace: namespace) { pokemon in
             selectedPokemon = pokemon
         }
         .background {

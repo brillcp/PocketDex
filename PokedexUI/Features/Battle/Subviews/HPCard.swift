@@ -28,7 +28,7 @@ struct HPCard: View, Equatable {
                 Text("\(currentHP) / \(maxHP)")
                     .contentTransition(.numericText(value: Double(currentHP)))
             }
-            .animation(DesignKit.Animation.Primitive.easeOut40, value: currentHP)
+            .animation(DesignKit.Animation.Primitive.bouncy25, value: currentHP)
         }
         .padding(DesignKit.Spacing.Primitive.s12)
         .glassEffect(.clear, in: RoundedRectangle.card)

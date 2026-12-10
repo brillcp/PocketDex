@@ -43,8 +43,8 @@ actor PokedexRepository {
     fileprivate static let pokemonLimit = 1150
     private static let itemLimit = 2048
     /// Bump to force a one-time item re-import after an import format change.
-    /// v2: effect texts filtered to English.
-    private static let itemDataVersion = 2
+    /// v2: effect texts filtered to English. v3: shop prices.
+    private static let itemDataVersion = 3
     private static let itemDataVersionKey = "items.dataVersion"
 
     private let stores: PokedexStoreProvider

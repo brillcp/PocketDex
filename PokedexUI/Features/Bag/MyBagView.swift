@@ -1,17 +1,18 @@
 import SwiftUI
 import SwiftData
 
-/// "My bag" title and symbol, shared by the items toolbar button, this
-/// screen and the battle's bag.
+/// "My bag" title and symbol, shared by the My team toolbar button, the
+/// buy buttons, this screen and the battle's bag.
 enum MyBag {
     static var title: LocalizedStringKey { "myBag.title" }
     static let icon = "bag.fill"
 }
 
-/// "My bag" sheet, opened from the items toolbar: a three-column grid of
-/// the items the player carries into every battle, with their counts. The `@Query` keeps it
-/// live, so an item leaves the list (animated) when its last one is
-/// removed. Items are added from the item lists, not here.
+/// "My bag" sheet, opened from the My team toolbar: a three-column grid of
+/// the items the player carries into every battle, with their counts, and
+/// the money. Each count can be raised by buying one or lowered by selling
+/// one back (`BagCountControl`). The `@Query` keeps it live, so an item
+/// leaves the list (animated) when its last one is sold.
 struct MyBagView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \BagItem.itemName) private var bag: [BagItem]
@@ -35,6 +36,7 @@ struct MyBagView: View {
         }
         .applyPokedexStyling(title: MyBag.title)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { WalletBadge() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(role: .cancel, action: close)
             }

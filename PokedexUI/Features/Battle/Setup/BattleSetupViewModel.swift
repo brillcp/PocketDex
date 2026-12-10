@@ -16,34 +16,8 @@ enum BattleSetupPhase: Equatable {
     case ready
 }
 
-/// Pre-battle loadout preparation protocol.
-@MainActor
-protocol BattleSetupViewModelProtocol {
-    /// The player's Pokémon.
-    var fighter: OwnedPokemon { get }
-    var playerSummary:   Pokemon { get }
-    var opponentSummary: Pokemon { get }
-    var playerPokemon:   PokemonViewModel? { get }
-    var opponentPokemon: PokemonViewModel? { get }
-    var selection: MoveSelection { get }
-    /// For move effectiveness labels; `nil` while the catalogue loads.
-    var typeChart: TypeChart? { get }
-    /// The player's Pokémon's level.
-    var playerLevel: Int { get }
-    /// The wild Pokémon's level; `nil` until `prepare()` has rolled it.
-    var opponentLevel: Int? { get }
-    /// The moves the wild Pokémon knows; `nil` until `prepare()`.
-    var opponentLoadout: [Move]? { get }
-    var errorMessage: String? { get }
-    var phase: BattleSetupPhase { get }
-
-    func prepare() async
-    /// Saves the picked moves as the ones the player's Pokémon carries.
-    func carrySelection()
-}
-
-/// Concrete implementation of `BattleSetupViewModelProtocol`: one of the
-/// player's Pokémon against a wild one.
+/// Drives the move screen before a wild battle: one of the player's
+/// Pokémon against a wild one.
 ///
 /// The player picks from the moves their Pokémon has learned, starting
 /// from the ones it carries. The wild Pokémon is met at a level rolled from
@@ -58,6 +32,7 @@ final class BattleSetupViewModel {
     private let movePools:  MovePoolBuilder
     private let rules:      BattleRules
 
+    /// The player's Pokémon.
     let fighter:         OwnedPokemon
     let playerSummary:   Pokemon
     let opponentSummary: Pokemon
@@ -65,7 +40,9 @@ final class BattleSetupViewModel {
 
     var playerPokemon:   PokemonViewModel?
     var opponentPokemon: PokemonViewModel?
+    /// The wild Pokémon's level; `nil` until `prepare()` has rolled it.
     var opponentLevel:   Int?
+    /// The moves the wild Pokémon knows; `nil` until `prepare()`.
     var opponentLoadout: [Move]?
     var errorMessage:    String?
 
@@ -92,8 +69,10 @@ final class BattleSetupViewModel {
 }
 
 // MARK: - Public functions
-extension BattleSetupViewModel: BattleSetupViewModelProtocol {
+extension BattleSetupViewModel {
+    /// For move effectiveness labels; `nil` while the catalogue loads.
     var typeChart: TypeChart? { catalog.typeChart }
+    /// The player's Pokémon's level.
     var playerLevel: Int { fighter.level }
 
     var phase: BattleSetupPhase {
@@ -149,6 +128,7 @@ extension BattleSetupViewModel: BattleSetupViewModelProtocol {
         opponentLoadout = wildMoves
     }
 
+    /// Saves the picked moves as the ones the player's Pokémon carries.
     func carrySelection() {
         store.setCarriedMoves(selection.selectedMoves.map(\.name), for: fighter)
     }

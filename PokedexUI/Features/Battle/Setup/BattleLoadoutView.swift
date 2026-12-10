@@ -8,13 +8,13 @@ import PokeBattleKit
 /// tap Start, which saves them as carried and launches the battle. The
 /// `BattleViewModel` is built here and passed up through `onStart` in a
 /// `BattleLaunch`.
-struct BattleLoadoutView<ViewModel: BattleSetupViewModelProtocol>: View {
+struct BattleLoadoutView: View {
     @Environment(\.viewModels) private var viewModels
 
-    @State private var viewModel: ViewModel
+    @State private var viewModel: BattleSetupViewModel
     private let onStart: (BattleLaunch) -> Void
 
-    init(viewModel: ViewModel, onStart: @escaping (BattleLaunch) -> Void) {
+    init(viewModel: BattleSetupViewModel, onStart: @escaping (BattleLaunch) -> Void) {
         self.viewModel = viewModel
         self.onStart = onStart
     }
@@ -79,16 +79,19 @@ private extension BattleLoadoutView {
     // MARK: - Loadout
 
     var loadout: some View {
-        ScrollView {
-            VStack {
+        MoveLoadoutView(
+            moveSelection: viewModel.selection,
+            opponentTypes: viewModel.opponentPokemon?.typeNames ?? [],
+            typeChart: viewModel.typeChart,
+            recommendationTitle: "loadout.carried"
+        ) {
+            VStack(spacing: DesignKit.Spacing.Primitive.s0) {
                 matchupRow
                 typeMatchup
-                movePicker
             }
+        } bottomBar: {
+            startButton
         }
-        .scrollIndicators(.hidden)
-        .safeAreaBar(edge: .bottom) { bottomBar }
-        .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.selection.isFull)
     }
 
     var matchupRow: some View {
@@ -211,27 +214,11 @@ private extension BattleLoadoutView {
         .font(.pixel12)
     }
 
-    // MARK: - Move picker
-
-    var movePicker: some View {
-        MovePickerGrid(
-            moveSelection: viewModel.selection,
-            opponentTypes: viewModel.opponentPokemon?.typeNames ?? [],
-            typeChart: viewModel.typeChart,
-            recommendationTitle: "loadout.carried"
-        )
-    }
-
     // MARK: - Bottom bar
 
-    /// The Start button, once the moves are picked.
-    @ViewBuilder
-    var bottomBar: some View {
-        if viewModel.phase == .ready {
-            PrimaryCapsuleButton(icon: "bolt.fill", title: "loadout.start", action: startBattle)
-                .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
-                .padding(.bottom, DesignKit.Spacing.Primitive.s8)
-                .transition(.move(edge: .bottom).combined(with: .blurReplace))
-        }
+    var startButton: some View {
+        PrimaryCapsuleButton(icon: "bolt.fill", title: "loadout.start", action: startBattle)
+            .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
+            .padding(.bottom, DesignKit.Spacing.Primitive.s8)
     }
 }

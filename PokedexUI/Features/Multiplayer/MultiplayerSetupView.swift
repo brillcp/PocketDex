@@ -4,7 +4,8 @@ import PokeBattleKit
 
 /// Battle ("Gym") tab root. Shows nearby trainers via MultipeerConnectivity.
 /// Tapping a trainer invites them; on connect a sheet walks both
-/// players through pokemon + move selection before launching the battle.
+/// players through picking one of their own Pokémon and its moves before
+/// launching the battle, by Normal Rules: everyone at level 50.
 ///
 /// The battle is pushed from this stack (not from the sheet), so the sheet
 /// dismisses itself on launch and popping back from the battle returns both
@@ -25,7 +26,7 @@ struct MultiplayerSetupView: View {
                     MultiplayerPickerSheet(viewModel: viewModel)
                 }
                 .navigationDestination(item: $viewModel.launch) { launch in
-                    BattleView(viewModel: launch.viewModel, rematch: launch.viewModel)
+                    BattleView(viewModel: launch.viewModel, rematch: launch.viewModel, conclusion: launch.viewModel)
                 }
                 .onChange(of: viewModel.launch) { _, new in
                     if new == nil, viewModel.phase == .launching {
@@ -127,20 +128,33 @@ private struct MultiplayerDiscoveryView: View {
 
 // MARK: - Picker Sheet
 
-/// Modal sheet for pokemon + move selection after connecting to a peer.
+/// Modal sheet for picking one of the player's own Pokémon, then its
+/// moves, after connecting to a peer.
 private struct MultiplayerPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Pokemon.id) private var allPokemon: [Pokemon]
+    /// Highest level first, then in the order caught.
+    @Query(sort: [SortDescriptor(\OwnedPokemon.level, order: .reverse), SortDescriptor(\OwnedPokemon.caughtAt)])
+    private var owned: [OwnedPokemon]
+    @State private var selectedForMoves: TeamMember?
 
     var viewModel: MultiplayerSetupViewModel
-    @State private var selectedForMoves: Pokemon?
 
     var body: some View {
         NavigationStack {
-            PokemonPickerGrid(pokemon: allPokemon) { pokemon in
-                viewModel.selectPokemon(pokemon)
-                selectedForMoves = pokemon
+            ScrollView {
+                LazyVStack(spacing: GridLayout.two.spacing) {
+                    ForEach(viewModel.team(owned)) { member in
+                        Button {
+                            viewModel.select(member)
+                            selectedForMoves = member
+                        } label: {
+                            TeamMemberRow(member: member)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
+            .scrollIndicators(.hidden)
             .applyPokedexStyling(title: "multiplayer.pickFighter", navColor: .darkGrey)
             .foregroundStyle(.white)
             .interactiveDismissDisabled()
@@ -149,8 +163,8 @@ private struct MultiplayerPickerSheet: View {
                     Button(role: .cancel, action: dismiss.callAsFunction)
                 }
             }
-            .navigationDestination(item: $selectedForMoves) { pokemon in
-                MultiplayerMovePickerView(viewModel: viewModel, pokemon: pokemon)
+            .navigationDestination(item: $selectedForMoves) { member in
+                MultiplayerMovePickerView(viewModel: viewModel, member: member)
             }
         }
         .modifier(PickerSheetAutoDismiss(viewModel: viewModel))
@@ -179,19 +193,21 @@ private struct PickerSheetAutoDismiss: ViewModifier {
 // MARK: - Move Picker
 
 /// Separate View struct so `@Observable` tracking works through
-/// `navigationDestination`. Wraps shared `MoveLoadoutView` with
-/// multiplayer-specific button and waiting state.
+/// `navigationDestination`. Wraps the shared `MoveLoadoutView` with the
+/// player's Pokémon on top, the Ready button and the waiting state.
 private struct MultiplayerMovePickerView: View {
     var viewModel: MultiplayerSetupViewModel
-    let pokemon: Pokemon
+    let member: TeamMember
 
     var body: some View {
         MoveLoadoutView(
-            pokemon: pokemon,
             moveSelection: viewModel.handshake.selection,
             typeChart: viewModel.handshake.typeChart,
-            isDisabled: viewModel.phase == .waitingForOpponent
+            isDisabled: viewModel.phase == .waitingForOpponent,
+            recommendationTitle: "loadout.carried"
         ) {
+            TeamMemberRow(member: member)
+        } bottomBar: {
             submitButton
         }
         .applyPokedexStyling(title: "loadout.title", navColor: .darkGrey)

@@ -7,10 +7,10 @@ import SwiftData
 /// item-driven local state, so the same view works inside any parent
 /// `NavigationStack`: the compact pokedex stack, the regular-width detail
 /// column, search, my team, and type lists.
-struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
+struct PokemonDetailView: View {
     @Environment(\.viewModels) private var viewModels
 
-    @State private var viewModel: ViewModel
+    @State private var viewModel: PokemonDetailViewModel
     /// "Battle" challenges a wild one of this Pokémon; the sheet picks which
     /// of the player's Pokémon fights it.
     @State private var showFighterPicker = false
@@ -21,7 +21,7 @@ struct PokemonDetailView<ViewModel: PokemonDetailViewModelProtocol>: View {
     /// (through a binding), so the rest of the body isn't re-evaluated.
     @State private var spriteBlur: CGFloat = 0
 
-    init(viewModel: ViewModel) {
+    init(viewModel: PokemonDetailViewModel) {
         self.viewModel = viewModel
     }
 

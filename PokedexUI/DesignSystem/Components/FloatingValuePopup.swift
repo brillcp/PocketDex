@@ -82,6 +82,34 @@ struct FloatingPopup: Identifiable, Hashable {
     let color: Color
 }
 
+/// The floating labels showing at one spot. `show(_:color:)` adds one and
+/// takes it away once it has faded, so a view only holds the stack as
+/// `@State` and draws `popups` with `FloatingValuePopups`.
+@MainActor
+@Observable
+final class FloatingPopupStack {
+    private let style: FloatingValuePopup.Style
+
+    private(set) var popups: [FloatingPopup] = []
+
+    init(style: FloatingValuePopup.Style = .counter) {
+        self.style = style
+    }
+}
+
+// MARK: - Public functions
+extension FloatingPopupStack {
+    /// Floats `text` in `color`, gone once it has faded.
+    func show(_ text: String, color: Color) {
+        let popup = FloatingPopup(text: text, color: color)
+        popups.append(popup)
+        Task {
+            try? await Task.sleep(for: style.lifetime)
+            popups.removeAll { $0.id == popup.id }
+        }
+    }
+}
+
 /// Any number of `FloatingValuePopup`s at once, so taps in quick
 /// succession each get their own label instead of restarting one.
 struct FloatingValuePopups: View {

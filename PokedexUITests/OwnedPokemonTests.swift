@@ -73,7 +73,7 @@ struct OwnedPokemonTests {
 
     @Test("The store adds Pokémon and marks their species caught")
     func store() {
-        let store = TrainerStore(modelContext: container.mainContext)
+        let store = OwnedPokemonStore(modelContext: container.mainContext)
         let species = charmander()
         let first = store.addPokemon(species, level: 5)
         let second = store.addPokemon(species, level: 9)
@@ -84,7 +84,7 @@ struct OwnedPokemonTests {
 
     @Test("The store awards experience with the species' own moves")
     func storeAwards() throws {
-        let store = TrainerStore(modelContext: container.mainContext)
+        let store = OwnedPokemonStore(modelContext: container.mainContext)
         let owned = store.addPokemon(charmander(), level: 5)
         let growth = try #require(store.awardExperience(2400, to: owned))
 

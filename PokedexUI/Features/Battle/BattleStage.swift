@@ -140,16 +140,21 @@ extension BattleStage {
         }
     }
 
-    /// What the player's Pokémon gained, as the games show it: "+150 XP"
-    /// floating over it with the experience line, a line for each new level
-    /// (its HP card following), then a line for each move learned.
-    func playReward(_ reward: BattleReward) async {
+    /// What the player got, as the games show it: "+150 XP" floating over
+    /// its Pokémon with the experience line, the prize money for a win, a
+    /// line for each new level (its HP card following, unless
+    /// `updatesCardLevel` is off, as between devices, where the card shows
+    /// the battle's level), then a line for each move learned.
+    func playReward(_ reward: BattleReward, updatesCardLevel: Bool = true) async {
         let color = animator.playerCues.color
         animator.postExperience(reward.experience)
         await showLine(formatter.experienceGained(reward.experience, playerColor: color))
+        if reward.money > 0 {
+            await showLine(formatter.moneyWon(reward.money))
+        }
         if reward.levelledUp {
             for level in (reward.before.level + 1)...reward.after.level {
-                playerLevel = level
+                if updatesCardLevel { playerLevel = level }
                 await showLine(formatter.grewToLevel(level, playerColor: color))
             }
         }

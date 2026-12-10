@@ -1,36 +1,7 @@
 import SwiftUI
-import SwiftData
 import PokeBattleKit
 
-/// Pokemon detail view model protocol.
-@MainActor
-protocol PokemonDetailViewModelProtocol {
-    /// Display-ready data for the focused pokemon.
-    var pokemon: PokemonViewModel { get }
-    /// Whether this species is a favorite, mirrored from SwiftData.
-    var isFavorite: Bool { get }
-    /// Front sprite image once loaded, otherwise `nil`.
-    var sprite: Image? { get }
-    /// Dominant color extracted from the sprite, used as accent.
-    var color: Color? { get }
-    /// Resolved evolution chain stages; empty until `loadEvolutionChain` runs.
-    var evolutionStages: [EvolutionChain.Stage] { get }
-    /// For the type chart section; `nil` while the battle catalogue loads.
-    var typeChart: TypeChart? { get }
-
-    /// Load front sprite image and extract dominant color.
-    func loadSpritesAndColor() async
-    /// Fetch evolution chain from cache or network.
-    func loadEvolutionChain() async
-    /// Star or unstar this species, on disk.
-    func toggleFavorite()
-    /// Play the pokemon's cry audio.
-    func playCry() async
-    /// Fetch a Pokemon by species id for evolution navigation.
-    func pokemonForEvolution(speciesId: Int) -> Pokemon?
-}
-
-/// Concrete implementation of `PokemonDetailViewModelProtocol`.
+/// Drives `PokemonDetailView`: one species' page.
 ///
 /// Created by the presenting view and owned by `PokemonDetailView` as
 /// `@State`. It's given only the services it uses; sprite download and
@@ -44,24 +15,29 @@ final class PokemonDetailViewModel {
     private let imageColorAnalyzer: ImageColorAnalyzing
     private let audioPlayer: AudioPlaying
     private let battleCatalog: any BattleCatalogReading
-    private let trainer: any TrainerStoring
-    private let modelContext: ModelContext
+    private let species: any SpeciesLookup
+    private let favorites: any FavoritesStoring
 
+    /// Display-ready data for the focused pokemon.
     var pokemon: PokemonViewModel
+    /// Whether this species is a favorite, mirrored from SwiftData.
     var isFavorite: Bool
+    /// Front sprite image once loaded, otherwise `nil`.
     var sprite: Image?
+    /// Dominant color extracted from the sprite, used as accent.
     var color: Color?
+    /// Resolved evolution chain stages; empty until `loadEvolutionChain` runs.
     var evolutionStages: [EvolutionChain.Stage] = []
 
     init(
         summary: Pokemon,
-        modelContext: ModelContext,
+        species: any SpeciesLookup,
         evolutionService: EvolutionServiceProtocol,
         spriteLoader: SpriteLoading,
         imageColorAnalyzer: ImageColorAnalyzing,
         audioPlayer: AudioPlaying,
         battleCatalog: any BattleCatalogReading,
-        trainer: any TrainerStoring
+        favorites: any FavoritesStoring
     ) {
         self.isFavorite = summary.isFavorite
         self.pokemon = PokemonViewModel(pokemon: summary)
@@ -70,16 +46,18 @@ final class PokemonDetailViewModel {
         self.imageColorAnalyzer = imageColorAnalyzer
         self.audioPlayer = audioPlayer
         self.battleCatalog = battleCatalog
-        self.trainer = trainer
-        self.modelContext = modelContext
+        self.species = species
+        self.favorites = favorites
     }
 }
 
-// MARK: - PokemonDetailViewModelProtocol
+// MARK: - Public functions
 
-extension PokemonDetailViewModel: PokemonDetailViewModelProtocol {
+extension PokemonDetailViewModel {
+    /// For the type chart section; `nil` while the battle catalogue loads.
     var typeChart: TypeChart? { battleCatalog.typeChart }
 
+    /// Fetch evolution chain from cache or network.
     func loadEvolutionChain() async {
         guard evolutionStages.isEmpty,
               let chainId = pokemon.evolutionChainId
@@ -88,6 +66,7 @@ extension PokemonDetailViewModel: PokemonDetailViewModelProtocol {
         evolutionStages = chain.stages
     }
 
+    /// Load front sprite image and extract dominant color.
     func loadSpritesAndColor() async {
         guard let image = await spriteLoader.spriteImage(from: pokemon.frontSprite) else { return }
         sprite = Image(uiImage: image)
@@ -96,21 +75,22 @@ extension PokemonDetailViewModel: PokemonDetailViewModelProtocol {
         }
     }
 
-    /// Saves through the trainer store, then mirrors the new value into
+    /// Saves through the favorites store, then mirrors the new value into
     /// the display snapshot.
     func toggleFavorite() {
-        let favorite = trainer.toggleFavorite(pokemon.id)
+        let favorite = favorites.toggleFavorite(pokemon.id)
         pokemon.isFavorite = favorite
         isFavorite = favorite
     }
 
+    /// Play the pokemon's cry audio.
     func playCry() async {
         guard let cryURL = pokemon.latestCry else { return }
         await audioPlayer.play(from: cryURL)
     }
 
+    /// Fetch a Pokemon by species id for evolution navigation.
     func pokemonForEvolution(speciesId: Int) -> Pokemon? {
-        let descriptor = FetchDescriptor<Pokemon>(predicate: #Predicate { $0.id == speciesId })
-        return try? modelContext.fetch(descriptor).first
+        species.species(id: speciesId)
     }
 }

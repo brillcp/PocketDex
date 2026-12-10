@@ -14,6 +14,12 @@ import PokeBattleKit
 /// A rematch (`BattleRematching`) starts once both players have asked: each
 /// device sends `.rematch`, and whichever hears the other's after asking
 /// itself starts over from the opening state with a fresh `PeerBattle`.
+///
+/// The after-battle is `BattleConclusion`'s: a win gives the player's
+/// Pokémon experience and prize money, a draw experience, worked out for
+/// the other Pokémon at its own level, though both battled at 50. Each
+/// device awards its own player, so a draw gives both. Continue
+/// (`BattleConcluding`) then opens the results.
 @MainActor
 @Observable
 final class MultiplayerBattleViewModel {
@@ -29,6 +35,7 @@ final class MultiplayerBattleViewModel {
     private var wantsRematch = false
     /// The other player has asked for a rematch.
     private var peerWantsRematch = false
+    private let conclusion: BattleConclusion
 
     let stage: BattleStage
 
@@ -41,7 +48,8 @@ final class MultiplayerBattleViewModel {
         selfBag: BattleBag,
         peerBag: BattleBag,
         multipeer: any PeerMessaging,
-        services: BattleServices
+        services: BattleServices,
+        prize: BattlePrize? = nil
     ) {
         let selfCombatant = Combatant(
             pokemon: selfSummary,
@@ -69,6 +77,7 @@ final class MultiplayerBattleViewModel {
             services: services
         )
         self.multipeer = multipeer
+        self.conclusion = BattleConclusion(prize: prize, updatesCardLevel: false)
         self.role = role
         self.peerMoves = peerMoves
         self.initialState = initialState
@@ -108,10 +117,18 @@ extension MultiplayerBattleViewModel: BattleViewModelProtocol {
     }
 }
 
+extension MultiplayerBattleViewModel: BattleConcluding {
+    var canContinue: Bool {
+        conclusion.isDone && !stage.isResolvingTurn
+    }
+
+    var reward: BattleReward? { conclusion.reward }
+}
+
 extension MultiplayerBattleViewModel: BattleRematching {
     /// Once the battle is over, until this player has asked.
     var canRestart: Bool {
-        stage.winner != nil && !stage.isResolvingTurn && battle != nil && !wantsRematch
+        stage.winner != nil && !stage.isResolvingTurn && battle != nil && !wantsRematch && conclusion.isDone
     }
 
     /// Asks the other player, or accepts if they've already asked.
@@ -188,6 +205,7 @@ private extension MultiplayerBattleViewModel {
                 await playRound(events)
             case .ended(let w):
                 stage.winner = BattleEventPlayer.shownWinner(w)
+                await conclusion.conclude(BattleConclusion.outcome(winner: w, caught: false), on: stage)
             }
         }
     }
@@ -197,6 +215,7 @@ private extension MultiplayerBattleViewModel {
     func startRematch() async {
         wantsRematch = false
         peerWantsRematch = false
+        conclusion.reset()
         guard let typeChart = stage.typeChart else { return }
         battle = PeerBattle(role: role, state: initialState, typeChart: typeChart, peerMoves: peerMoves)
         await stage.restart(from: initialState)

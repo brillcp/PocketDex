@@ -12,7 +12,7 @@ import SwiftData
 /// pick, so Charmander is picked from the start.
 struct StarterPickView: View {
     /// Bulbasaur, Charmander and Squirtle.
-    @Query(filter: #Predicate<Pokemon> { [1, 4, 7].contains($0.id) }, sort: \Pokemon.id)
+    @Query(filter: Starters.predicate, sort: \Pokemon.id)
     private var starters: [Pokemon]
     /// How far the table has turned, counted in starters: 1 puts
     /// Charmander in front. It counts on past the ends, so the table turns

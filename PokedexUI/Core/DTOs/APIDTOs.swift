@@ -94,6 +94,8 @@ struct ItemDetailDTO: Decodable, Sendable {
 
     let id: Int
     let name: String
+    /// The shop price in Poké Dollars; 0 for an item that isn't sold.
+    let cost: Int?
     let sprites: Sprites?
     let category: APIRef
     let effectEntries: [EffectEntry]

@@ -29,14 +29,14 @@ struct TeamMember: Identifiable, Hashable {
 /// move catalogue as the battle.
 @MainActor
 struct TeamMembers {
-    let store: any OwnedPokemonStoring
+    let species: any SpeciesLookup
     let catalog: any BattleCatalogReading
     let rules: BattleRules
 
     /// `pokemon` as a team member, or `nil` if the Pokédex doesn't have its
     /// species.
     func member(_ pokemon: OwnedPokemon) -> TeamMember? {
-        guard let species = store.species(id: pokemon.speciesID) else { return nil }
+        guard let species = species.species(id: pokemon.speciesID) else { return nil }
         return TeamMember(
             owned: pokemon,
             species: species,

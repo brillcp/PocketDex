@@ -147,6 +147,11 @@ struct BattleLogFormatter {
         )
     }
 
+    /// "You got $100 for winning!"
+    func moneyWon(_ amount: Int) -> AttributedString {
+        line("battleLog.money", colored(Localized("money.amount", amount), .yellow))
+    }
+
     /// "Charmander grew to Lv.6!"
     func grewToLevel(_ level: Int, playerColor: Color?) -> AttributedString {
         line("battleLog.levelUp", nameAttr(playerName, color: playerColor), colored(Localized("battleLog.levelUp.level", level), .green))

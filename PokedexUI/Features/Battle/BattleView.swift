@@ -107,12 +107,15 @@ private extension BattleView {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .overlay {
-                if canRestart {
-                    SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white, action: restart)
-                        .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
-                } else if canContinue {
-                    SecondaryCapsuleButton(icon: "arrow.right", title: "battle.continue", color: .white, action: continueOn)
-                        .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                HStack(spacing: DesignKit.Spacing.Primitive.s12) {
+                    if canRestart {
+                        SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white, action: restart)
+                            .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                    }
+                    if canContinue {
+                        SecondaryCapsuleButton(icon: "arrow.right", title: "battle.continue", color: .white, action: continueOn)
+                            .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                    }
                 }
             }
             .animation(DesignKit.Animation.Primitive.bouncy25, value: canRestart)

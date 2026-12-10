@@ -26,14 +26,15 @@ PocketDex+ is **Protocol-Oriented MVVM** with clear layer boundaries and **Swift
 ## Key architectural benefits
 
 - ✅ **Swift 6 language mode**: full compile-time data-race checking, with zero warnings. See [Concurrency model](#concurrency-model).
-- ✅ **Protocol-Oriented**: services and view models sit behind protocols and are wired in one composition root, so dependencies can be swapped without touching call sites.
+- ✅ **Protocol-Oriented**: services and stores sit behind protocols and are wired in one composition root, so dependencies can be swapped without touching call sites. View models are concrete `@Observable` classes built by `ViewModelFactory`; only `BattleView`, which runs two kinds of battle, sits behind a protocol.
 - ✅ **Background data pipeline**: network JSON decodes into `Sendable` DTOs in parallel off the main thread; a `@ModelActor` turns them into SwiftData rows. `@Model` objects never cross actors.
 - ✅ **Storage-First**: SwiftData is the source of truth; the network is a one-time backfill mechanism.
 - ✅ **Clean Separation**: App / Features / Core / DesignSystem layers with one-way dependencies (App can see everything, Core depends on nothing).
 - ✅ **Type Safety**: generics, `Sendable` snapshots crossing actor boundaries (`PokemonSearchEntry`, `Candidate`, DTOs), `@Attribute(.unique)` on every keyed cache entity (Pokemon by id, EvolutionChainEntity by chainId). Move and type data are cached as JSON files by `BattleCatalogCache`.
 - ✅ **Reactive UI**: SwiftUI body re-renders driven entirely by `@Observable` view models, with views split so high-frequency updates only touch the views that read them.
 - ✅ **Adaptive layout**: size-class driven, so the app adapts to wide iPhone layouts and the foldable iPhone Duo (detail on the left, grid on the right when unfolded).
-- ✅ **Battle AI**: rule-based AI from [PokeBattleKit](https://github.com/brillcp/PokeBattleKit), with opponents matched by simulated strength ratings and three difficulty levels.
+- ✅ **Battle AI**: rule-based AI from [PokeBattleKit](https://github.com/brillcp/PokeBattleKit), with wild opponents met at their species' natural level.
+- ✅ **Progression**: your Pokémon gain experience, level up, learn moves and evolve (PokeBattleKit's `TrainedPokemon`); wins pay prize money to spend in the shop.
 - ✅ **Local Multiplayer**: host-authoritative architecture with a typed, versioned `Codable` message protocol over MultipeerConnectivity. The same `BattleViewModelProtocol` drives both AI and peer-to-peer battles with zero view changes.
 
 ### SOLID audit: 0.91 / 1.00
@@ -96,22 +97,27 @@ PokedexUI/
 ├── Features/
 │   ├── Pokedex/                    Root tabs, grid + routes, adaptive split layout
 │   ├── PokemonDetail/              Detail screen + subviews, shared detail destination
-│   ├── Items/  Search/  MyTeam/
+│   ├── Items/  Search/
+│   ├── Bag/                        My bag, the shop buttons and the wallet
+│   ├── MyTeam/                     Your Pokémon, favorites, a team member's page
+│   ├── Shared/                     TeamMember and its row, used by My team, battles and Versus
 │   ├── Battle/                     BattleView, view model, stage, animator, log
 │   │   ├── AI/                     BattleAIService (PokeBattleKit's AI), BattleAIDriver, AIDebugLog
 │   │   ├── Setup/                  Fighter picker, loadout screen
+│   │   ├── Results/                After-battle rewards, conclusion and results screen
 │   │   └── Subviews/
 │   ├── Multiplayer/                Gym lobby, nearby trainers, handshake, peer battle view model
 │   └── Starter/                    First-launch starter pick (Bulbasaur, Charmander or Squirtle)
 └── DesignSystem/
-    ├── Components/                 Chip, MoveCell, PokemonGrid, PokemonPickerGrid, ...
+    ├── Components/                 Chip, Meter, MoveCell, PokemonGrid, FloatingValuePopup, ...
     ├── Colors/                     TypeColor
     └── Spacing, Font, Color, GridLayout, SortType, Tabs, View, String+Formatting
 PokedexUITests/                     Swift Testing: battle catalogue, stage, animator and view model,
-                                    AI driver and debug log, nearby trainers, multiplayer handshake and battle
+                                    AI driver and debug log, rewards and results, shop, my team,
+                                    nearby trainers, multiplayer handshake and battle
 ```
 
-Run the tests with ⌘U. They use stand-ins for the network, audio, sprites and the trainer's store, and an in-memory SwiftData store, so they need no network or simulator setup beyond the app's own.
+Run the tests with ⌘U. They use stand-ins for the network, audio, sprites and the player's bag, and an in-memory SwiftData store, so they need no network or simulator setup beyond the app's own.
 
 ## Concurrency model
 
@@ -190,15 +196,16 @@ View models take only what they use: the Pokédex and Items view models take the
 
 ## Storage
 
-Five top-level `@Model` types, each deduped on a unique key. Nested rows (stats, abilities, sprites, etc.) live under their parent.
+Six top-level `@Model` types, each deduped on a unique key. Nested rows (stats, abilities, sprites, etc.) live under their parent.
 
-- `Pokemon` (id-unique): full hydrated detail, stats, sprites, moves, species fields, team flag (`isBookmarked`), and what levelling needs: base experience, growth rate, and the moves learned by level, merged across games (PokeBattleKit's `Learnset`)
+- `Pokemon` (id-unique): full hydrated detail, stats, sprites, moves, species fields, favorite and caught flags (`isFavorite`, `isCaught`), and what levelling needs: base experience, growth rate, and the moves learned by level, merged across games (PokeBattleKit's `Learnset`)
 - `ItemData` (title-keyed): item catalogue bucketed by category title (English effect texts only)
 - `EvolutionChainEntity` (chainId-unique): evolution chains stored as their JSON payload
 - `BagItem` (item-name-unique): one item in My bag and how many the player carries into battles
+- `Wallet`: the player's money, one row
 - `OwnedPokemon` (UUID-unique): a Pokémon the player owns, their starter or a catch: its species (by Pokédex id), level, experience, learned moves and the up to four it carries. Kept apart from the Pokédex rows so it survives a re-import
 
-The Pokédex's `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; after import the app only writes the team flag (`isBookmarked`, named for the original bookmarks feature) and the caught flag on them. `BagItem` and `OwnedPokemon` are the player's own data, written through `TrainerStore`.
+The Pokédex's `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; after import the app only writes the favorite and caught flags on them, through `SpeciesStore`. `BagItem`, `Wallet` and `OwnedPokemon` are the player's own data, written through `BagStore` (bag and wallet) and `OwnedPokemonStore`. The Pokédex's species are read through `SpeciesStore`, and the items and their prices (PokeAPI's `cost`, saved on `ItemDetail`) through `ItemStore`. Each store is used through small protocols (`BagStoring`, `WalletStoring`, `SpeciesLookup`, `FavoritesStoring`, `OwnedPokemonStoring`, `ItemCategoryReading`, `ItemPricing`), so a screen gets only the part it uses. `ViewModelFactory` is the only place that builds a store; view models never touch a `ModelContext`.
 
 Move and type effectiveness data are fetched by the app's own `PokeAPIClient` and turned into PokeBattleKit's `Move`s and `TypeChart` by `PokeAPIBattleCatalog`, which caches them as JSON files on disk via `BattleCatalogCache`. Pokemon data is immutable, so full hydration runs once and is cached forever.
 
@@ -232,14 +239,26 @@ The opponent is driven by [PokeBattleKit](https://github.com/brillcp/PokeBattleK
 
 ## What the AI does
 
-1. **Fighter picking** ("Smart pick" button in the picker sheet)
-   "Battle" on a Pokémon's page challenges that Pokémon; you then choose your fighter, from **My team** or everyone, grouped by generation. Every Pokémon has a **strength rating** from simulated battles (see below), and every Pokémon in the picker is tagged Strong, Even or Weak against the opponent. A fair matchup is one you're predicted to win 35-65% of the time at equal level, with no one-sided type matchup (where one side hits super-effectively and is resisted back). "Smart pick" chooses at random among the fair fighters in the whole Pokédex (your team included), favouring tense matchups (close to 50/50, both sides able to hit hard), and skips the last ten fighters it suggested against that opponent.
+1. **The wild opponent**
+   "Battle" on a Pokémon's page meets that Pokémon in the wild, at a level rolled in its species' natural range (PokeBattleKit's `WildLevel`: from where it stands in its evolution line, its base stat total, and whether it's legendary). You send out one of your own Pokémon, at its own level, with the moves it carries.
 2. **Loadout selection** (when you lock in your moves)
    Role-based: the best attack, an attack of a different type, then a status, boost or heal move, or more coverage. On easy, the AI's strongest attack is swapped for a weaker one.
 3. **Per-turn move selection**
    Every move is valued in HP of damage: attacks by the damage they'll do plus a KO bonus, boosts, statuses and heals by the damage they gain or prevent over the next few turns. It reacts to KO threats from faster opponents with priority moves. The AI only knows your moves once you've used them, as a human opponent would.
 
-The player picks the difficulty from the gear menu at the bottom of the loadout screen; the choice is saved and passed to every AI decision. Difficulty works the classic Pokémon way: the opponent is 6 levels below you on easy, the same level on fair, and 7 levels above on hard (calibrated across the whole Pokédex so a good player wins about 90% / 50% / 20%), and the AI plays more loosely on easy and always takes its best move on hard. Levels are shown on the loadout screen and the HP cards.
+Wild Pokémon play at PokeBattleKit's fair difficulty. Levels are shown on the loadout screen and the HP cards.
+
+## After a battle
+
+- **Win**: your Pokémon gains experience (the Gen V formula, at 2× the games' rate) and you get prize money: $20 per level of the Pokémon you beat (PokeBattleKit's `PrizeMoney`).
+- **Catch**: the caught Pokémon joins you at its level, and your fighter gains the experience, without prize money.
+- **Draw**: experience, no money. **Loss**: nothing.
+- Level-ups teach the moves reached on the way, and an evolution is offered (never forced) on the results screen.
+- **Versus**: your own Pokémon fight at level 50; the winner gets experience and prize money for the other Pokémon's own level, and a draw gives both players experience.
+
+## Money and the shop
+
+You start with $3000, five Poké Balls and three Potions. Items usable in battle can be bought from their page or in My bag at PokeAPI's price, and sold back for half.
 
 ## Strength ratings
 
@@ -257,7 +276,7 @@ Base stat total (BST) is a poor guide to how strong a Pokémon is in battle: it 
 Battle quality isn't tuned battle by battle. PokeBattleKit's tests run against an offline snapshot of all of PokeAPI (every move and every Pokémon):
 
 - **Move catalogue audit**: every PokeAPI value the engine reads must be one it knows, and every learnable move with an unusual mechanic must be explicitly modeled, approximated or excluded. A new or misread move fails a named test.
-- **Whole-Pokédex simulation**: AI-vs-AI battles with matchups picked the way "Smart pick" picks them, checking battle length, stalls, unusable picks, missed KOs, loadouts without an attack, each difficulty's win rate, and that the strength ratings still predict outcomes. A calibration run finds the difficulty level gaps.
+- **Whole-Pokédex simulation**: AI-vs-AI battles with matchups picked by strength rating, checking battle length, stalls, unusable picks, missed KOs, loadouts without an attack, each difficulty's win rate, and that the strength ratings still predict outcomes. A calibration run finds the difficulty level gaps.
 
 ## Tuning the AI
 
@@ -311,7 +330,7 @@ The guest reverses `.player`/`.opponent` in received events via `side.opposite` 
 ## Key design decisions
 
 - **Separate VM, not branching**: `MultiplayerBattleViewModel` conforms to `BattleViewModelProtocol` alongside `BattleViewModel`. `BattleView` renders either without knowing which one it has.
-- **Shared components**: `PokemonPickerGrid`, `PokemonSpriteCard`, `MoveLoadoutView`, `MovePickerGrid`, and `MoveSelection` (observable selection state class) are used by both single-player and multiplayer flows. `BattleStateReducer` handles state mutation for both battle VMs. Screen-level orchestration stays separate.
+- **Shared components**: `TeamMemberRow`, `MoveLoadoutView`, `MovePickerGrid`, and `MoveSelection` (observable selection state class) are used by both single-player and multiplayer flows. `BattleStateReducer` handles state mutation for both battle VMs. Screen-level orchestration stays separate.
 - **Rematch reuses the session**: once a battle is over, either player can ask for a rematch (`.rematch`). When both have asked, each device starts over from the opening state with the same Pokémon and moves and a fresh `PeerBattle`, so turn numbers start over on both sides.
 
 ---
@@ -324,7 +343,7 @@ The guest reverses `.player`/`.opponent` in received events via `side.opposite` 
 Detail view
    │ (tap Battle: challenge this Pokémon)
    ▼
-Fighter picker sheet  <-- My team section first, Smart pick (AI)
+Fighter picker sheet  <-- your Pokémon, with level, HP and XP
    │ (tap your fighter)
    ▼
 Loadout screen
@@ -339,6 +358,10 @@ Battle view
        AI picks opponent's move ->
        Engine resolves both in speed order ->
        Events animate (lunge, shake, damage, faint)
+   │ (won, caught or drawn)
+   ▼
+Results
+   - XP bar, level-ups, new moves, evolution offer
 ```
 
 The battle screen never holds the loadout sheet open: every preflight task either completes before the player commits, or runs lazily inside the battle view itself. The move grid is disabled while the AI resolves the opponent's pick so the player can't double-tap into a stale turn.
@@ -355,7 +378,7 @@ Discovery list
 Invitation alert on peer device
    │ (accept)
    ▼
-Pick your fighter (PokemonPickerGrid)
+Pick your fighter (your Pokémon, at Lv.50)
    │ (tap a pokemon)
    ▼
 Pick moves (MoveLoadoutView)
@@ -396,10 +419,14 @@ Pixel font, gameboy-style aesthetic, glass effects:
 - **`TypeColor`**: centralized type-to-color map used by every move chip, type tag, and weakness grid row.
 - **`PokemonGrid<Cell>`**: generic grid taking a `GridLayout` and a `@ViewBuilder` cell closure. Handles only scrolling and layout; navigation, search, and overlays are the caller's responsibility.
 - **`PokedexGridView`**: wraps `PokemonGrid` with color-analyzed cells (dominant-color backgrounds via `ImageColorAnalyzer`), a loading overlay, and either `NavigationLink` routing (compact width) or selection (side-by-side layout). Toggleable between 3 and 4 columns.
-- **`PokemonSpriteCard`**: sprite-over-name grid cell with type chips. Used by search results, my team, type lists, the fighter picker, and the multiplayer fighter picker.
-- **`PokemonPickerGrid`**: wraps `PokemonGrid` with a toolbar search bar and cached haystack filtering (name, type, genus, habitat, legendary/mythical, abilities). Takes titled sections with optional tags (the fighter picker's My team and generations) and search can be turned off (my team). Used by the fighter picker, the multiplayer fighter picker, and my team.
+- **`PokemonSpriteCard`**: sprite-over-name grid cell with type chips. Used by search results, favorites and type lists.
+- **`PokemonPickerGrid`**: `PokemonGrid` of sprite cards with a selection callback. Used by favorites.
+- **`Meter`**: the HP and XP bar, with its label.
+- **`FloatingValuePopup`** / **`FloatingPopupStack`**: the rising "+1" and damage labels, stacked so quick taps each get their own.
+
+The shop's buttons (`BuyButton`, `BagCountControl`) and the toolbar money (`WalletBadge`) live in `Features/Bag`, since they work with the shop and the player's data. Views read the money through `@WalletMoney`.
 - **`GridLayout`**: single source of truth for grid column counts and spacing across the app (`.two`, `.three`, `.four`).
-- **`MoveLoadoutView`**: pokemon summary card + `MovePickerGrid` + caller-provided bottom bar slot. Shared across single-player and multiplayer move selection.
+- **`MoveLoadoutView`**: caller-provided header + `MovePickerGrid` + caller-provided bottom bar. The one move screen for single-player and multiplayer.
 - **`MovePickerGrid`**: 2-column move grid with toggle selection and optional type effectiveness annotations.
 - **`pixelPercent()` / `pixelFontSafe`**: formatting helpers that avoid the non-breaking spaces format styles insert, which the pixel font would draw as underscores.
 
@@ -453,7 +480,7 @@ Multiplayer needs two devices on the same network; the Gym tab asks for Local Ne
 
 # Localization 🌍
 
-All user-facing text lives in `Localizable.strings` with dotted keys grouped by screen (`"myTeam.title" = "My team";`), and plurals in `Localizable.stringsdict`. Views and the app's components take `LocalizedStringKey`s, so they pass keys straight in (`Text("myTeam.title")`, `Chip("matchup.strong")`), with interpolated values for formatted strings (`Text("move.pp \(pp)")` looks up `"move.pp %lld"`). A `String` value (a name from the data) is shown as is. Code that needs a `String` (view models, the battle log) uses `Localized("key", args…)`. Battle log lines are whole-sentence keys with placeholders (`"%1$@ used %2$@"`), filled with styled parts by `LocalizedAttributed`, so a translation can reorder the words and keep the colors. English is the only language so far.
+All user-facing text lives in `Localizable.strings` with dotted keys grouped by screen (`"myBag.title" = "My bag";`), and plurals in `Localizable.stringsdict`. Views and the app's components take `LocalizedStringKey`s, so they pass keys straight in (`Text("myBag.title")`, `Chip("detail.legendary")`), with interpolated values for formatted strings (`Text("move.pp \(pp)")` looks up `"move.pp %lld"`). A `String` value (a name from the data) is shown as is. Code that needs a `String` (view models, the battle log) uses `Localized("key", args…)`. Battle log lines are whole-sentence keys with placeholders (`"%1$@ used %2$@"`), filled with styled parts by `LocalizedAttributed`, so a translation can reorder the words and keep the colors. English is the only language so far.
 
 ---
 

@@ -98,7 +98,7 @@ struct WildBattleTests {
     @Test("The picker lists your Pokémon with their species, skipping any the Pokédex lacks")
     func fighters() {
         let context = container.mainContext
-        let store = TrainerStore(modelContext: context)
+        let store = OwnedPokemonStore(modelContext: context)
         let charmander = Fixtures.pokemon(id: 4, name: "charmander", in: context)
         let owned = store.addPokemon(charmander, level: 5)
         let stray = OwnedPokemon(speciesID: 9999, level: 3, growthRate: .medium, learnedMoves: [])
@@ -106,7 +106,7 @@ struct WildBattleTests {
 
         let viewModel = FighterPickerViewModel(
             opponent: charmander,
-            members: TeamMembers(store: store, catalog: StubCatalog(), rules: .standard)
+            members: TeamMembers(species: SpeciesStore(modelContext: container.mainContext), catalog: StubCatalog(), rules: .standard)
         ) { _ in
             fatalError("Not opened in this test")
         }

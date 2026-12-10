@@ -1,3 +1,4 @@
+import SwiftData
 import Testing
 import PokeBattleKit
 @testable import PokedexUI
@@ -5,6 +6,7 @@ import PokeBattleKit
 @MainActor
 @Suite("Multiplayer battle view model")
 struct MultiplayerBattleViewModelTests {
+    let container = AppContainer.makeModelContainer(inMemory: true)
     let tackle = Fixtures.move("tackle")
 
     @Test("Can't start without the type chart")
@@ -114,6 +116,40 @@ struct MultiplayerBattleViewModelTests {
         try await waitUntil { viewModel.stage.errorMessage != nil }
         #expect(!viewModel.canAct)
     }
+
+    @Test("Versus gives the winner experience and prize money for the loser's own level, and the loser nothing")
+    func versusRewards() async throws {
+        let context = container.mainContext
+        let eevee = Fixtures.pokemon(id: 133, name: "Eevee", growthRateName: "medium", in: context)
+        let pidgey = Fixtures.pokemon(id: 16, name: "Pidgey", growthRateName: "medium", in: context)
+        pidgey.baseExperience = 50
+        eevee.baseExperience = 65
+        let store = OwnedPokemonStore(modelContext: context)
+        let wallet = BagStore(modelContext: context)
+        let rewards = BattleRewards(store: store, wallet: wallet, evolutions: FixedEvolution())
+        let hostFighter = store.addPokemon(eevee, level: 12)
+        let guestFighter = store.addPokemon(pidgey, level: 9)
+        let (hostLink, guestLink) = FakeMessaging.pair()
+        let host = viewModel(
+            role: .host, messaging: hostLink, stats: Fixtures.glassCannon,
+            prize: BattlePrize(fighter: hostFighter, fighterSpecies: eevee, opponentSpecies: pidgey, opponentLevel: 9, rewards: rewards)
+        )
+        let guest = viewModel(
+            role: .guest, messaging: guestLink, stats: Fixtures.glassCannon,
+            prize: BattlePrize(fighter: guestFighter, fighterSpecies: pidgey, opponentSpecies: eevee, opponentLevel: 12, rewards: rewards)
+        )
+        await host.prepare()
+        await guest.prepare()
+        try await playUntilWinner(host, guest)
+        try await waitUntil { host.canRestart && guest.canRestart }
+
+        let (winner, loser, loserLevel) = host.stage.winner == .player ? (host, guest, 9) : (guest, host, 12)
+        let reward = try #require(winner.reward)
+        #expect(reward.experience > 0)
+        #expect(reward.money == PrizeMoney.forWin(over: loserLevel))
+        #expect(loser.reward == nil)
+        #expect(wallet.money == reward.money, "Only the winner's prize")
+    }
 }
 
 // MARK: - Private functions
@@ -123,7 +159,8 @@ private extension MultiplayerBattleViewModelTests {
         role: PeerBattle.Role,
         messaging: FakeMessaging,
         catalog: StubCatalog = StubCatalog(),
-        stats: [String: Int] = Fixtures.statLookup
+        stats: [String: Int] = Fixtures.statLookup,
+        prize: BattlePrize? = nil
     ) -> MultiplayerBattleViewModel {
         let eevee = Fixtures.summary(id: 133, name: "Eevee", stats: stats)
         let pidgey = Fixtures.summary(id: 16, name: "Pidgey", stats: stats)
@@ -137,7 +174,8 @@ private extension MultiplayerBattleViewModelTests {
             selfBag: .empty,
             peerBag: .empty,
             multipeer: messaging,
-            services: .test(catalog: catalog)
+            services: .test(catalog: catalog),
+            prize: prize
         )
     }
 

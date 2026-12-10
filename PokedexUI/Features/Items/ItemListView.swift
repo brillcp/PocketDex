@@ -1,10 +1,12 @@
 import SwiftUI
 import SwiftData
 
-/// Items tab listing PokeAPI item categories; tapping one pushes its items.
+/// Items tab listing PokeAPI item categories; tapping one pushes its items,
+/// where the ones the shop sells can be bought. The money shows in the
+/// toolbar.
 /// Shows a spinner behind the (empty) list while the first import runs.
-struct ItemListView<ViewModel: ItemListViewModelProtocol>: View {
-    @State var viewModel: ViewModel
+struct ItemListView: View {
+    @State var viewModel: ItemListViewModel
     @State private var selectedItem: ItemData?
 
     var body: some View {
@@ -28,6 +30,9 @@ struct ItemListView<ViewModel: ItemListViewModelProtocol>: View {
             }
             .task { await viewModel.loadItems() }
             .applyPokedexStyling(title: Tabs.items.title)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { WalletBadge() }
+            }
             .navigationDestination(item: $selectedItem) { item in
                 ItemDetailView(viewModel: ItemDetailViewModel(item: item))
             }

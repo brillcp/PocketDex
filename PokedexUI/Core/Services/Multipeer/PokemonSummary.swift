@@ -15,6 +15,9 @@ struct PokemonSummary: Codable, Hashable, Sendable, PokemonData {
     let cryURL: String?
     /// For weight-based moves (Low Kick, Heavy Slam).
     let weightInHectograms: Int?
+    /// Its own level, for the experience the other player's Pokémon gains
+    /// by beating it. The battle itself is fought at the rules' level (50).
+    let level: Int
 
     init(
         id: Int,
@@ -24,7 +27,8 @@ struct PokemonSummary: Codable, Hashable, Sendable, PokemonData {
         typeNames: [String],
         statLookup: [String: Int],
         cryURL: String?,
-        weightInHectograms: Int? = nil
+        weightInHectograms: Int? = nil,
+        level: Int = 50
     ) {
         self.id = id
         self.name = name
@@ -34,14 +38,15 @@ struct PokemonSummary: Codable, Hashable, Sendable, PokemonData {
         self.statLookup = statLookup
         self.cryURL = cryURL
         self.weightInHectograms = weightInHectograms
+        self.level = level
     }
 }
 
 extension PokemonSummary {
-    /// Project a hydrated `Pokemon` (SwiftData model) to a wire DTO. Call it
-    /// on the actor that owns the model's context; the resulting value is
-    /// Sendable and safe to hand to `MultipeerService`.
-    init(pokemon: Pokemon) {
+    /// Project a hydrated `Pokemon` (SwiftData model) at `level` to a wire
+    /// DTO. Call it on the actor that owns the model's context; the
+    /// resulting value is Sendable and safe to hand to `MultipeerService`.
+    init(pokemon: Pokemon, level: Int) {
         self.id = pokemon.id
         self.name = pokemon.name
         self.frontSprite = pokemon.sprite.front
@@ -52,5 +57,6 @@ extension PokemonSummary {
         )
         self.cryURL = pokemon.cries.latest
         self.weightInHectograms = pokemon.weight
+        self.level = level
     }
 }

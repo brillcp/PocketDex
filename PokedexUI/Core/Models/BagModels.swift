@@ -15,3 +15,21 @@ final class BagItem {
         self.quantity = quantity
     }
 }
+
+/// The player's money: the one row of it, made by the first money earned.
+@Model
+final class Wallet {
+    var money: Int
+
+    init(money: Int) {
+        self.money = money
+    }
+}
+
+extension Wallet {
+    /// The money in the wallet rows `wallets`: the first one's, or none
+    /// before anything is earned.
+    static func money(in wallets: [Wallet]) -> Int {
+        wallets.first?.money ?? 0
+    }
+}

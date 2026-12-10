@@ -17,11 +17,11 @@ struct MyTeamTests {
         let store = store
         let mewtwo = Fixtures.pokemon(id: 150, name: "mewtwo", in: container.mainContext)
 
-        #expect(store.toggleFavorite(150))
+        #expect(species.toggleFavorite(150))
         #expect(mewtwo.isFavorite)
         #expect(store.ownedPokemon().isEmpty, "Starring doesn't own it")
-        #expect(!store.toggleFavorite(150))
-        #expect(!store.isFavorite(150))
+        #expect(!species.toggleFavorite(150))
+        #expect(!species.isFavorite(150))
     }
 
     @Test("A team member is built at its own level, with the moves it carries")
@@ -58,8 +58,9 @@ struct MyTeamTests {
 // MARK: - Private functions
 
 private extension MyTeamTests {
-    var store: TrainerStore { TrainerStore(modelContext: container.mainContext) }
-    var members: TeamMembers { TeamMembers(store: store, catalog: catalog, rules: .standard) }
+    var store: OwnedPokemonStore { OwnedPokemonStore(modelContext: container.mainContext) }
+    var species: SpeciesStore { SpeciesStore(modelContext: container.mainContext) }
+    var members: TeamMembers { TeamMembers(species: species, catalog: catalog, rules: .standard) }
 
     func charmander() -> Pokemon {
         Fixtures.pokemon(id: 4, name: "charmander", growthRateName: "medium-slow", learnset: learnset, in: container.mainContext)

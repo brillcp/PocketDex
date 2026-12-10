@@ -45,6 +45,7 @@ final class MultiplayerSetupViewModel {
     private var listenTask: Task<Void, Never>?
     private var connectedPeerName: String?
     private var receivedBattleEnded: Bool = false
+    private let members: TeamMembers
 
     let nearby: NearbyTrainers
     let handshake: MultiplayerHandshake
@@ -54,10 +55,11 @@ final class MultiplayerSetupViewModel {
     var errorMessage: String?
     var launch: MultiplayerLaunch?
 
-    init(multipeer: any PeerMessaging, nearby: NearbyTrainers, handshake: MultiplayerHandshake) {
+    init(multipeer: any PeerMessaging, nearby: NearbyTrainers, handshake: MultiplayerHandshake, members: TeamMembers) {
         self.multipeer = multipeer
         self.nearby = nearby
         self.handshake = handshake
+        self.members = members
     }
 
     isolated deinit {
@@ -126,8 +128,13 @@ extension MultiplayerSetupViewModel {
         startDiscovery()
     }
 
-    func selectPokemon(_ pokemon: Pokemon) {
-        handshake.select(pokemon)
+    /// The player's Pokémon to choose from, by Normal Rules: their own.
+    func team(_ owned: [OwnedPokemon]) -> [TeamMember] {
+        members.members(owned)
+    }
+
+    func select(_ member: TeamMember) {
+        handshake.select(member)
         phase = .picking
     }
 

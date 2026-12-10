@@ -7,7 +7,7 @@ import PokeBattleKit
 @Suite("Multiplayer handshake")
 struct MultiplayerHandshakeTests {
     let container = AppContainer.makeModelContainer(inMemory: true)
-    let trainer = FakeTrainer()
+    let bag = FakeBag()
     let moves = ["tackle", "scratch", "pound", "headbutt"].map { Fixtures.move($0) }
     let peerPayload = ChallengePayload(
         pokemon: Fixtures.summary(id: 16, name: "Pidgey"),
@@ -15,35 +15,53 @@ struct MultiplayerHandshakeTests {
         bag: BattleBag(["potion": 2])
     )
 
+    @Test("Picking a Pokémon offers its learned moves with the carried ones selected")
+    func carriedSelected() throws {
+        let handshake = handshake(messaging: FakeMessaging(role: .host))
+        let member = try eevee()
+        handshake.select(member)
+
+        #expect(handshake.selection.selectionOrder == member.owned.carriedMoves)
+        #expect(handshake.selection.isFull)
+    }
+
     @Test("Sends nothing until the loadout is full")
-    func needsFullLoadout() {
+    func needsFullLoadout() throws {
         let messaging = FakeMessaging(role: .host)
         let handshake = handshake(messaging: messaging)
-        handshake.select(eevee())
+        handshake.select(try eevee())
+        handshake.selection.toggle(moves[0])
 
         #expect(handshake.submit() == nil)
         #expect(messaging.sent.isEmpty)
     }
 
-    @Test("The host proposes with its loadout and bag, then waits")
+    @Test("The host proposes with its loadout, bag and own level, saves the moves as carried, then waits")
     func hostProposes() throws {
         let messaging = FakeMessaging(role: .host)
-        trainer.bag = BattleBag(["hyper-potion": 1])
-        let handshake = readyHandshake(messaging: messaging)
+        bag.bag = BattleBag(["hyper-potion": 1])
+        let member = try eevee()
+        let handshake = handshake(messaging: messaging)
+        handshake.select(member)
+        handshake.selection.toggle(moves[0])
+        handshake.selection.toggle(moves[0])
 
         #expect(isWaiting(handshake.submit()))
         guard case .challengeProposed(let payload)? = messaging.sent.first else {
             Issue.record("Expected a proposal, sent \(messaging.sent)")
             return
         }
-        #expect(payload.moveNames == moves.map(\.name))
+        let order = Array(moves.map(\.name).dropFirst()) + [moves[0].name]
+        #expect(payload.moveNames == order)
         #expect(payload.bag.counts == ["hyper-potion": 1])
+        #expect(payload.pokemon.level == 5)
+        #expect(member.owned.carriedMoves == order)
     }
 
     @Test("The guest accepts instead of proposing")
-    func guestAccepts() {
+    func guestAccepts() throws {
         let messaging = FakeMessaging(role: .guest)
-        let handshake = readyHandshake(messaging: messaging)
+        let handshake = try readyHandshake(messaging: messaging)
         _ = handshake.submit()
 
         guard case .challengeAccepted? = messaging.sent.first else {
@@ -55,7 +73,7 @@ struct MultiplayerHandshakeTests {
     @Test("Launches once both loadouts are in, whichever comes first", arguments: [true, false])
     func launches(peerFirst: Bool) throws {
         let launched = LaunchRecorder()
-        let handshake = readyHandshake(messaging: FakeMessaging(role: .host)) { launched.match = $0 }
+        let handshake = try readyHandshake(messaging: FakeMessaging(role: .host)) { launched.match = $0 }
 
         let outcome: MultiplayerHandshake.Outcome?
         if peerFirst {
@@ -72,14 +90,15 @@ struct MultiplayerHandshakeTests {
         }
         let match = try #require(launched.match)
         #expect(match.role == .host)
+        #expect(match.fighter.speciesID == 133)
         #expect(match.selfMoves.map(\.name) == moves.map(\.name))
         #expect(match.peerMoves.map(\.name) == ["tackle", "pound"])
         #expect(match.peerBag.counts == ["potion": 2])
     }
 
     @Test("Rejects a peer loadout with a move this device doesn't know")
-    func rejectsUnknownMoves() {
-        let handshake = readyHandshake(messaging: FakeMessaging(role: .host))
+    func rejectsUnknownMoves() throws {
+        let handshake = try readyHandshake(messaging: FakeMessaging(role: .host))
         _ = handshake.submit()
         let unknown = ChallengePayload(
             pokemon: Fixtures.summary(id: 16, name: "Pidgey"),
@@ -94,8 +113,8 @@ struct MultiplayerHandshakeTests {
     }
 
     @Test("Reset forgets both loadouts")
-    func reset() {
-        let handshake = readyHandshake(messaging: FakeMessaging(role: .host))
+    func reset() throws {
+        let handshake = try readyHandshake(messaging: FakeMessaging(role: .host))
         _ = handshake.submit()
         handshake.reset()
 
@@ -108,8 +127,18 @@ struct MultiplayerHandshakeTests {
 // MARK: - Private functions
 
 private extension MultiplayerHandshakeTests {
-    func eevee() -> Pokemon {
-        Fixtures.pokemon(id: 133, name: "Eevee", moveNames: moves.map(\.name), in: container.mainContext)
+    var store: OwnedPokemonStore { OwnedPokemonStore(modelContext: container.mainContext) }
+
+    /// A level 5 Eevee of the player's that has learned all four moves.
+    func eevee() throws -> TeamMember {
+        let species = Fixtures.pokemon(
+            id: 133, name: "Eevee", growthRateName: "medium",
+            learnset: Learnset(moves.map { .init(move: $0.name, level: 1) }),
+            in: container.mainContext
+        )
+        let owned = store.addPokemon(species, level: 5)
+        let catalog = StubCatalog(allMoves: moves)
+        return try #require(TeamMembers(species: SpeciesStore(modelContext: container.mainContext), catalog: catalog, rules: .standard).member(owned))
     }
 
     func handshake(
@@ -121,7 +150,8 @@ private extension MultiplayerHandshakeTests {
             multipeer: messaging,
             catalog: catalog,
             movePools: MovePoolBuilder(catalog: catalog, baseForms: NoBaseForms()),
-            trainer: trainer,
+            bag: bag,
+            store: store,
             makeBattle: { match in
                 onLaunch(match)
                 return MultiplayerBattleViewModel(
@@ -139,16 +169,13 @@ private extension MultiplayerHandshakeTests {
         )
     }
 
-    /// Eevee picked with all four moves, in the catalogue's order.
+    /// Eevee picked with the four moves it carries.
     func readyHandshake(
         messaging: FakeMessaging,
         onLaunch: @escaping @MainActor (MultiplayerHandshake.Match) -> Void = { _ in }
-    ) -> MultiplayerHandshake {
+    ) throws -> MultiplayerHandshake {
         let handshake = handshake(messaging: messaging, onLaunch: onLaunch)
-        handshake.select(eevee())
-        for move in moves {
-            handshake.selection.toggle(move)
-        }
+        handshake.select(try eevee())
         return handshake
     }
 

@@ -1,16 +1,6 @@
 import Foundation
 
-/// Protocol for the view model behind a single item category's list.
-@MainActor
-protocol ItemDetailViewModelProtocol {
-    /// The collection of item details to be displayed.
-    var items: [ItemDetail] { get }
-    /// The title representing this group of items.
-    var title: String { get }
-}
-
-/// Concrete implementation of `ItemDetailViewModelProtocol` for one
-/// `ItemData` category.
+/// Drives `ItemDetailView`: the items of one `ItemData` category.
 @MainActor
 @Observable
 final class ItemDetailViewModel {
@@ -24,9 +14,10 @@ final class ItemDetailViewModel {
     }
 }
 
-// MARK: - ItemDetailViewModelProtocol
+// MARK: - Public functions
 
-extension ItemDetailViewModel: ItemDetailViewModelProtocol {
+extension ItemDetailViewModel {
+    /// The title representing this group of items.
     var title: String {
         item.title.pretty
     }

@@ -9,7 +9,7 @@ import PokeBattleKit
 @MainActor
 enum PreviewSamples {
     static let container = AppContainer.makeModelContainer(inMemory: true)
-    static var store: TrainerStore { TrainerStore(modelContext: container.mainContext) }
+    static var store: OwnedPokemonStore { OwnedPokemonStore(modelContext: container.mainContext) }
 
     static let charmander = species(
         id: 4, name: "charmander", types: ["fire"],
@@ -47,7 +47,8 @@ enum PreviewSamples {
             before: before,
             after: pokemon.progress,
             newMoves: growth?.newMoves ?? [],
-            evolution: levelUp ? charmeleon : nil
+            evolution: levelUp ? charmeleon : nil,
+            money: levelUp ? 100 : 0
         )
     }
 }

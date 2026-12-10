@@ -1,9 +1,9 @@
 import SwiftUI
 import PokeBattleKit
 
-/// After a wild battle won or a catch: the player's Pokémon with the
-/// experience it gained, its level, the moves it learned, and its
-/// evolution when a level-up reached one.
+/// After a battle won or drawn, or a catch: the player's Pokémon with the
+/// experience it gained, its level, the prize money for a win, the moves it
+/// learned, and its evolution when a level-up reached one.
 ///
 /// Evolving is the player's choice: "Evolve" plays the evolution, "Not
 /// now" keeps the Pokémon as it is until its next level-up. "Continue"
@@ -15,7 +15,7 @@ struct BattleResultsView: View {
     @State private var shownLevel: Int
     @State private var barFraction: Double
     /// "+1" floating over the level for each level gained.
-    @State private var levelPopups: [FloatingPopup] = []
+    @State private var levelPopups = FloatingPopupStack()
     /// How many of the new moves are in, one by one once the bar has
     /// filled.
     @State private var shownMoveCount = 0
@@ -84,7 +84,7 @@ private extension BattleResultsView {
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText(value: Double(shownLevel)))
                     .overlay(alignment: .top) {
-                        FloatingValuePopups(popups: levelPopups)
+                        FloatingValuePopups(popups: levelPopups.popups)
                     }
             }
             .animation(DesignKit.Animation.Primitive.bouncy25, value: shownLevel)
@@ -113,6 +113,11 @@ private extension BattleResultsView {
             .font(.pixel12)
             Meter(value: barFraction, total: 1, tint: .cyan) {
                 Text("results.toNextLevel \(reward.after.experienceToNextLevel)")
+            }
+            if reward.money > 0 {
+                Text("results.money \(reward.money)")
+                    .font(.pixel12)
+                    .foregroundStyle(.yellow)
             }
         }
         .padding(DesignKit.Spacing.Primitive.s16)
@@ -199,12 +204,7 @@ private extension BattleResultsView {
 
     /// A "+1" rising over the level, gone once it has faded.
     func showLevelPopup() {
-        let popup = FloatingPopup(text: "+1", color: .green)
-        levelPopups.append(popup)
-        Task {
-            try? await Task.sleep(for: FloatingValuePopup.Style.counter.lifetime)
-            levelPopups.removeAll { $0.id == popup.id }
-        }
+        levelPopups.show("+1", color: .green)
     }
 
     /// Brings in the new moves not shown yet, one after another.

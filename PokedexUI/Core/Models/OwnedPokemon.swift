@@ -7,7 +7,9 @@ import PokeBattleKit
 ///
 /// Separate from the Pokédex's `Pokemon` rows, which are species data, and
 /// keyed to its species by `speciesID` rather than related to it, like
-/// `BagItem`, so it survives the Pokédex being imported again.
+/// `BagItem`, so it survives the Pokédex being imported again. The rules
+/// of raising it (levels, learning, carrying, evolving) are PokeBattleKit's
+/// `TrainedPokemon`; this model stores its fields.
 @Model
 final class OwnedPokemon {
     @Attribute(.unique) var id: UUID
@@ -43,14 +45,10 @@ final class OwnedPokemon {
 
 extension OwnedPokemon {
     /// What one award of experience changed.
-    struct Growth: Equatable {
-        let levelUp: LevelProgress.LevelUp
-        /// Moves learned on the way, in the order learned.
-        let newMoves: [String]
-    }
+    typealias Growth = TrainedPokemon.Growth
 
     /// How many moves a Pokémon takes into battle.
-    static let maxCarriedMoves = 4
+    static let maxCarriedMoves = TrainedPokemon.maxCarriedMoves
 
     /// A new Pokémon of `species` at `level`. It knows every move its
     /// species learns by then and carries the last four, like a wild
@@ -71,24 +69,17 @@ extension OwnedPokemon {
     }
 
     /// Its level and experience on its growth rate.
-    var progress: LevelProgress {
-        var progress = LevelProgress(level: level, rate: growthRate)
-        progress.gain(experience - progress.experience)
-        return progress
-    }
+    var progress: LevelProgress { trained.progress }
 
     /// Adds `points` of experience. A level-up teaches it the moves
     /// `learnset` (its species') lists on the way. Returns what changed, or
     /// `nil` when the level stays.
     @discardableResult
     func gain(_ points: Int, learnset: Learnset) -> Growth? {
-        var progress = self.progress
-        let levelUp = progress.gain(points)
-        experience = progress.experience
-        guard let levelUp else { return nil }
-        level = levelUp.to
-        let newMoves = learn(learnset.moves(learnedAfter: levelUp.from, upTo: levelUp.to))
-        return Growth(levelUp: levelUp, newMoves: newMoves)
+        var trained = self.trained
+        let growth = trained.gain(points, learnset: learnset)
+        self.trained = trained
+        return growth
     }
 
     /// Becomes `species`, keeping its level, experience and moves, and
@@ -96,33 +87,36 @@ extension OwnedPokemon {
     /// moves.
     @discardableResult
     func evolve(into species: Pokemon) -> [String] {
+        var trained = self.trained
+        let learned = trained.evolve(learnset: species.learnset)
+        self.trained = trained
         speciesID = species.id
-        return learn(species.learnset.moves(upTo: level))
+        return learned
     }
 
     /// Takes `moves` into battle: the first four that it has learned, in
     /// order, without repeats. Keeps the current ones if none are learned.
     func carry(_ moves: [String]) {
-        var picked: [String] = []
-        for move in moves where learnedMoves.contains(move) && !picked.contains(move) {
-            picked.append(move)
-        }
-        guard !picked.isEmpty else { return }
-        carriedMoves = Array(picked.prefix(Self.maxCarriedMoves))
+        var trained = self.trained
+        trained.carry(moves)
+        self.trained = trained
     }
 }
 
 // MARK: - Private functions
 
 private extension OwnedPokemon {
-    /// Adds the moves it hasn't learned yet, and carries them while it
-    /// carries fewer than four. Returns the ones that were new.
-    func learn(_ moves: [String]) -> [String] {
-        let new = moves.filter { !learnedMoves.contains($0) }
-        learnedMoves.append(contentsOf: new)
-        for move in new where carriedMoves.count < Self.maxCarriedMoves {
-            carriedMoves.append(move)
+    /// Its saved fields as PokeBattleKit's `TrainedPokemon`, which holds
+    /// the rules of raising it; setting it saves the result back.
+    var trained: TrainedPokemon {
+        get {
+            TrainedPokemon(rate: growthRate, experience: experience, learnedMoves: learnedMoves, carriedMoves: carriedMoves)
         }
-        return new
+        set {
+            level = newValue.level
+            experience = newValue.experience
+            learnedMoves = newValue.learnedMoves
+            carriedMoves = newValue.carriedMoves
+        }
     }
 }

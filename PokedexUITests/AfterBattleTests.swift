@@ -20,7 +20,7 @@ struct AfterBattleTests {
         let owned = store.addPokemon(charmander, level: 5)
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
 
-        let reward = await rewards().award(to: owned, of: charmander, forDefeating: pidgey, at: 5)
+        let reward = await rewards().award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
 
         let points = Experience.gained(
             baseExperience: 50, level: 5, winnerLevel: 5, multiplier: BattleRewards.experienceMultiplier
@@ -44,12 +44,70 @@ struct AfterBattleTests {
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
         let rewards = rewards(evolution: charmeleon)
 
-        let small = await rewards.award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: tiny, at: 2)
-        let big = await rewards.award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: pidgey, at: 5)
+        let small = await rewards.award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: tiny, at: 2, paysMoney: true)
+        let big = await rewards.award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
 
         #expect(!small.levelledUp)
         #expect(small.evolution == nil)
         #expect(big.evolution?.id == 5)
+    }
+
+    // MARK: - Prize money
+
+    @Test("A win pays the prize money for the opponent's level into the wallet")
+    func winPays() async {
+        let charmander = species(id: 4, name: "charmander")
+        let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
+
+        let reward = await rewards().award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: pidgey, at: 7, paysMoney: true)
+
+        #expect(reward.money == PrizeMoney.forWin(over: 7))
+        #expect(wallet.money == PrizeMoney.forWin(over: 7))
+    }
+
+    @Test("A catch or a draw gives experience but no money")
+    func noMoney() async {
+        let charmander = species(id: 4, name: "charmander")
+        let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
+
+        let reward = await rewards().award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: pidgey, at: 7, paysMoney: false)
+
+        #expect(reward.experience > 0)
+        #expect(reward.money == 0)
+        #expect(wallet.money == 0)
+    }
+
+    // MARK: - Conclusion
+
+    @Test("A battle's outcome comes from its winner and whether it was a catch")
+    func outcomes() {
+        #expect(BattleConclusion.outcome(winner: .player, caught: false) == .won)
+        #expect(BattleConclusion.outcome(winner: .player, caught: true) == .caught)
+        #expect(BattleConclusion.outcome(winner: .opponent, caught: false) == .lost)
+        #expect(BattleConclusion.outcome(winner: nil, caught: false) == .draw)
+    }
+
+    @Test("A draw gives experience without money, and a loss gives nothing")
+    func drawAndLoss() async throws {
+        let charmander = species(id: 4, name: "charmander")
+        let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
+        let prize = BattlePrize(
+            fighter: store.addPokemon(charmander, level: 5), fighterSpecies: charmander,
+            opponentSpecies: pidgey, opponentLevel: 5, rewards: rewards()
+        )
+        let draw = BattleConclusion(prize: prize, updatesCardLevel: false)
+        let loss = BattleConclusion(prize: prize, updatesCardLevel: false)
+
+        await draw.conclude(.draw, on: stage())
+        await loss.conclude(.lost, on: stage())
+
+        let reward = try #require(draw.reward)
+        #expect(reward.experience > 0)
+        #expect(reward.money == 0)
+        #expect(draw.isDone)
+        #expect(loss.reward == nil)
+        #expect(loss.isDone)
+        #expect(wallet.money == 0)
     }
 
     // MARK: - Evolution chains
@@ -69,7 +127,7 @@ struct AfterBattleTests {
         let chain = EvolutionChain(chain: link("charmander", id: 4, [link("charmeleon", id: 5, level: 16)]))
         let charmander = species(id: 4, name: "charmander")
         _ = species(id: 5, name: "charmeleon")
-        let checker = LevelEvolutions(evolutionService: StubEvolutions(chain: chain), store: store)
+        let checker = LevelEvolutions(evolutionService: StubEvolutions(chain: chain), species: SpeciesStore(modelContext: container.mainContext))
 
         let young = await checker.evolution(for: store.addPokemon(charmander, level: 15))
         let ready = await checker.evolution(for: store.addPokemon(charmander, level: 16))
@@ -88,7 +146,7 @@ struct AfterBattleTests {
         charmeleon.levelUpMoveLevels = [1]
         let owned = store.addPokemon(charmander, level: 5)
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
-        let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5)
+        let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
         let catalog = StubCatalog(allMoves: [Fixtures.move("smokescreen"), Fixtures.move("fire-fang", type: "fire")])
         let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: catalog, evolutionDuration: .zero)
         #expect(viewModel.evolutionOffer?.id == 5)
@@ -109,7 +167,7 @@ struct AfterBattleTests {
         let charmeleon = species(id: 5, name: "charmeleon")
         let owned = store.addPokemon(charmander, level: 5)
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
-        let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5)
+        let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
         let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: StubCatalog(), evolutionDuration: .zero)
 
         viewModel.declineEvolution()
@@ -124,10 +182,22 @@ struct AfterBattleTests {
 // MARK: - Private functions
 
 private extension AfterBattleTests {
-    var store: TrainerStore { TrainerStore(modelContext: container.mainContext) }
+    var store: OwnedPokemonStore { OwnedPokemonStore(modelContext: container.mainContext) }
+    var wallet: BagStore { BagStore(modelContext: container.mainContext) }
 
     func rewards(evolution: Pokemon? = nil) -> BattleRewards {
-        BattleRewards(store: store, evolutions: FixedEvolution(species: evolution))
+        BattleRewards(store: store, wallet: wallet, evolutions: FixedEvolution(species: evolution))
+    }
+
+    func stage() -> BattleStage {
+        BattleStage(
+            player: .init(id: 4, name: "Charmander", frontSprite: "", cry: nil),
+            opponent: .init(id: 16, name: "Pidgey", frontSprite: "", cry: nil),
+            moves: [],
+            state: Fixtures.state(),
+            entrance: .wild,
+            services: .test()
+        )
     }
 
     func species(id: Int, name: String, baseExperience: Int = 60) -> Pokemon {

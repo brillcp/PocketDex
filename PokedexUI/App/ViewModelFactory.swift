@@ -15,12 +15,12 @@ struct ViewModelFactory: Sendable {
 extension ViewModelFactory {
     @MainActor
     func pokedex() -> PokedexViewModel {
-        PokedexViewModel(modelContext: modelContext, repository: container.repository)
+        PokedexViewModel(species: species, repository: container.repository)
     }
 
     @MainActor
     func items() -> ItemListViewModel {
-        ItemListViewModel(modelContext: modelContext, repository: container.repository)
+        ItemListViewModel(store: itemStore, repository: container.repository)
     }
 
     /// The My team tab, and the screen for each team member it opens.
@@ -31,12 +31,12 @@ extension ViewModelFactory {
 
     @MainActor
     func teamMember(_ member: TeamMember) -> TeamMemberViewModel {
-        TeamMemberViewModel(member: member, store: trainer, catalog: container.battleCatalog, movePools: movePools)
+        TeamMemberViewModel(member: member, store: owned, catalog: container.battleCatalog, movePools: movePools)
     }
 
     @MainActor
     func starterPick() -> StarterPickViewModel {
-        StarterPickViewModel(store: trainer)
+        StarterPickViewModel(store: owned, bag: bag, wallet: bag)
     }
 
     @MainActor
@@ -48,13 +48,13 @@ extension ViewModelFactory {
     func pokemonDetail(for pokemon: Pokemon) -> PokemonDetailViewModel {
         PokemonDetailViewModel(
             summary: pokemon,
-            modelContext: modelContext,
+            species: species,
             evolutionService: container.evolutionService,
             spriteLoader: container.spriteLoader,
             imageColorAnalyzer: container.imageColorAnalyzer,
             audioPlayer: container.audioPlayer,
             battleCatalog: container.battleCatalog,
-            trainer: trainer
+            favorites: species
         )
     }
 
@@ -76,7 +76,7 @@ extension ViewModelFactory {
             fighter: fighter.owned,
             fighterSpecies: fighter.species,
             opponent: opponent,
-            store: trainer,
+            store: owned,
             wildLevels: WildLevels(evolutionService: container.evolutionService),
             catalog: container.battleCatalog,
             movePools: movePools,
@@ -102,23 +102,26 @@ extension ViewModelFactory {
             opponentLevel: opponentLevel,
             playerMoves: playerMoves,
             opponentMoves: opponentMoves,
-            playerBag: trainer.battleBag(),
+            playerBag: bag.battleBag(),
             wild: wildEncounter(with: opponent),
             difficulty: Self.wildDifficulty,
             aiService: container.battleAI,
             services: container.battleServices,
-            store: trainer,
-            rewards: BattleRewards(
-                store: trainer,
-                evolutions: LevelEvolutions(evolutionService: container.evolutionService, store: trainer)
-            )
+            store: owned,
+            rewards: rewards
         )
+    }
+
+    /// The Poké Mart: buying and selling with the player's money.
+    @MainActor
+    func shop() -> Shop {
+        Shop(bag: bag, wallet: bag, prices: itemStore)
     }
 
     /// What the player's Pokémon gained in a wild battle, and its evolution.
     @MainActor
     func battleResults(for reward: BattleReward) -> BattleResultsViewModel {
-        BattleResultsViewModel(reward: reward, store: trainer, catalog: container.battleCatalog)
+        BattleResultsViewModel(reward: reward, store: owned, catalog: container.battleCatalog)
     }
 
     /// The multiplayer lobby, its handshake, and the battle the handshake
@@ -129,13 +132,15 @@ extension ViewModelFactory {
             multipeer: container.multipeerService,
             catalog: container.battleCatalog,
             movePools: movePools,
-            trainer: trainer,
+            bag: bag,
+            store: owned,
             makeBattle: multiplayerBattle
         )
         return MultiplayerSetupViewModel(
             multipeer: container.multipeerService,
             nearby: NearbyTrainers(discovery: container.multipeerService),
-            handshake: handshake
+            handshake: handshake,
+            members: teamMembers
         )
     }
 
@@ -150,7 +155,16 @@ extension ViewModelFactory {
             selfBag: match.selfBag,
             peerBag: match.peerBag,
             multipeer: container.multipeerService,
-            services: container.battleServices
+            services: container.battleServices,
+            prize: species.species(id: match.peerSummary.id).map { peerSpecies in
+                BattlePrize(
+                    fighter: match.fighter,
+                    fighterSpecies: match.fighterSpecies,
+                    opponentSpecies: peerSpecies,
+                    opponentLevel: match.peerSummary.level,
+                    rewards: rewards
+                )
+            }
         )
     }
 }
@@ -166,9 +180,21 @@ private extension ViewModelFactory {
     @MainActor
     var modelContext: ModelContext { container.modelContainer.mainContext }
 
-    /// The player's bag, team and catches.
+    /// The player's bag and money.
     @MainActor
-    var trainer: TrainerStore { TrainerStore(modelContext: modelContext) }
+    var bag: BagStore { BagStore(modelContext: modelContext) }
+
+    /// The Pokédex's species, with their favorite and caught flags.
+    @MainActor
+    var species: SpeciesStore { SpeciesStore(modelContext: modelContext) }
+
+    /// The player's own Pokémon.
+    @MainActor
+    var owned: OwnedPokemonStore { OwnedPokemonStore(modelContext: modelContext) }
+
+    /// The imported items and their prices.
+    @MainActor
+    var itemStore: ItemStore { ItemStore(modelContext: modelContext) }
 
     /// The wild encounter's conditions for Poké Balls: night is 20:00-06:00
     /// on the device clock (Dusk Ball), and a species caught before helps
@@ -176,18 +202,29 @@ private extension ViewModelFactory {
     @MainActor
     func wildEncounter(with opponent: PokemonViewModel) -> WildEncounter {
         let hour = Calendar.current.component(.hour, from: .now)
-        return WildEncounter(isNight: hour < 6 || hour >= 20, caughtBefore: trainer.isCaught(opponent.id))
+        return WildEncounter(isNight: hour < 6 || hour >= 20, caughtBefore: species.isCaught(opponent.id))
+    }
+
+    /// Experience and prize money after a battle, and the evolutions a
+    /// level-up reaches.
+    @MainActor
+    var rewards: BattleRewards {
+        BattleRewards(
+            store: owned,
+            wallet: bag,
+            evolutions: LevelEvolutions(evolutionService: container.evolutionService, species: species)
+        )
     }
 
     /// The player's Pokémon as team members, with the battle's rules and
     /// moves.
     @MainActor
     var teamMembers: TeamMembers {
-        TeamMembers(store: trainer, catalog: container.battleCatalog, rules: container.battleRules)
+        TeamMembers(species: species, catalog: container.battleCatalog, rules: container.battleRules)
     }
 
     @MainActor
     var movePools: MovePoolBuilder {
-        MovePoolBuilder(catalog: container.battleCatalog, baseForms: StoreBaseFormLookup(modelContext: modelContext))
+        MovePoolBuilder(catalog: container.battleCatalog, baseForms: SpeciesBaseForms(species: species))
     }
 }

@@ -9,14 +9,18 @@ final class ItemDetail {
     @Attribute(.unique) var id: Int
     var name: String
     var prettyName: String = ""
+    /// The shop price in Poké Dollars (PokeAPI's `cost`); 0 when it isn't
+    /// sold.
+    var cost: Int = 0
     var sprites: ItemSprite?
     var category: APIItem
     @Relationship var effect: [Effect]
 
-    init(id: Int, name: String, sprites: ItemSprite?, category: APIItem, effect: [Effect]) {
+    init(id: Int, name: String, cost: Int = 0, sprites: ItemSprite?, category: APIItem, effect: [Effect]) {
         self.id = id
         self.name = name
         self.prettyName = name.pretty
+        self.cost = cost
         self.sprites = sprites
         self.category = category
         self.effect = effect
@@ -28,6 +32,7 @@ extension ItemDetail {
         self.init(
             id: dto.id,
             name: dto.name,
+            cost: dto.cost ?? 0,
             sprites: dto.sprites.map { ItemSprite(default: $0.default) },
             category: APIItem(dto.category),
             effect: dto.englishEffects.map(Effect.init(effect:))

@@ -79,6 +79,8 @@ struct BattleViewModelTests {
         let reward = try #require(viewModel.reward)
         #expect(reward.experience > 0)
         #expect(reward.pokemon.speciesID == 133, "The fighter gains it, not the catch")
+        #expect(reward.money == 0, "A catch pays no prize money")
+        #expect(wallet.money == 0)
         #expect((viewModel.stage.playerLevel ?? 5) == reward.after.level, "The card follows a level-up")
         #expect(viewModel.canContinue)
         #expect(!viewModel.canAct)
@@ -88,7 +90,8 @@ struct BattleViewModelTests {
 // MARK: - Private functions
 
 private extension BattleViewModelTests {
-    var store: TrainerStore { TrainerStore(modelContext: container.mainContext) }
+    var store: OwnedPokemonStore { OwnedPokemonStore(modelContext: container.mainContext) }
+    var wallet: BagStore { BagStore(modelContext: container.mainContext) }
 
     func viewModel(
         catalog: StubCatalog = StubCatalog(),
@@ -116,7 +119,7 @@ private extension BattleViewModelTests {
             aiService: FirstMoveChooser(),
             services: .test(catalog: catalog),
             store: store,
-            rewards: BattleRewards(store: store, evolutions: FixedEvolution())
+            rewards: BattleRewards(store: store, wallet: wallet, evolutions: FixedEvolution())
         )
     }
 }

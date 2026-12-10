@@ -1,33 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Search protocol owning the query string and filter logic against a Pokemon corpus.
-@MainActor
-protocol SearchViewModelProtocol {
-    /// Curated chips shown in the search empty-state.
-    static var suggestedTerms: [String] { get }
-
-    /// The filtered list based on the current query.
-    var filtered: [Pokemon] { get }
-    /// The user's search input query. Setting it refreshes `filtered`.
-    var query: String { get set }
-    /// Most-recent submitted search terms, newest first.
-    var recentSearches: [String] { get }
-    /// Two random Pokemon sampled from the corpus; shown in empty-state.
-    var suggestedPokemon: [Pokemon] { get }
-
-    /// Replaces the backing corpus (called by SearchView when @Query updates).
-    /// The search haystacks are built off the main actor.
-    func updateCorpus(_ corpus: [Pokemon]) async
-    /// Filters the list based on the query and updates `filtered`.
-    func updateFilteredPokemon()
-    /// Records the current `query` into `recentSearches`.
-    func recordSearch()
-    /// Wipes the recent searches list.
-    func clearRecentSearches()
-}
-
-/// Concrete implementation of `SearchViewModelProtocol` fed from SearchView's `@Query`.
+/// Drives `SearchView`: the query and its matches in the Pokémon corpus fed
+/// from the view's `@Query`.
 ///
 /// Building a haystack (name, types, abilities, habitat, ... normalized into
 /// one string) for 1,000+ Pokémon is the expensive part, so the store does it
@@ -40,6 +15,7 @@ final class SearchViewModel {
     private static let recentSearchesKey = "search.recentSearches"
     private static let maxRecentSearches = 8
 
+    /// Curated chips shown in the search empty-state.
     static let suggestedTerms = [
         "cave", "fire", "water", "psychic", "dragon",
         "forest", "sea", "mouse", "bird", "legendary",
@@ -51,9 +27,13 @@ final class SearchViewModel {
     private let repository: any PokedexSnapshotReading
     private let defaults: UserDefaults
 
+    /// The filtered list based on the current query.
     var filtered: [Pokemon] = []
+    /// The user's search input query. Setting it refreshes `filtered`.
     var query: String = "" { didSet { updateFilteredPokemon() } }
+    /// Most-recent submitted search terms, newest first.
     var recentSearches: [String]
+    /// Two random Pokemon sampled from the corpus; shown in empty-state.
     var suggestedPokemon: [Pokemon] = []
 
     init(repository: any PokedexSnapshotReading, defaults: UserDefaults = .standard) {
@@ -63,9 +43,11 @@ final class SearchViewModel {
     }
 }
 
-// MARK: - SearchViewModelProtocol
+// MARK: - Public functions
 
-extension SearchViewModel: SearchViewModelProtocol {
+extension SearchViewModel {
+    /// Replaces the backing corpus (called by SearchView when @Query updates).
+    /// The search haystacks are built off the main actor.
     func updateCorpus(_ corpus: [Pokemon]) async {
         let entries = await repository.searchIndex()
         let byId = Dictionary(corpus.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -78,6 +60,7 @@ extension SearchViewModel: SearchViewModelProtocol {
         if !query.isEmpty { updateFilteredPokemon() }
     }
 
+    /// Filters the list based on the query and updates `filtered`.
     func updateFilteredPokemon() {
         let queryTerms = query
             .split(whereSeparator: \.isWhitespace)
@@ -95,6 +78,7 @@ extension SearchViewModel: SearchViewModelProtocol {
         }
     }
 
+    /// Records the current `query` into `recentSearches`.
     func recordSearch() {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -106,6 +90,7 @@ extension SearchViewModel: SearchViewModelProtocol {
         defaults.set(recentSearches, forKey: Self.recentSearchesKey)
     }
 
+    /// Wipes the recent searches list.
     func clearRecentSearches() {
         recentSearches.removeAll()
         defaults.removeObject(forKey: Self.recentSearchesKey)

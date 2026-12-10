@@ -20,11 +20,11 @@ import SwiftData
 ///
 /// Until the player owns a Pokémon, the starter pick covers the tabs, as
 /// soon as the Pokédex has loaded the three starters.
-struct RootTabView<PokedexViewModel: PokedexViewModelProtocol>: View {
+struct RootTabView: View {
     @Environment(\.viewModels) private var viewModels
     @Query private var ownedPokemon: [OwnedPokemon]
     /// Bulbasaur, Charmander and Squirtle, once imported.
-    @Query(filter: #Predicate<Pokemon> { [1, 4, 7].contains($0.id) })
+    @Query(filter: Starters.predicate)
     private var starters: [Pokemon]
 
     @State var viewModel: PokedexViewModel
@@ -49,7 +49,7 @@ struct RootTabView<PokedexViewModel: PokedexViewModelProtocol>: View {
 private extension RootTabView {
     /// Shown while the player owns no Pokémon and the starters are in.
     var needsStarter: Binding<Bool> {
-        Binding(get: { ownedPokemon.isEmpty && starters.count == 3 }, set: { _ in })
+        Binding(get: { ownedPokemon.isEmpty && starters.count == Starters.ids.count }, set: { _ in })
     }
 
     func starterPick() -> some View {

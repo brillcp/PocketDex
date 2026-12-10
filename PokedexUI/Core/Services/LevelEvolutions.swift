@@ -15,17 +15,17 @@ protocol EvolutionChecking {
 @MainActor
 struct LevelEvolutions: EvolutionChecking {
     let evolutionService: EvolutionServiceProtocol
-    let store: any OwnedPokemonStoring
+    let species: any SpeciesLookup
 
     func evolution(for pokemon: OwnedPokemon) async -> Pokemon? {
-        guard let species = store.species(id: pokemon.speciesID),
-              let chainId = species.evolutionChainId,
+        guard let current = species.species(id: pokemon.speciesID),
+              let chainId = current.evolutionChainId,
               let chain = try? await evolutionService.requestChain(id: chainId)
         else { return nil }
-        let options = chain.levelEvolutions(of: species.name.lowercased())
+        let options = chain.levelEvolutions(of: current.name.lowercased())
         guard let reached = LevelEvolution.reached(at: pokemon.level, among: options),
               let id = chain.speciesID(named: reached.species)
         else { return nil }
-        return store.species(id: id)
+        return species.species(id: id)
     }
 }

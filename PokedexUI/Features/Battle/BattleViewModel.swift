@@ -59,9 +59,9 @@ protocol BattleConcluding: AnyObject {
 /// wild Pokémon, played by the AI.
 ///
 /// The player's Pokémon fights at its own level and the wild one at the
-/// level it was met at. A win or a catch gives the player's Pokémon
-/// experience (`BattleRewards`), played on the stage; a catch also adds the
-/// wild Pokémon to the player's Pokémon at its level. There's no rematch:
+/// level it was met at. The after-battle is `BattleConclusion`'s: a win
+/// gives experience and prize money, a draw or a catch experience; a catch
+/// also adds the wild Pokémon to the player's Pokémon at its level. There's no rematch:
 /// the player battles again from the Pokémon's page.
 ///
 /// Each turn: ask `BattleAIDriver` for the opponent's action (an item from
@@ -78,23 +78,17 @@ final class BattleViewModel {
     private let opponentMoves: [Move]
     private let playerMoves: [Move]
     private let aiDriver: BattleAIDriver
-    /// The player's Pokémon, which gains the experience, and its species.
-    private let fighter: OwnedPokemon
-    private let fighterSpecies: Pokemon
     /// Where a catch of the opponent joins the player's Pokémon.
     private let store: any OwnedPokemonStoring
-    private let rewards: BattleRewards
-    /// The wild Pokémon's species, for a catch and its experience.
+    /// The wild Pokémon's species and level, for a catch.
     private let opponentSpecies: Pokemon
     private let opponentLevel: Int
     /// The authoritative battle; the stage shows a copy that follows its
     /// events.
     private var engine: BattleEngine?
-    /// The after-battle has played (or there was none, after a loss).
-    private var isConcluded = false
+    private let conclusion: BattleConclusion
 
     let stage: BattleStage
-    private(set) var reward: BattleReward?
 
     /// `fighter` is the player's Pokémon, shown as `player`.
     init(
@@ -146,13 +140,20 @@ final class BattleViewModel {
         self.playerMoves     = playerMoves
         self.opponentMoves   = opponentMoves
         self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
-        self.fighter         = fighter
-        self.fighterSpecies  = player.pokemon
         self.store           = store
-        self.rewards         = rewards
         self.opponentSpecies = opponent.pokemon
         self.opponentLevel   = opponentLevel
         self.stage           = stage
+        self.conclusion      = BattleConclusion(
+            prize: BattlePrize(
+                fighter: fighter,
+                fighterSpecies: player.pokemon,
+                opponentSpecies: opponent.pokemon,
+                opponentLevel: opponentLevel,
+                rewards: rewards
+            ),
+            updatesCardLevel: true
+        )
         AIDebugLog.log(.bags(initialState))
         // Read without trapping: if the battle catalogue hasn't loaded, the
         // battle can't start and says so instead of crashing.
@@ -182,8 +183,10 @@ extension BattleViewModel: BattleViewModelProtocol {
 
 extension BattleViewModel: BattleConcluding {
     var canContinue: Bool {
-        isConcluded && !stage.isResolvingTurn
+        conclusion.isDone && !stage.isResolvingTurn
     }
+
+    var reward: BattleReward? { conclusion.reward }
 }
 
 // MARK: - Private functions
@@ -219,29 +222,24 @@ private extension BattleViewModel {
         if case .move(let move) = action {
             aiDriver.recordPlayerUsed(move.name, in: events)
         }
-        if events.contains(where: Self.isOpponentCaught) {
+        let caught = events.contains(where: Self.isOpponentCaught)
+        if caught {
             store.addPokemon(opponentSpecies, level: opponentLevel)
         }
-        if let winner = stage.winner {
-            await conclude(winner: winner)
+        if let ending = events.lazy.compactMap(Self.ending).first {
+            await conclusion.conclude(BattleConclusion.outcome(winner: ending, caught: caught), on: stage)
         }
-    }
-
-    /// A win or a catch gives the player's Pokémon its experience, shown on
-    /// the stage. A loss gives nothing.
-    func conclude(winner: Side) async {
-        if winner == .player {
-            let reward = await rewards.award(
-                to: fighter, of: fighterSpecies, forDefeating: opponentSpecies, at: opponentLevel
-            )
-            self.reward = reward
-            await stage.playReward(reward)
-        }
-        isConcluded = true
     }
 
     static func isOpponentCaught(_ event: Event) -> Bool {
         if case .caught(.opponent) = event { return true }
         return false
+    }
+
+    /// The winner an `.ended` event names (`.some(nil)` for a draw), or
+    /// `nil` for any other event.
+    static func ending(_ event: Event) -> Side?? {
+        if case .ended(let winner) = event { return .some(winner) }
+        return nil
     }
 }

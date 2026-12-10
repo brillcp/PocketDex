@@ -1,5 +1,4 @@
 import Foundation
-import SwiftData
 import PokeBattleKit
 
 /// A form's base species learnset, for forms whose own PokeAPI learnset is
@@ -10,19 +9,15 @@ protocol BaseFormLookup {
     func baseFormMoveNames(of pokemon: Pokemon) -> [String]?
 }
 
-/// `BaseFormLookup` backed by the SwiftData store.
+/// `BaseFormLookup` from the Pokédex's species.
 @MainActor
-struct StoreBaseFormLookup: BaseFormLookup {
-    let modelContext: ModelContext
+struct SpeciesBaseForms: BaseFormLookup {
+    let species: any SpeciesLookup
 
     func baseFormMoveNames(of pokemon: Pokemon) -> [String]? {
-        for name in PokemonForms.baseNames(of: pokemon.name) {
-            let descriptor = FetchDescriptor<Pokemon>(predicate: #Predicate { $0.name == name })
-            if let base = try? modelContext.fetch(descriptor).first, !base.moveNames.isEmpty {
-                return base.moveNames
-            }
-        }
-        return nil
+        PokemonForms.baseNames(of: pokemon.name).lazy
+            .compactMap { species.species(named: $0)?.moveNames }
+            .first { !$0.isEmpty }
     }
 }
 
