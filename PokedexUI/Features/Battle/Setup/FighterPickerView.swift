@@ -81,16 +81,20 @@ private struct FighterRow: View {
     let fighter: FighterPickerViewModel.Fighter
 
     var body: some View {
-        HStack(alignment: .top, spacing: DesignKit.Spacing.Primitive.s0) {
+        HStack(alignment: .center, spacing: DesignKit.Spacing.Primitive.s0) {
             SpriteImage(url: fighter.species.frontSprite, style: .plain)
                 .frame(width: 120, height: 120)
-                .background(.red)
+                .overlay(alignment: .bottom) {
+                    HStack(spacing: DesignKit.Spacing.Primitive.s4) {
+                        ForEach(fighter.combatant.typeNames, id: \.self) { type in
+                            Chip.type(type)
+                        }
+                    }
+                }
             VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s16) {
                 HStack {
                     Text(fighter.combatant.name).font(.pixel14)
-                    ForEach(fighter.combatant.typeNames, id: \.self) { type in
-                        Chip.type(type)
-                    }
+                    Spacer()
                     Text("battle.level \(fighter.owned.level)")
                         .font(.pixel12)
                         .foregroundStyle(.secondary)
@@ -99,7 +103,7 @@ private struct FighterRow: View {
                     hp
                     experience
                     stats
-                    moves
+//                    moves
                 }
             }
         }
