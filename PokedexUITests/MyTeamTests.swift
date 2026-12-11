@@ -113,10 +113,11 @@ struct MyTeamTests {
 
     @Test("The Pokémon Center heals everyone, the fainted too")
     func pokemonCenter() {
-        let hurt = store.addPokemon(charmander(), level: 5)
+        let charmander = charmander()
+        let hurt = store.addPokemon(charmander, level: 5)
         hurt.hpLost = 5
         hurt.statusName = Status.poison.rawValue
-        let fainted = store.addPokemon(charmander(), level: 5)
+        let fainted = store.addPokemon(charmander, level: 5)
         fainted.hpLost = 999
         let viewModel = teamViewModel()
         viewModel.update(owned: store.ownedPokemon())
