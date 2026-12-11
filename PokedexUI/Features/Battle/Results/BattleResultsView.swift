@@ -13,29 +13,15 @@ struct BattleResultsView: View {
     @Environment(\.dismiss) private var dismiss
     /// The wallet, already holding the prize money.
     @WalletMoney private var money: Int
-    /// The level and experience bar as they fill up, from before the
-    /// battle to now.
-    @State private var shownLevel: Int
-    @State private var barFraction: Double
-    /// "+1" floating over the level for each level gained.
-    @State private var levelPopups = FloatingPopupStack()
-    /// "+$100" floating over the balance once the bar has filled.
-    @State private var moneyPopups = FloatingPopupStack()
-    /// The prize money has floated up, so the balance shows it.
-    @State private var hasAddedMoney = false
-    /// How many of the new moves are in, one by one once the bar has
-    /// filled.
-    @State private var shownMoveCount = 0
-    /// The experience, money and moves have all played; only then do
-    /// Continue, or the evolution offer, come in.
-    @State private var hasPlayedRewards = false
+    /// The reward animations, step by step: what's shown of the bar, the
+    /// level, the money and the moves.
+    @State private var sequence: BattleResultsSequence
 
     @State var viewModel: BattleResultsViewModel
 
     init(viewModel: BattleResultsViewModel) {
         _viewModel = State(initialValue: viewModel)
-        _shownLevel = State(initialValue: viewModel.reward.before.level)
-        _barFraction = State(initialValue: viewModel.reward.before.progressToNextLevel)
+        _sequence = State(initialValue: BattleResultsSequence(reward: viewModel.reward))
     }
 
     var body: some View {
@@ -56,10 +42,10 @@ struct BattleResultsView: View {
             .foregroundStyle(.white)
         }
         .interactiveDismissDisabled()
-        .task(fillBar)
+        .task(playRewards)
         .onChange(of: viewModel.phase, revealEvolutionMoves)
-        .sensoryFeedback(.selection, trigger: levelPopups.shownCount)
-        .sensoryFeedback(.selection, trigger: moneyPopups.shownCount)
+        .sensoryFeedback(.selection, trigger: sequence.levelPopups.shownCount)
+        .sensoryFeedback(.selection, trigger: sequence.moneyPopups.shownCount)
         .sensoryFeedback(.success, trigger: viewModel.phase) { _, new in new == .evolved }
     }
 }
@@ -71,12 +57,6 @@ private extension BattleResultsView {
     var isEvolving: Bool { viewModel.phase == .evolving }
     var name: String { viewModel.species.name.capitalized }
     var reward: BattleReward { viewModel.reward }
-
-    /// The balance before this battle's prize, then with it once it has
-    /// floated up.
-    var shownBalance: Int {
-        hasAddedMoney ? money : max(0, money - reward.money)
-    }
 
     /// Glows white while it evolves, then turns into the new species.
     var sprite: some View {
@@ -94,15 +74,15 @@ private extension BattleResultsView {
         case .summary:
             VStack(spacing: DesignKit.Spacing.Primitive.s12) {
                 Text(name).font(.pixel16)
-                Text("battle.level \(shownLevel)")
+                Text("battle.level \(sequence.shownLevel)")
                     .font(.pixel12)
                     .foregroundStyle(.secondary)
-                    .contentTransition(.numericText(value: Double(shownLevel)))
+                    .contentTransition(.numericText(value: Double(sequence.shownLevel)))
                     .overlay(alignment: .top) {
-                        FloatingValuePopups(popups: levelPopups.popups)
+                        FloatingValuePopups(popups: sequence.levelPopups.popups)
                     }
             }
-            .animation(DesignKit.Animation.Primitive.bouncy25, value: shownLevel)
+            .animation(DesignKit.Animation.Primitive.bouncy25, value: sequence.shownLevel)
         case .evolving:
             Text("results.evolving \(reward.species.name.capitalized)")
                 .font(.pixel14)
@@ -119,33 +99,33 @@ private extension BattleResultsView {
             HStack {
                 Text("results.experience \(reward.experience.pixelFormatted)")
                 Spacer()
-                if shownLevel > reward.before.level {
-                    Chip("results.grewTo \(shownLevel)", style: .success)
-                        .contentTransition(.numericText(value: Double(shownLevel)))
+                if sequence.shownLevel > reward.before.level {
+                    Chip("results.grewTo \(sequence.shownLevel)", style: .success)
+                        .contentTransition(.numericText(value: Double(sequence.shownLevel)))
                         .transition(.blurReplace)
                 }
             }
             .font(.pixel12)
-            Meter(value: barFraction, total: 1, tint: .cyan) {
+            Meter(value: sequence.barFraction, total: 1, tint: .cyan) {
                 Text("results.toNextLevel \(reward.after.experienceToNextLevel.pixelFormatted)")
             }
             if reward.money > 0 {
-                MoneyBadge(money: shownBalance)
+                MoneyBadge(money: sequence.balance(from: money))
                     .overlay(alignment: .top) {
-                        FloatingValuePopups(popups: moneyPopups.popups)
+                        FloatingValuePopups(popups: sequence.moneyPopups.popups)
                     }
             }
         }
         .padding(DesignKit.Spacing.Primitive.s16)
         .background(Color.cardBackground)
-        .animation(DesignKit.Animation.Primitive.bouncy25, value: shownLevel)
+        .animation(DesignKit.Animation.Primitive.bouncy25, value: sequence.shownLevel)
     }
 
     /// One move cell per row, with its type, power and accuracy, each
     /// sliding up from the bottom as it's revealed, like the buttons.
     @ViewBuilder
     var newMoves: some View {
-        let moves = viewModel.newMoves.prefix(shownMoveCount)
+        let moves = viewModel.newMoves.prefix(sequence.shownMoveCount)
         if !moves.isEmpty {
             VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
                 Text("results.newMoves")
@@ -170,7 +150,7 @@ private extension BattleResultsView {
     /// from the bottom as on the move picker.
     @ViewBuilder
     func bottomBar() -> some View {
-        if hasPlayedRewards {
+        if sequence.hasPlayedRewards {
             buttons.transition(.move(edge: .bottom).combined(with: .blurReplace))
         }
     }
@@ -200,69 +180,15 @@ private extension BattleResultsView {
         .padding(.bottom, DesignKit.Spacing.Primitive.s8)
     }
 
-    /// Shows the experience gained, then the prize money, then the new
-    /// moves, and then the buttons. With a level-up: the bar fills to full,
-    /// the level counts up one at a time with a "+1" over it, then the bar
-    /// drains to zero and fills to where it is now. Without one, the bar
-    /// just fills to where it is now. A win then floats "+$100" over the
-    /// balance.
-    func fillBar() async {
-        try? await Task.sleep(for: .milliseconds(400))
-        if reward.levelledUp {
-            await fill(to: 1)
-            for level in (reward.before.level + 1)...reward.after.level {
-                shownLevel = level
-                showLevelPopup()
-                try? await Task.sleep(for: .milliseconds(450))
-            }
-            await fill(to: 0, duration: 0.35)
-        }
-        await fill(to: reward.after.progressToNextLevel)
-        await showMoneyPopup()
-        await revealMoves()
-        withAnimation(DesignKit.Animation.Primitive.snappy20) {
-            hasPlayedRewards = true
-        }
-    }
-
-    /// Slides the bar to `end` and waits for it. Without a `duration`,
-    /// longer fills take longer.
-    func fill(to end: Double, duration: Double? = nil) async {
-        let duration = duration ?? 0.25 + abs(end - barFraction) * 0.9
-        withAnimation(.easeOut(duration: duration)) {
-            barFraction = end
-        }
-        try? await Task.sleep(for: .seconds(duration + 0.15))
-    }
-
-    /// A "+1" rising over the level, gone once it has faded.
-    func showLevelPopup() {
-        levelPopups.show("+1", color: .green)
-    }
-
-    /// "+$100" rising over the balance, for a win, as the balance
-    /// counts up to include it; waits for it before the moves come in.
-    func showMoneyPopup() async {
-        guard reward.money > 0 else { return }
-        moneyPopups.show(Localized("money.gained", reward.money.pixelFormatted), color: .yellow)
-        hasAddedMoney = true
-        try? await Task.sleep(for: .milliseconds(450))
-    }
-
-    /// Brings in the new moves not shown yet, one after another.
-    func revealMoves() async {
-        while shownMoveCount < viewModel.newMoves.count {
-            withAnimation(DesignKit.Animation.Primitive.snappy20) {
-                shownMoveCount += 1
-            }
-            try? await Task.sleep(for: .milliseconds(200))
-        }
+    /// The reward animations, from the bar to the buttons.
+    func playRewards() async {
+        await sequence.play(moveCount: viewModel.newMoves.count)
     }
 
     /// The moves learned by evolving come in once it has evolved.
     func revealEvolutionMoves() {
         guard viewModel.phase == .evolved else { return }
-        Task { await revealMoves() }
+        Task { await sequence.revealMoves(upTo: viewModel.newMoves.count) }
     }
 
     func evolve() {

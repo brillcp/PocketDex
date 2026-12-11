@@ -40,11 +40,11 @@ extension ProcessInfo {
 }
 
 /// Root view that wires up the composition root to the main content, and
-/// starts loading at launch through the injected container: the battle
-/// catalogue, then the items, whose pictures "My bag" shows wherever it
-/// opens. A failed load is ignored here: the loadout screen and the Items
-/// tab load again (both are safe to call repeatedly) and show the error if
-/// it still fails.
+/// starts loading at launch through the injected container, side by side:
+/// the battle catalogue, and the items, whose pictures "My bag" shows
+/// wherever it opens. A failed load is ignored here: the loadout screen and
+/// the Items tab load again (both are safe to call repeatedly) and show the
+/// error if it still fails.
 private struct RootView: View {
     @Environment(\.container) private var container
     @Environment(\.viewModels) private var viewModels
@@ -57,8 +57,10 @@ private struct RootView: View {
 
 // MARK: - Private
 private extension RootView {
+    /// Loads both at once: neither needs the other.
     func loadAtLaunch() async {
-        try? await container.battleCatalog.load()
-        try? await container.repository.loadItemsIfNeeded()
+        async let catalog: Void? = try? container.battleCatalog.load()
+        async let items: Void? = try? container.repository.loadItemsIfNeeded()
+        _ = await (catalog, items)
     }
 }

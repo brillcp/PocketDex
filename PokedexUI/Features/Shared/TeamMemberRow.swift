@@ -23,7 +23,7 @@ struct TeamMemberRow: View {
                     Text(member.combatant.name).font(.pixel14)
                     condition
                     Spacer()
-                    Text("battle.level \(member.owned.level)")
+                    Text("battle.level \(member.progress.level)")
                         .font(.pixel12)
                         .foregroundStyle(.secondary)
                 }
@@ -73,7 +73,7 @@ struct TeamMemberRow: View {
 
     /// Its total experience out of what the next level takes.
     private var experience: some View {
-        let progress = member.owned.progress
+        let progress = member.progress
         let next = progress.experience + progress.experienceToNextLevel
         return Meter(value: progress.progressToNextLevel, total: 1, tint: .cyan) {
             Text("teamMember.xp \(progress.experience.pixelFormatted) \(next.pixelFormatted)")

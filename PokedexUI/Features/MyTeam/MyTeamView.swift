@@ -82,8 +82,6 @@ private extension MyTeamView {
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             if viewModel.canRelease {
-                // Not `.destructive`: that would slide the row out before
-                // the player confirms.
                 releaseButton(for: member)
                     .tint(Color.pokedexRed)
             }
@@ -140,10 +138,12 @@ private extension MyTeamView {
     /// Heals everyone for free, as in the games. Shown only while someone
     /// needs it.
     var healingCenter: some View {
-        VStack {
+        HStack {
             Spacer()
             SecondaryCapsuleButton(icon: "cross.case.fill", title: "myTeam.healingCenter", color: .white, action: viewModel.healAll)
         }
+        .padding()
+        .padding(.bottom, DesignKit.Spacing.Primitive.s32)
     }
 
     var favorites: some View {

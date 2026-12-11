@@ -110,6 +110,44 @@ struct AfterBattleTests {
         #expect(wallet.money == 0)
     }
 
+    // MARK: - Results animations
+
+    @Test("The results play the level-ups one by one, then the money, then the moves, then the buttons")
+    func resultsSequence() async {
+        let charmander = species(id: 4, name: "charmander")
+        let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
+        let reward = await rewards().award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
+        let sequence = BattleResultsSequence(reward: reward, pace: 0)
+        #expect(sequence.shownLevel == reward.before.level)
+        #expect(sequence.balance(from: wallet.money) == wallet.money - reward.money, "Before the prize floats up")
+
+        await sequence.play(moveCount: reward.newMoves.count)
+
+        #expect(sequence.shownLevel == reward.after.level)
+        #expect(sequence.barFraction == reward.after.progressToNextLevel)
+        #expect(sequence.levelPopups.shownCount == reward.after.level - reward.before.level, "A \"+1\" per level")
+        #expect(sequence.moneyPopups.shownCount == 1)
+        #expect(sequence.balance(from: wallet.money) == wallet.money)
+        #expect(sequence.shownMoveCount == reward.newMoves.count)
+        #expect(sequence.hasPlayedRewards)
+    }
+
+    @Test("Without a level-up or prize, the bar just fills and no money floats up")
+    func resultsWithoutLevelUp() async {
+        let charmander = species(id: 4, name: "charmander")
+        let caterpie = species(id: 10, name: "caterpie", baseExperience: 1)
+        let reward = await rewards().award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: caterpie, at: 2, paysMoney: false)
+        let sequence = BattleResultsSequence(reward: reward, pace: 0)
+
+        await sequence.play(moveCount: 0)
+
+        #expect(!reward.levelledUp)
+        #expect(sequence.levelPopups.shownCount == 0)
+        #expect(sequence.moneyPopups.shownCount == 0)
+        #expect(sequence.barFraction == reward.after.progressToNextLevel)
+        #expect(sequence.hasPlayedRewards)
+    }
+
     // MARK: - Evolution chains
 
     @Test("A chain lists a species' evolutions by level, with their ids")

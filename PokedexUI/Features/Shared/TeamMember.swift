@@ -5,7 +5,8 @@ import PokeBattleKit
 /// its battle stats at its level and the moves it carries. Shown by My team
 /// and the fighter picker.
 ///
-/// A value snapshot: two compare equal only when everything in them does,
+/// A value snapshot: everything a row shows comes from here, not from the
+/// live `owned`, and two compare equal only when everything in them does,
 /// so a row redraws as soon as any of it changes.
 struct TeamMember: Identifiable, Hashable {
     let owned: OwnedPokemon
@@ -16,6 +17,8 @@ struct TeamMember: Identifiable, Hashable {
     let combatant: Combatant
     /// The moves it carries, in order.
     let moves: [Move]
+    /// Its level and experience on its growth rate.
+    let progress: LevelProgress
 
     var id: UUID { owned.id }
 
@@ -24,7 +27,7 @@ struct TeamMember: Identifiable, Hashable {
 
     /// The same member with `combatant`'s HP and status, after an item.
     func with(_ combatant: Combatant) -> TeamMember {
-        TeamMember(owned: owned, species: species, combatant: combatant, moves: moves)
+        TeamMember(owned: owned, species: species, combatant: combatant, moves: moves, progress: progress)
     }
 }
 
@@ -46,7 +49,8 @@ struct TeamMembers {
             combatant: pokemon.withCondition(
                 Combatant(pokemon: PokemonViewModel(pokemon: species), moves: [], rules: rules, level: pokemon.level)
             ),
-            moves: pokemon.carriedMoves.compactMap { catalog.move(named: $0) }
+            moves: pokemon.carriedMoves.compactMap { catalog.move(named: $0) },
+            progress: pokemon.progress
         )
     }
 

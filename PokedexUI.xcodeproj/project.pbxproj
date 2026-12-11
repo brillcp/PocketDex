@@ -11,6 +11,7 @@
 		D5E00000000000000000A13C /* SpentItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A13B /* SpentItems.swift */; };
 		D5E00000000000000000A128 /* BattleConclusion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A127 /* BattleConclusion.swift */; };
 		D5E00000000000000000A10E /* BattleResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10D /* BattleResultsView.swift */; };
+		D5E00000000000000000A148 /* BattleResultsSequence.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A147 /* BattleResultsSequence.swift */; };
 		D5E00000000000000000A10C /* BattleResultsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10B /* BattleResultsViewModel.swift */; };
 		D5E00000000000000000A10A /* BattleRewards.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A109 /* BattleRewards.swift */; };
 		D5BA60000000000000000051 /* ItemImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA60000000000000000050 /* ItemImage.swift */; };
@@ -54,6 +55,10 @@
 		D58900C23082533300C96B56 /* FighterPickerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C13082533300C96B56 /* FighterPickerViewModel.swift */; };
 		D58900C4308254D800C96B56 /* MovePoolBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C3308254D800C96B56 /* MovePoolBuilder.swift */; };
 		D58900C63082553C00C96B56 /* ViewModelFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C53082553C00C96B56 /* ViewModelFactory.swift */; };
+		D5E00000000000000000A146 /* ViewModelFactory+Multiplayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A145 /* ViewModelFactory+Multiplayer.swift */; };
+		D5E00000000000000000A144 /* ViewModelFactory+Battle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A143 /* ViewModelFactory+Battle.swift */; };
+		D5E00000000000000000A142 /* ViewModelFactory+Team.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A141 /* ViewModelFactory+Team.swift */; };
+		D5E00000000000000000A140 /* ViewModelFactory+Pokedex.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A13F /* ViewModelFactory+Pokedex.swift */; };
 		D5E00000000000000000A112 /* PreviewSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A111 /* PreviewSamples.swift */; };
 		D58900C83082575A00C96B56 /* BattleEventPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900C73082575A00C96B56 /* BattleEventPlayer.swift */; };
 		D58900CC3082578D00C96B56 /* PokedexStoreProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58900CB3082578D00C96B56 /* PokedexStoreProvider.swift */; };
@@ -186,6 +191,7 @@
 		D5E00000000000000000A13B /* SpentItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpentItems.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A127 /* BattleConclusion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleConclusion.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10D /* BattleResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsView.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A147 /* BattleResultsSequence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsSequence.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10B /* BattleResultsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsViewModel.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A109 /* BattleRewards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleRewards.swift; sourceTree = "<group>"; };
 		D5BA60000000000000000050 /* ItemImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemImage.swift; sourceTree = "<group>"; };
@@ -229,6 +235,10 @@
 		D58900C13082533300C96B56 /* FighterPickerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FighterPickerViewModel.swift; sourceTree = "<group>"; };
 		D58900C3308254D800C96B56 /* MovePoolBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovePoolBuilder.swift; sourceTree = "<group>"; };
 		D58900C53082553C00C96B56 /* ViewModelFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelFactory.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A145 /* ViewModelFactory+Multiplayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModelFactory+Multiplayer.swift"; sourceTree = "<group>"; };
+		D5E00000000000000000A143 /* ViewModelFactory+Battle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModelFactory+Battle.swift"; sourceTree = "<group>"; };
+		D5E00000000000000000A141 /* ViewModelFactory+Team.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModelFactory+Team.swift"; sourceTree = "<group>"; };
+		D5E00000000000000000A13F /* ViewModelFactory+Pokedex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModelFactory+Pokedex.swift"; sourceTree = "<group>"; };
 		D5E00000000000000000A111 /* PreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSamples.swift; sourceTree = "<group>"; };
 		D58900C73082575A00C96B56 /* BattleEventPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleEventPlayer.swift; sourceTree = "<group>"; };
 		D58900CB3082578D00C96B56 /* PokedexStoreProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokedexStoreProvider.swift; sourceTree = "<group>"; };
@@ -537,6 +547,10 @@
 				D5E0000000000000000000C2 /* AppContainer.swift */,
 				D551306A2E3C0CEC0004A44B /* EnvironmentValues */,
 				D58900C53082553C00C96B56 /* ViewModelFactory.swift */,
+				D5E00000000000000000A145 /* ViewModelFactory+Multiplayer.swift */,
+				D5E00000000000000000A143 /* ViewModelFactory+Battle.swift */,
+				D5E00000000000000000A141 /* ViewModelFactory+Team.swift */,
+				D5E00000000000000000A13F /* ViewModelFactory+Pokedex.swift */,
 				D5E00000000000000000A111 /* PreviewSamples.swift */,
 			);
 			path = App;
@@ -592,6 +606,7 @@
 			children = (
 				D5E00000000000000000A127 /* BattleConclusion.swift */,
 				D5E00000000000000000A10D /* BattleResultsView.swift */,
+				D5E00000000000000000A147 /* BattleResultsSequence.swift */,
 				D5E00000000000000000A10B /* BattleResultsViewModel.swift */,
 				D5E00000000000000000A109 /* BattleRewards.swift */,
 			);
@@ -946,6 +961,7 @@
 				D5E00000000000000000A13C /* SpentItems.swift in Sources */,
 				D5E00000000000000000A128 /* BattleConclusion.swift in Sources */,
 				D5E00000000000000000A10E /* BattleResultsView.swift in Sources */,
+				D5E00000000000000000A148 /* BattleResultsSequence.swift in Sources */,
 				D5E00000000000000000A10C /* BattleResultsViewModel.swift in Sources */,
 				D5E00000000000000000A10A /* BattleRewards.swift in Sources */,
 				D5BA14042E70000000000405 /* TypeColor.swift in Sources */,
@@ -1026,6 +1042,10 @@
 				D5BA60000000000000000009 /* BattleBagSheet.swift in Sources */,
 				D5E0000000000000000000E5 /* BattlerSprite.swift in Sources */,
 				D58900C63082553C00C96B56 /* ViewModelFactory.swift in Sources */,
+				D5E00000000000000000A146 /* ViewModelFactory+Multiplayer.swift in Sources */,
+				D5E00000000000000000A144 /* ViewModelFactory+Battle.swift in Sources */,
+				D5E00000000000000000A142 /* ViewModelFactory+Team.swift in Sources */,
+				D5E00000000000000000A140 /* ViewModelFactory+Pokedex.swift in Sources */,
 				D5E00000000000000000A112 /* PreviewSamples.swift in Sources */,
 				D5E0000000000000000000F1 /* BattleLogFeed.swift in Sources */,
 				D5E0000000000000000000E7 /* ShakeEffect.swift in Sources */,

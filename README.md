@@ -193,6 +193,8 @@ extension EnvironmentValues {
 PokemonDetailView(viewModel: viewModels.pokemonDetail(for: pokemon))
 ```
 
+The factory is split by feature (`ViewModelFactory+Pokedex`, `+Team`, `+Battle`, `+Multiplayer`); the main file holds the stores they share.
+
 View models take only what they use: the Pokédex and Items view models take the repository, battle screens a `BattleServices` slice, the multiplayer handshake and battle only the messaging half of the multipeer service (`PeerMessaging`), and read-only code only `BattleCatalogReading`. Screens that open other screens (the fighter picker, the multiplayer handshake) get a build closure from the factory rather than constructing the next view model themselves, and the repository and evolution service share one background `PokedexStore` from an injected `PokedexStoreProvider`. A different container (with stub services, or an in-memory `ModelContainer` via `AppContainer.makeModelContainer(inMemory: true)`) can be injected the same way; the rest of the app is unaware.
 
 ## Storage
@@ -408,7 +410,7 @@ The first launch downloads everything once; every later launch reads from SwiftD
 | `PokeBattleKit` | Type chart (18 type damage relations) + full move catalogue | App launch via `BattleCatalog.load()` (retried by the loadout screen if it failed) |
 | `PokedexRepository` | `/pokemon?limit=1150` index, then every detail + species in parallel | First launch, with a progress overlay |
 | `EvolutionService` | Every evolution chain referenced by the species | First launch (prefetch), then cache-first on detail screens |
-| `PokedexRepository` | Full item catalogue with prices, grouped by category | At launch, after the battle catalogue (My bag shows the items' pictures), or on the first Items tab visit if that comes first; both share one import |
+| `PokedexRepository` | Full item catalogue with prices, grouped by category | At launch, alongside the battle catalogue (My bag shows the items' pictures), or on the first Items tab visit if that comes first; both share one import |
 
 Decoding happens in parallel off the main thread, the import runs on the background `PokedexStore`, and the main thread only receives whole-percent progress updates. Sprites are fetched, decoded, and color-analyzed concurrently as grid cells appear; dominant colors are cached in-process by pokemon id.
 
