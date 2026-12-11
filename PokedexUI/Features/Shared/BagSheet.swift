@@ -7,33 +7,46 @@ import PokeBattleKit
 /// can be used, and only those `isUsable` allows; the rest are disabled.
 /// In a battle (`BattleBagSheet`) or between battles, on one Pokémon.
 ///
-/// The sheet is as tall as about three rows of the grid; more items
-/// scroll.
+/// The sheet is as tall as its navigation bar and about three rows of the
+/// grid; more items scroll.
 struct BagSheet: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Query(sort: \BagItem.itemName) private var savedBag: [BagItem]
-    @State private var headerHeight: CGFloat = 0
+    /// The navigation bar's height, measured from the grid's top inset.
+    @State private var barHeight: CGFloat = 56
     /// Measured from the cells; starts at a `BagItemCard`'s usual height.
     @State private var cellHeight: CGFloat = 132
 
     /// Items to list besides the saved bag's, such as a battle's own copy.
     var extraItemNames: [String] = []
-    /// What's left of the item limit, shown in the header; `nil` without
-    /// one.
-    var usesLeft: Int? = nil
     /// How many of an item there are; `nil` for the saved bag's count.
     var count: (String) -> Int? = { _ in nil }
+    /// Opens the Market, from a toolbar button; no button without it.
+    var onOpenMarket: (() -> Void)? = nil
     let isUsable: (BattleItem) -> Bool
     let onUse: (BattleItem) -> Void
 
     var body: some View {
-        VStack(spacing: DesignKit.Spacing.Primitive.s0) {
-            header
+        NavigationStack {
             ScrollView {
                 LazyVGrid(columns: GridLayout.three.layout, spacing: GridLayout.three.spacing) {
                     ForEach(itemNames, id: \.self, content: cell)
                 }
             }
             .scrollIndicators(.hidden)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.safeAreaInsets.top
+            } action: { height in
+                barHeight = height
+            }
+            .applyPokedexStyling(title: MyBag.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
+            .toolbar {
+                if let onOpenMarket {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(Market.title, systemImage: Market.icon, action: onOpenMarket)
+                    }
+                }
+            }
         }
         .font(.pixel16)
         .foregroundStyle(.white)
@@ -45,30 +58,10 @@ struct BagSheet: View {
 
 // MARK: - Private
 private extension BagSheet {
-    /// The header plus the grid rows, and a little room at the bottom.
+    /// The navigation bar plus the grid rows, and a little room at the
+    /// bottom.
     var sheetHeight: CGFloat {
-        headerHeight + cellHeight * 3 + GridLayout.three.spacing + DesignKit.Spacing.Primitive.s16
-    }
-
-    var header: some View {
-        HStack {
-            Label(MyBag.title, systemImage: MyBag.icon)
-            Spacer()
-            if let usesLeft {
-                Text("battle.bag.usesLeft \(usesLeft)")
-                    .foregroundStyle(.secondary)
-                    .font(.pixel12)
-            }
-        }
-        .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
-        .padding(.top, DesignKit.Spacing.Primitive.s24)
-        .padding(.bottom, DesignKit.Spacing.Primitive.s16)
-        .background(Color.pokedexRed)
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.size.height
-        } action: { height in
-            headerHeight = height
-        }
+        barHeight + cellHeight * 3 + GridLayout.three.spacing + DesignKit.Spacing.Primitive.s16
     }
 
     var itemNames: [String] {

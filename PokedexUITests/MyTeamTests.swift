@@ -41,6 +41,7 @@ struct MyTeamTests {
             member: try #require(members.member(owned)),
             store: store,
             bag: BagStore(modelContext: container.mainContext),
+            healingCenter: HealingCenter(store: store, wallet: BagStore(modelContext: container.mainContext), members: members),
             catalog: catalog,
             movePools: MovePoolBuilder(catalog: catalog, baseForms: NoBaseForms())
         )
@@ -111,61 +112,66 @@ struct MyTeamTests {
         #expect(bag.count(of: "revive") == 0)
     }
 
-    @Test("The Healing Center heals everyone, charging for the fainted")
-    func healingCenter() {
+    @Test("One Pokemon heals on its own page: free while it stands, the fee once it has fainted")
+    func healOne() throws {
         let charmander = charmander()
         let hurt = store.addPokemon(charmander, level: 5)
         hurt.hpLost = 5
-        hurt.statusName = Status.poison.rawValue
+        hurt.statusName = Status.burn.rawValue
         let fainted = store.addPokemon(charmander, level: 5)
         fainted.hpLost = 999
         bag.earn(1_500)
-        let viewModel = teamViewModel()
-        viewModel.update(owned: store.ownedPokemon())
-        #expect(viewModel.needsHealing)
-        #expect(viewModel.healingCost == HealingCenter.revivalFee)
 
-        viewModel.healAll()
+        let hurtPage = memberViewModel(for: hurt, bag: bag)
+        #expect(hurtPage.needsHealing)
+        #expect(hurtPage.healingCost == 0)
+        hurtPage.heal()
+        #expect(!hurtPage.needsHealing)
+        #expect(hurt.hpLost == 0 && hurt.status == .none)
+        #expect(bag.money == 1_500)
 
-        #expect(store.ownedPokemon().allSatisfy { $0.hpLost == 0 && $0.status == .none })
+        let faintedPage = memberViewModel(for: fainted, bag: bag)
+        #expect(faintedPage.healingCost == HealingCenter.revivalFee)
+        faintedPage.heal()
+        #expect(!faintedPage.member.isFainted)
         #expect(bag.money == 500)
     }
 
-    @Test("Healing is free for the standing; the money revives as many fainted as it covers")
-    func healingCenterShortOfMoney() {
+    @Test("While another Pokemon can battle, a fainted one can't be healed without the fee")
+    func healOneTooPoor() {
         let charmander = charmander()
-        let hurt = store.addPokemon(charmander, level: 5)
-        hurt.hpLost = 5
-        let first = store.addPokemon(charmander, level: 5)
-        first.hpLost = 999
-        let second = store.addPokemon(charmander, level: 5)
-        second.hpLost = 999
-        bag.earn(1_200)
-        let viewModel = teamViewModel()
-        viewModel.update(owned: store.ownedPokemon())
-        #expect(viewModel.healingCost == 2 * HealingCenter.revivalFee)
+        store.addPokemon(charmander, level: 5)
+        let fainted = store.addPokemon(charmander, level: 5)
+        fainted.hpLost = 999
+        bag.earn(999)
+        let page = memberViewModel(for: fainted, bag: bag)
 
-        viewModel.healAll()
-
-        #expect(hurt.hpLost == 0)
-        #expect([first, second].count { $0.hpLost == 0 } == 1, "Only one revival was covered")
-        #expect(bag.money == 200)
+        #expect(!page.canHeal)
+        page.heal()
+        #expect(page.member.isFainted)
+        #expect(fainted.hpLost == 999)
+        #expect(bag.money == 999)
     }
 
-    @Test("With everyone fainted and no money, one is revived for free")
-    func healingCenterBroke() {
+    @Test("With every Pokemon fainted and too little money, reviving one is free")
+    func healOneStranded() {
         let charmander = charmander()
         let first = store.addPokemon(charmander, level: 5)
         first.hpLost = 999
         let second = store.addPokemon(charmander, level: 5)
         second.hpLost = 999
-        let viewModel = teamViewModel()
-        viewModel.update(owned: store.ownedPokemon())
+        bag.earn(500)
 
-        viewModel.healAll()
+        let firstPage = memberViewModel(for: first, bag: bag)
+        #expect(firstPage.healingCost == 0)
+        #expect(firstPage.canHeal)
+        firstPage.heal()
+        #expect(!firstPage.member.isFainted)
+        #expect(bag.money == 500)
 
-        #expect([first, second].count { $0.hpLost == 0 } == 1)
-        #expect(bag.money == 0)
+        let secondPage = memberViewModel(for: second, bag: bag)
+        #expect(secondPage.healingCost == HealingCenter.revivalFee, "One can battle again, so the next costs the fee")
+        #expect(!secondPage.canHeal)
     }
 
     @Test("The last team member can't be released")
@@ -191,17 +197,19 @@ private extension MyTeamTests {
             member: members.member(owned)!,
             store: store,
             bag: bag,
+            healingCenter: HealingCenter(store: store, wallet: bag, members: members),
             catalog: catalog,
             movePools: MovePoolBuilder(catalog: catalog, baseForms: NoBaseForms())
         )
     }
 
     func teamViewModel() -> MyTeamViewModel {
-        MyTeamViewModel(members: members, store: store, healingCenter: HealingCenter(store: store, wallet: bag)) { member in
+        MyTeamViewModel(members: members, store: store) { member in
             TeamMemberViewModel(
                 member: member,
                 store: store,
                 bag: BagStore(modelContext: container.mainContext),
+                healingCenter: HealingCenter(store: store, wallet: BagStore(modelContext: container.mainContext), members: members),
                 catalog: catalog,
                 movePools: MovePoolBuilder(catalog: catalog, baseForms: NoBaseForms())
             )

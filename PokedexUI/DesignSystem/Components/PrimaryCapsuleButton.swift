@@ -49,6 +49,8 @@ struct SecondaryCapsuleButton: View {
     let title: LocalizedStringKey
     let color: Color
     var isEnabled: Bool = true
+    /// Stretches to the width it's given, as side by side in a row.
+    var fillsWidth: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -58,6 +60,7 @@ struct SecondaryCapsuleButton: View {
         } label: {
             Label(title, systemImage: icon)
                 .font(.pixel14)
+                .frame(maxWidth: fillsWidth ? .infinity : nil)
                 .padding(.vertical, DesignKit.Spacing.Primitive.s10)
                 .padding(.horizontal, DesignKit.Spacing.Primitive.s12)
                 .foregroundStyle(color)

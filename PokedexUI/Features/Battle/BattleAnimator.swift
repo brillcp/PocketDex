@@ -219,18 +219,6 @@ final class BattleAnimator {
         postPopup(SpritePopup(text: "+\(amount.pixelFormatted)", color: .green), on: side)
     }
 
-    /// "+150 XP" in green over the player's Pokémon, after a win or a catch.
-    func postExperience(_ points: Int) {
-        guard points > 0 else { return }
-        postPopup(SpritePopup(text: Localized("battle.experiencePopup", points.pixelFormatted), color: .green), on: .player)
-    }
-
-    /// "+$100" in yellow over the player's Pokémon, after a win.
-    func postMoney(_ amount: Int) {
-        guard amount > 0 else { return }
-        postPopup(SpritePopup(text: Localized("money.gained", amount.pixelFormatted), color: .yellow), on: .player)
-    }
-
     /// "+1 ATK" in green for a rise, "-2 DEF" in red for a drop.
     func postStatChange(side: Side, stat: String, delta: Int) {
         guard delta != 0 else { return }

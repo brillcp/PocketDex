@@ -55,6 +55,15 @@ protocol BattleConcluding: AnyObject {
     var reward: BattleReward? { get }
 }
 
+/// A battle whose bag takes in what the player bought or sold in the
+/// Market mid-battle: a wild battle. Not one between two devices, where
+/// each player's bag is shared with the other.
+@MainActor
+protocol BattleRestocking: AnyObject {
+    /// Takes this battle's bag from "My bag" again.
+    func restockBag()
+}
+
 /// `BattleViewModelProtocol` and `BattleConcluding` for battles against a
 /// wild Pokémon, played by the AI.
 ///
@@ -88,6 +97,8 @@ final class BattleViewModel {
     private let fighter: OwnedPokemon
     /// Where a catch of the opponent joins the player's Pokémon.
     private let store: any OwnedPokemonStoring
+    /// "My bag", for the bag again after the Market.
+    private let bag: any BagStoring
     /// Items the player uses leave the saved "My bag".
     private let spentItems: SpentItems
     /// The wild Pokémon's species and level, for a catch.
@@ -154,6 +165,7 @@ final class BattleViewModel {
         self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
         self.fighter         = fighter
         self.store           = store
+        self.bag             = bag
         self.spentItems      = SpentItems(bag: bag)
         self.opponentSpecies = opponent.pokemon
         self.opponentLevel   = opponentLevel
@@ -201,6 +213,17 @@ extension BattleViewModel: BattleConcluding {
     }
 
     var reward: BattleReward? { conclusion.reward }
+}
+
+extension BattleViewModel: BattleRestocking {
+    /// Items used leave "My bag" each round, so it holds what this battle's
+    /// bag does, plus what the Market added and less what it took.
+    func restockBag() {
+        guard var state = engine?.state, let typeChart = stage.typeChart else { return }
+        state.playerBag = bag.battleBag()
+        engine = BattleEngine(state: state, typeChart: typeChart)
+        stage.state = state
+    }
 }
 
 // MARK: - Private functions

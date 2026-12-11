@@ -8,7 +8,7 @@ import PokeBattleKit
 /// total, before the money changes hands.
 @MainActor
 @Observable
-final class MarketViewModel {
+final class MarketViewModel: Identifiable {
     enum Mode: Hashable, CaseIterable {
         case buy
         case sell

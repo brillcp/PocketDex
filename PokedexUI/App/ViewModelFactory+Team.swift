@@ -8,14 +8,20 @@ extension ViewModelFactory {
         MyTeamViewModel(
             members: teamMembers,
             store: owned,
-            healingCenter: HealingCenter(store: owned, wallet: bag),
             makeMemberViewModel: teamMember
         )
     }
 
     @MainActor
     func teamMember(_ member: TeamMember) -> TeamMemberViewModel {
-        TeamMemberViewModel(member: member, store: owned, bag: bag, catalog: container.battleCatalog, movePools: movePools)
+        TeamMemberViewModel(
+            member: member,
+            store: owned,
+            bag: bag,
+            healingCenter: HealingCenter(store: owned, wallet: bag, members: teamMembers),
+            catalog: container.battleCatalog,
+            movePools: movePools
+        )
     }
 
     @MainActor

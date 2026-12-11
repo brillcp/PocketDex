@@ -3,14 +3,15 @@ import Observation
 import PokeBattleKit
 
 /// Drives `TeamMemberView`: one of the player's Pokémon with every move it
-/// has learned, where the four it carries into battle are picked, and
-/// items from "My bag" to heal, cure or revive it between battles. A change
-/// is saved as soon as it's made.
+/// has learned, where the four it carries into battle are picked, items
+/// from "My bag" to heal, cure or revive it between battles, and the
+/// Healing Center for it alone. A change is saved as soon as it's made.
 @MainActor
 @Observable
 final class TeamMemberViewModel {
     private let store: any OwnedPokemonStoring
     private let bag: any BagStoring
+    private let healingCenter: HealingCenter
     private let catalog: BattleCatalog
     private let movePools: MovePoolBuilder
 
@@ -22,12 +23,14 @@ final class TeamMemberViewModel {
         member: TeamMember,
         store: any OwnedPokemonStoring,
         bag: any BagStoring,
+        healingCenter: HealingCenter,
         catalog: BattleCatalog,
         movePools: MovePoolBuilder
     ) {
         self.member = member
         self.store = store
         self.bag = bag
+        self.healingCenter = healingCenter
         self.catalog = catalog
         self.movePools = movePools
     }
@@ -58,6 +61,29 @@ extension TeamMemberViewModel {
     /// Whether `item` would help it now.
     func canUse(_ item: BattleItem) -> Bool {
         item.canUseOutsideBattle(on: member.combatant)
+    }
+
+    /// Whether it has lost HP, has a status or has fainted.
+    var needsHealing: Bool {
+        PokemonCondition(of: member.combatant).needsHealing
+    }
+
+    /// What healing it at the Healing Center costs: the fee if it has
+    /// fainted, otherwise nothing.
+    var healingCost: Int {
+        healingCenter.cost(of: member)
+    }
+
+    /// Whether the money covers healing it.
+    var canHeal: Bool {
+        healingCenter.canHeal(member)
+    }
+
+    /// Heals it to full HP with no status, at the Healing Center's price.
+    /// Does nothing when the money falls short.
+    func heal() {
+        guard healingCenter.heal(member) else { return }
+        member = member.with(PokemonCondition.healthy.applied(to: member.combatant))
     }
 
     /// Uses one `item` from "My bag" on it and keeps the result. Does

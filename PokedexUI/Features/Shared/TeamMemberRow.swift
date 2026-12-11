@@ -71,12 +71,15 @@ struct TeamMemberRow: View {
         .animation(DesignKit.Animation.Primitive.easeOut120, value: current)
     }
 
-    /// Its total experience out of what the next level takes.
+    /// The experience gained in this level out of what the level takes, as
+    /// the bar shows it.
     private var experience: some View {
         let progress = member.progress
-        let next = progress.experience + progress.experienceToNextLevel
+        let levelStart = progress.rate.experience(forLevel: progress.level)
+        let gained = progress.experience - levelStart
+        let needed = gained + progress.experienceToNextLevel
         return Meter(value: progress.progressToNextLevel, total: 1, tint: .cyan) {
-            Text("teamMember.xp \(progress.experience.pixelFormatted) \(next.pixelFormatted)")
+            Text("teamMember.xp \(gained.pixelFormatted) \(needed.pixelFormatted)")
         }
     }
 

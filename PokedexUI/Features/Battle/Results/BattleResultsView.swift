@@ -47,6 +47,7 @@ struct BattleResultsView: View {
         .toolbarVisibility(.hidden, for: .tabBar)
         .task(playRewards)
         .onChange(of: viewModel.phase, revealEvolutionMoves)
+        .sensoryFeedback(.selection, trigger: sequence.experiencePopups.shownCount)
         .sensoryFeedback(.selection, trigger: sequence.levelPopups.shownCount)
         .sensoryFeedback(.selection, trigger: sequence.moneyPopups.shownCount)
         .sensoryFeedback(.success, trigger: viewModel.phase) { _, new in new == .evolved }
@@ -61,7 +62,8 @@ private extension BattleResultsView {
     var name: String { viewModel.species.name.capitalized }
     var reward: BattleReward { viewModel.reward }
 
-    /// Glows white while it evolves, then turns into the new species.
+    /// Dances, glows white while it evolves, then turns into the new
+    /// species.
     var sprite: some View {
         SpriteImage(url: viewModel.species.frontSprite, style: .plain)
             .frame(width: Self.spriteSize, height: Self.spriteSize)
@@ -69,6 +71,11 @@ private extension BattleResultsView {
             .id(viewModel.species.id)
             .transition(.blurReplace)
             .animation(isEvolving ? .easeInOut(duration: 0.35).repeatForever() : .default, value: isEvolving)
+            .phaseAnimator([0.0, 10.0]) { content, tilt in
+                content.rotationEffect(.degrees(tilt))
+            } animation: { _ in
+                DesignKit.Animation.Primitive.bouncy35
+            }
     }
 
     @ViewBuilder
@@ -100,7 +107,13 @@ private extension BattleResultsView {
     var experience: some View {
         VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s16) {
             HStack {
-                Text("results.experience \(reward.experience.pixelFormatted)")
+                Text("teamMember.xp \(sequence.shownGained.pixelFormatted) \(sequence.shownNeeded.pixelFormatted)")
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(sequence.shownGained)))
+                    .animation(DesignKit.Animation.Primitive.easeInOut20, value: sequence.shownGained)
+                    .overlay(alignment: .top) {
+                        FloatingValuePopups(popups: sequence.experiencePopups.popups)
+                    }
                 Spacer()
                 if sequence.shownLevel > reward.before.level {
                     Chip("results.grewTo \(sequence.shownLevel)", style: .success)

@@ -4,9 +4,8 @@ import SwiftData
 /// The My team tab: every Pokémon the player owns, their starter and all
 /// their catches, strongest first. Opening one shows its moves, where its
 /// carried four are picked; long-pressing or swiping one offers to
-/// release it, and the list animates as it goes. While anyone is hurt, a
-/// Pokémon Center button at the bottom heals them all. The toolbar opens
-/// Favorites and My bag.
+/// release it, and the list animates as it goes. Each is healed from its
+/// own page. The toolbar opens Favorites and My bag.
 struct MyTeamView: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -27,8 +26,6 @@ struct MyTeamView: View {
                     ToolbarItem { favorites }
                     ToolbarItem { myBag }
                 }
-                .safeAreaBar(edge: .bottom, content: healingCenterBar)
-                .sensoryFeedback(.success, trigger: viewModel.needsHealing) { old, new in old && !new }
                 .onChange(of: owned.map(\.snapshot), initial: true, updateTeam)
                 .navigationDestination(item: $viewModel.selected) { member in
                     TeamMemberView(viewModel: viewModel.memberViewModel(for: member))
@@ -121,36 +118,6 @@ private extension MyTeamView {
             get: { viewModel.releasing != nil },
             set: { if !$0 { viewModel.releasing = nil } }
         )
-    }
-
-    /// The healing button, sliding in while someone needs healing. The
-    /// animation is scoped to the bar: on the whole screen it also caught
-    /// the list's first fill, growing the rows in from narrow.
-    func healingCenterBar() -> some View {
-        VStack {
-            if viewModel.needsHealing {
-                healingCenter
-                    .padding(.bottom, DesignKit.Spacing.Primitive.s8)
-                    .transition(.move(edge: .bottom).combined(with: .blurReplace))
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.needsHealing)
-    }
-
-    /// Heals everyone, with the price of reviving the fainted ones when
-    /// there are any. Shown only while someone needs it.
-    var healingCenter: some View {
-        HStack {
-            Spacer()
-            SecondaryCapsuleButton(icon: "cross.case.fill", title: healingCenterTitle, color: .white, action: viewModel.healAll)
-        }
-        .padding()
-    }
-
-    var healingCenterTitle: LocalizedStringKey {
-        let cost = viewModel.healingCost
-        return cost > 0 ? "myTeam.healingCenter.cost \(cost.pixelFormatted)" : "myTeam.healingCenter"
     }
 
     var favorites: some View {

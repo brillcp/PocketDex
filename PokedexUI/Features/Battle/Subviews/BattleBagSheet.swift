@@ -6,20 +6,35 @@ import PokeBattleKit
 /// can be used, and only while they'd do something
 /// (`BattleState.canUse(_:by:)`): a heal when hurt, a cure for the current
 /// status, a Poké Ball against a wild opponent. The rest are disabled.
+///
+/// In a wild battle the Market opens from it; what's bought there can be
+/// used in this battle.
 struct BattleBagSheet: View {
+    @Environment(\.viewModels) private var viewModels
+    @State private var market: MarketViewModel?
+
     /// The battle as it stands: the battle's copy of the bag, item uses
     /// left, and who an item would act on.
     let state: BattleState
+    /// Takes the battle's bag from "My bag" again once the Market closes;
+    /// `nil` where the Market can't open (a battle between two devices).
+    var onRestock: (() -> Void)? = nil
     let onUse: (BattleItem) -> Void
 
     var body: some View {
         BagSheet(
             extraItemNames: state.playerBag.itemNames,
-            usesLeft: state.itemUsesLeft(for: .player),
             count: battleCount,
+            onOpenMarket: onOpenMarket,
             isUsable: isUsable,
             onUse: onUse
         )
+        .sheet(item: $market, onDismiss: onRestock) { market in
+            NavigationStack {
+                MarketView(viewModel: market)
+            }
+            .presentationDetents([.large])
+        }
     }
 }
 
@@ -33,5 +48,15 @@ private extension BattleBagSheet {
 
     func isUsable(_ item: BattleItem) -> Bool {
         state.canUse(item, by: .player)
+    }
+
+    /// Only where the battle takes in what's bought (`onRestock`).
+    var onOpenMarket: (() -> Void)? {
+        guard onRestock != nil else { return nil }
+        return openMarket
+    }
+
+    func openMarket() {
+        market = viewModels.market()
     }
 }

@@ -3,10 +3,7 @@
 /** Battle **/
 "battle.back" = "Back";
 "battle.bag.count %lld" = "x%lld";
-"battle.bag.usesLeft %lld" = "%lld items left this battle";
-"battle.continue" = "Continue";
 "battle.error.dataNotLoaded" = "Battle data is still loading. Try again in a moment.";
-"battle.experiencePopup" = "+%@ XP";
 "battle.level %lld" = "Lv.%lld";
 "battle.rematch" = "Rematch";
 "battle.stat.accuracy" = "ACC";
@@ -34,8 +31,6 @@
 "battleLog.damaged" = "%1$@ took %2$@";
 "battleLog.damaged.amount" = "%@ dmg";
 "battleLog.draw" = "It's a draw.";
-"battleLog.experience" = "%1$@ gained %2$@!";
-"battleLog.experience.amount" = "%@ Exp. Points";
 "battleLog.failed" = "But it %@";
 "battleLog.failed.highlight" = "failed";
 "battleLog.fainted" = "%1$@ %2$@";
@@ -45,13 +40,9 @@
 "battleLog.healed" = "%1$@ restored %2$@";
 "battleLog.healed.amount" = "%@ HP";
 "battleLog.hitCount" = "Hit %@!";
-"battleLog.learned" = "%1$@ learned %2$@!";
-"battleLog.levelUp" = "%1$@ grew to %2$@!";
-"battleLog.levelUp.level" = "Lv.%lld";
 "battleLog.lostFocus" = "%1$@ lost its %2$@";
 "battleLog.lostFocus.highlight" = "focus";
 "battleLog.missed" = "%@'s attack missed";
-"battleLog.money" = "You got %@ for winning!";
 "battleLog.noEffect" = "It had no effect on %@";
 "battleLog.notVeryEffective" = " (not very effective)";
 "battleLog.opponentReady" = "%@ is ready to battle!";
@@ -160,7 +151,6 @@
 "market.title" = "Market";
 
 /** Money **/
-"money.amount" = "$%@";
 "money.amount %@" = "$%@";
 "money.gained" = "+$%@";
 "money.label %lld" = "%lld dollars";
@@ -194,8 +184,6 @@
 "myBag.title" = "My bag";
 
 /** My Team **/
-"myTeam.healingCenter" = "Heal Party";
-"myTeam.healingCenter.cost %@" = "Heal Party ($%@)";
 "myTeam.release" = "Release";
 "myTeam.release.message" = "You can't undo this.";
 "myTeam.release.title %@" = "Release %@?";
@@ -213,7 +201,7 @@
 "results.evolve" = "Evolve";
 "results.evolved %@ %@" = "%1$@ evolved into %2$@!";
 "results.evolving %@" = "What? %@ is evolving!";
-"results.experience %@" = "+%@ Exp. Points";
+"results.experienceGained" = "+%@ XP";
 "results.grewTo %lld" = "Grew to Lv.%lld";
 "results.newMoves" = "New moves";
 "results.notNow" = "Not now";
@@ -260,6 +248,8 @@
 
 /** Team Member **/
 "teamMember.fainted" = "Fainted";
+"teamMember.heal" = "Heal";
+"teamMember.heal.cost %@" = "Heal $%@";
 "teamMember.hp %@ %@" = "HP %1$@ / %2$@";
 "teamMember.pokedexEntry" = "Dex entry";
 "teamMember.useItem" = "Use item";

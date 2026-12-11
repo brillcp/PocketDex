@@ -140,29 +140,15 @@ extension BattleStage {
         }
     }
 
-    /// What the player got, as the games show it: "+150 XP" floating over
-    /// its Pokémon with the experience line, then for a win "+$100"
-    /// floating over it with the prize money line, a
-    /// line for each new level (its HP card following, unless
+    /// What the player got: its HP card at the new level (unless
     /// `updatesCardLevel` is off, as between devices, where the card shows
-    /// the battle's level), then a line for each move learned.
+    /// the battle's level), then a moment before the results screen, which
+    /// shows the experience, levels, money and new moves.
     func playReward(_ reward: BattleReward, updatesCardLevel: Bool = true) async {
-        let color = animator.playerCues.color
-        animator.postExperience(reward.experience)
-        await showLine(formatter.experienceGained(reward.experience, playerColor: color))
-        if reward.money > 0 {
-            animator.postMoney(reward.money)
-            await showLine(formatter.moneyWon(reward.money))
+        if reward.levelledUp, updatesCardLevel {
+            playerLevel = reward.after.level
         }
-        if reward.levelledUp {
-            for level in (reward.before.level + 1)...reward.after.level {
-                if updatesCardLevel { playerLevel = level }
-                await showLine(formatter.grewToLevel(level, playerColor: color))
-            }
-        }
-        for move in reward.newMoves {
-            await showLine(formatter.learned(move, playerColor: color))
-        }
+        try? await Task.sleep(for: animator.timing.betweenEvents)
     }
 
     /// Back to `initialState` for a rematch, with the entrance again.

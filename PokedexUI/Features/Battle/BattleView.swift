@@ -9,9 +9,9 @@ import PokeBattleKit
 /// `BattleViewModelProtocol`, so this view renders the view model's
 /// `BattleStage` (state, log, animator cues) and forwards move taps and
 /// items picked from the bag. A battle that supports a rematch passes
-/// `rematch` too; a wild battle passes `conclusion`, which offers Continue
-/// once it's over: on to the results after a win or a catch, back to the
-/// Pokémon's page after a loss.
+/// `rematch` too; a battle with an after-battle passes `conclusion`: once
+/// it's over, a win, a draw or a catch moves on to the results by itself,
+/// and a loss offers Back.
 ///
 /// High-frequency animator reads are pushed down into `BattleArena`,
 /// `ThrownItemLayer` and the battle haptics (`battleFeedback`), each in
@@ -33,9 +33,12 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
     /// Offers a rematch once the battle is over; `nil` for battles that
     /// can't have one (a battle between two devices).
     var rematch: (any BattleRematching)?
-    /// Offers Continue once the battle is over; `nil` for battles with no
-    /// after-battle (a battle between two devices).
+    /// Moves on to the results once the battle is over, or offers Back
+    /// after a loss; `nil` for battles with no after-battle.
     var conclusion: (any BattleConcluding)?
+    /// Opens the Market from the bag, with what's bought there usable at
+    /// once; `nil` for battles that can't (a battle between two devices).
+    var restocking: (any BattleRestocking)?
     /// Leaves the battle and the results pushed over it, both at once: the
     /// screen that pushed the battle clears it. (`dismiss` can't, from
     /// under the results.)
@@ -53,9 +56,10 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
             .battleFeedback(animator: viewModel.stage.animator)
             .sheet(isPresented: $showsBag) {
                 if let state = viewModel.stage.state {
-                    BattleBagSheet(state: state, onUse: use)
+                    BattleBagSheet(state: state, onRestock: onRestock, onUse: use)
                 }
             }
+            .onChange(of: canContinue, showResults)
             .navigationDestination(item: $results) { results in
                 BattleResultsView(viewModel: results, onClose: leave)
             }
@@ -117,14 +121,14 @@ private extension BattleView {
                         SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white, action: restart)
                             .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
                     }
-                    if canContinue {
-                        SecondaryCapsuleButton(icon: continueIcon, title: continueTitle, color: .white, action: continueOn)
+                    if canGoBack {
+                        SecondaryCapsuleButton(icon: "arrow.left", title: "battle.back", color: .white, action: dismiss.callAsFunction)
                             .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
                     }
                 }
             }
             .animation(DesignKit.Animation.Primitive.bouncy25, value: canRestart)
-            .animation(DesignKit.Animation.Primitive.bouncy25, value: canContinue)
+            .animation(DesignKit.Animation.Primitive.bouncy25, value: canGoBack)
         }
         .frame(maxHeight: .infinity)
         .coordinateSpace(.named(BattleScreen.space))
@@ -172,28 +176,28 @@ private extension BattleView {
         Task { await rematch.restart() }
     }
 
-    /// Only wild battles (`conclusion`), once the after-battle has played.
+    /// Only battles with an after-battle (`conclusion`), once it has
+    /// played.
     var canContinue: Bool {
         conclusion?.canContinue ?? false
     }
 
-    /// "Continue" when there are results to show, "Back" after a loss.
-    var continueTitle: LocalizedStringKey {
-        conclusion?.reward == nil ? "battle.back" : "battle.continue"
+    /// After a loss: there are no results, so Back to where the battle
+    /// started.
+    var canGoBack: Bool {
+        canContinue && conclusion?.reward == nil
     }
 
-    var continueIcon: String {
-        conclusion?.reward == nil ? "arrow.left" : "arrow.right"
+    /// On to the results by itself after a win, a draw or a catch.
+    func showResults() {
+        guard canContinue, results == nil, let reward = conclusion?.reward else { return }
+        results = viewModels.battleResults(for: reward)
     }
 
-    /// To the results after a win or a catch; back to the Pokémon's page
-    /// after a loss.
-    func continueOn() {
-        if let reward = conclusion?.reward {
-            results = viewModels.battleResults(for: reward)
-        } else {
-            dismiss()
-        }
+    /// Opens the Market from the bag, in battles that can (`restocking`).
+    var onRestock: (() -> Void)? {
+        guard let restocking else { return nil }
+        return { restocking.restockBag() }
     }
 
     func showBag() {

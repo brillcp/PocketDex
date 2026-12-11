@@ -3,8 +3,10 @@ import PokeBattleKit
 
 /// One of the player's Pokémon, opened from My team: its row, then every
 /// move it has learned, where the four it carries into battle are picked.
-/// "Use item" opens "My bag" to heal, cure or revive it. The toolbar opens
-/// its species' Pokédex page.
+/// "Heal" heals it at the Healing Center, with the price when it has
+/// fainted; "Use item" opens "My bag" to heal, cure or revive it. Both are
+/// always there, dimmed while they wouldn't do anything. The
+/// toolbar opens its species' Pokédex page.
 struct TeamMemberView: View {
     @State private var speciesPage: Pokemon?
     @State private var showsBag = false
@@ -16,10 +18,13 @@ struct TeamMemberView: View {
         ScrollView {
             VStack(spacing: DesignKit.Spacing.Primitive.s16) {
                 TeamMemberRow(member: viewModel.member)
-                if viewModel.hasUsableItems {
-                    SecondaryCapsuleButton(icon: MyBag.icon, title: "teamMember.useItem", color: .white, action: showBag)
-                        .transition(.blurReplace)
+                HStack(spacing: DesignKit.Spacing.Primitive.s12) {
+                    SecondaryCapsuleButton(icon: "cross.case.fill", title: healTitle, color: .white, isEnabled: canHeal, fillsWidth: true, action: heal)
+                        .opacity(canHeal ? 1 : Opacity.disabled)
+                    SecondaryCapsuleButton(icon: MyBag.icon, title: "teamMember.useItem", color: .white, isEnabled: viewModel.hasUsableItems, fillsWidth: true, action: showBag)
+                        .opacity(viewModel.hasUsableItems ? 1 : Opacity.disabled)
                 }
+                .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
                 MovePickerGrid(moveSelection: viewModel.selection, recommendationTitle: "loadout.carried")
             }
         }
@@ -30,6 +35,7 @@ struct TeamMemberView: View {
             ToolbarItem { pokedexEntry }
         }
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.hasUsableItems)
+        .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.needsHealing)
         .sheet(isPresented: $showsBag) {
             BagSheet(isUsable: viewModel.canUse, onUse: use)
         }
@@ -49,6 +55,25 @@ private extension TeamMemberView {
 
     func showSpecies() {
         speciesPage = viewModel.member.species
+    }
+
+    /// While it needs healing and the money covers it.
+    var canHeal: Bool {
+        viewModel.needsHealing && viewModel.canHeal
+    }
+
+    /// "Heal", or "Heal ($1,000)" once it has fainted.
+    var healTitle: LocalizedStringKey {
+        let cost = viewModel.healingCost
+        return cost > 0 ? "teamMember.heal.cost \(cost.pixelFormatted)" : "teamMember.heal"
+    }
+
+    /// Heals it; the row shows the result.
+    func heal() {
+        withAnimation(DesignKit.Animation.Primitive.easeInOut25) {
+            viewModel.heal()
+        }
+        usedItemTick += 1
     }
 
     func showBag() {

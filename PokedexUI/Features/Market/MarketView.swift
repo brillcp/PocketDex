@@ -16,15 +16,15 @@ struct MarketView: View {
                 ForEach(viewModel.itemNames, id: \.self, content: cell)
             }
             .animation(DesignKit.Animation.Primitive.easeInOut25, value: viewModel.itemNames)
-            .safeAreaBar(edge: .top) {
-                Picker("market.mode", selection: $viewModel.mode) {
-                    Text("market.buy").tag(MarketViewModel.Mode.buy)
-                    Text("market.sell").tag(MarketViewModel.Mode.sell)
-                }
-                .pickerStyle(.segmented)
-                .environment(\.colorScheme, .dark)
-                .padding()
+        }
+        .safeAreaBar(edge: .top) {
+            Picker("market.mode", selection: $viewModel.mode) {
+                Text("market.buy").tag(MarketViewModel.Mode.buy)
+                Text("market.sell").tag(MarketViewModel.Mode.sell)
             }
+            .pickerStyle(.segmented)
+            .environment(\.colorScheme, .dark)
+            .padding()
         }
         .font(.pixel14)
         .foregroundStyle(.white)

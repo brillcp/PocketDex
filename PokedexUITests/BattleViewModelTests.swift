@@ -90,6 +90,21 @@ struct BattleViewModelTests {
 }
 
 extension BattleViewModelTests {
+    @Test("Items bought or sold in the Market mid-battle join or leave this battle's bag")
+    func restocksFromMarket() throws {
+        wallet.add("potion", count: 2)
+        let viewModel = viewModel(playerBag: wallet.battleBag())
+        #expect(viewModel.stage.state?.playerBag.count(of: "potion") == 2)
+
+        wallet.add("great-ball", count: 3)
+        wallet.remove("potion")
+        viewModel.restockBag()
+
+        let bag = try #require(viewModel.stage.state?.playerBag)
+        #expect(bag.count(of: "great-ball") == 3)
+        #expect(bag.count(of: "potion") == 1)
+    }
+
     @Test("The fighter starts with the HP it kept and keeps what it loses, as in the games")
     func keepsHP() async throws {
         let viewModel = viewModel(hpLost: 40)

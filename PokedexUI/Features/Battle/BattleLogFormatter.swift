@@ -138,30 +138,6 @@ struct BattleLogFormatter {
         return line("battleLog.wildAppeared", attr)
     }
 
-    /// "Charmander gained 150 Exp. Points!", after a win or a catch.
-    func experienceGained(_ points: Int, playerColor: Color?) -> AttributedString {
-        line(
-            "battleLog.experience",
-            nameAttr(playerName, color: playerColor),
-            colored(Localized("battleLog.experience.amount", points.pixelFormatted), .cyan)
-        )
-    }
-
-    /// "You got $100 for winning!"
-    func moneyWon(_ amount: Int) -> AttributedString {
-        line("battleLog.money", colored(Localized("money.amount", amount.pixelFormatted), .yellow))
-    }
-
-    /// "Charmander grew to Lv.6!"
-    func grewToLevel(_ level: Int, playerColor: Color?) -> AttributedString {
-        line("battleLog.levelUp", nameAttr(playerName, color: playerColor), colored(Localized("battleLog.levelUp.level", level), .green))
-    }
-
-    /// "Charmander learned Ember!"
-    func learned(_ move: String, playerColor: Color?) -> AttributedString {
-        line("battleLog.learned", nameAttr(playerName, color: playerColor), bold(move.pretty))
-    }
-
     /// Multiplayer-flavored entrance line shown when a peer's pokemon arrives.
     func opponentReady(opponentColor: Color?) -> AttributedString {
         var attr = nameAttr(opponentName, color: opponentColor)

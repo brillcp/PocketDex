@@ -119,11 +119,15 @@ struct AfterBattleTests {
         let reward = await rewards().award(to: store.addPokemon(charmander, level: 5), of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
         let sequence = BattleResultsSequence(reward: reward, pace: 0)
         #expect(sequence.shownLevel == reward.before.level)
+        #expect(sequence.shownGained == BattleResultsSequence.gained(in: reward.before))
         #expect(sequence.balance(from: wallet.money) == wallet.money - reward.money, "Before the prize floats up")
 
         await sequence.play(moveCount: reward.newMoves.count)
 
         #expect(sequence.shownLevel == reward.after.level)
+        #expect(sequence.shownGained == BattleResultsSequence.gained(in: reward.after))
+        #expect(sequence.shownNeeded == reward.after.experienceToNextLevel + sequence.shownGained, "This level's span, as the bar")
+        #expect(sequence.experiencePopups.shownCount == 1)
         #expect(sequence.barFraction == reward.after.progressToNextLevel)
         #expect(sequence.levelPopups.shownCount == reward.after.level - reward.before.level, "A \"+1\" per level")
         #expect(sequence.moneyPopups.shownCount == 1)

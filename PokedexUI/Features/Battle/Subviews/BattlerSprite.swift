@@ -26,6 +26,7 @@ struct BattlerSprite: View {
     let itemTick: Int
     /// Pulled into a Poké Ball: shrunk away until it breaks free.
     let isCaptured: Bool
+    /// Dances, rocking side to side, once it has won.
     let isWinner: Bool
     /// Fainting and capture take as long as the animator waits for them.
     let timing: BattleTiming

@@ -67,7 +67,7 @@ struct PokemonDetailView: View {
             }
         }
         .navigationDestination(item: $battleLaunch) { launch in
-            BattleView(viewModel: launch.viewModel, conclusion: launch.viewModel, leave: leaveBattle)
+            BattleView(viewModel: launch.viewModel, conclusion: launch.viewModel, restocking: launch.viewModel, leave: leaveBattle)
         }
         .navigationDestination(item: $selectedType) { typeName in
             TypePokemonListView(typeName: typeName)
