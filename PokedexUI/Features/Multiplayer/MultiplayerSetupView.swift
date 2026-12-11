@@ -11,12 +11,14 @@ import PokeBattleKit
 /// dismisses itself on launch and popping back from the battle returns both
 /// devices to the lobby.
 struct MultiplayerSetupView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     @State var viewModel: MultiplayerSetupViewModel
 
     var body: some View {
         NavigationStack {
             MultiplayerDiscoveryView(viewModel: viewModel)
-                .applyPokedexStyling(title: Tabs.battle.title)
+                .applyPokedexStyling(title: Tabs.battle.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
                 .foregroundStyle(.white)
                 .task { viewModel.startListening() }
                 .onAppear(perform: viewModel.startDiscovery)
@@ -26,7 +28,7 @@ struct MultiplayerSetupView: View {
                     MultiplayerPickerSheet(viewModel: viewModel)
                 }
                 .navigationDestination(item: $viewModel.launch) { launch in
-                    BattleView(viewModel: launch.viewModel, rematch: launch.viewModel, conclusion: launch.viewModel)
+                    BattleView(viewModel: launch.viewModel, rematch: launch.viewModel, conclusion: launch.viewModel, leave: leaveBattle)
                 }
                 .onChange(of: viewModel.launch) { _, new in
                     if new == nil, viewModel.phase == .launching {
@@ -55,6 +57,14 @@ struct MultiplayerSetupView: View {
                     Text(message)
                 }
         }
+    }
+}
+
+// MARK: - Private
+private extension MultiplayerSetupView {
+    /// Pops the battle, and the results over it, back to the lobby.
+    func leaveBattle() {
+        viewModel.launch = nil
     }
 }
 

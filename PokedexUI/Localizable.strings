@@ -199,7 +199,7 @@
 
 /** Results **/
 "results.canEvolve %@ %@" = "%1$@ can evolve into %2$@!";
-"results.continue" = "Continue";
+"results.done" = "Done";
 "results.evolve" = "Evolve";
 "results.evolved %@ %@" = "%1$@ evolved into %2$@!";
 "results.evolving %@" = "What? %@ is evolving!";

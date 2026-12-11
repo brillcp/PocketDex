@@ -20,10 +20,12 @@ struct SpriteColorResolver {
         async let playerImage   = spriteLoader.spriteImage(from: playerSpriteURL)
         async let opponentImage = spriteLoader.spriteImage(from: opponentSpriteURL)
         let (pImg, oImg) = await (playerImage, opponentImage)
-        if let pImg, let color = await imageColorAnalyzer.dominantColor(for: playerID, image: pImg) {
+        // Always the light variant: these tint log text, which must stay
+        // readable rather than recede like a background.
+        if let pImg, let color = await imageColorAnalyzer.dominantColor(for: playerID, image: pImg, colorScheme: .light) {
             animator.mutateCues(.player) { $0.color = color }
         }
-        if let oImg, let color = await imageColorAnalyzer.dominantColor(for: opponentID, image: oImg) {
+        if let oImg, let color = await imageColorAnalyzer.dominantColor(for: opponentID, image: oImg, colorScheme: .light) {
             animator.mutateCues(.opponent) { $0.color = color }
         }
     }

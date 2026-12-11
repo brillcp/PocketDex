@@ -6,8 +6,11 @@ import SwiftData
 /// toolbar.
 /// Shows a spinner behind the (empty) list while the first import runs.
 struct ItemListView: View {
-    @State var viewModel: ItemListViewModel
+    @Environment(\.colorScheme) private var colorScheme
+
     @State private var selectedItem: ItemData?
+
+    @State var viewModel: ItemListViewModel
 
     var body: some View {
         NavigationStack {
@@ -29,7 +32,7 @@ struct ItemListView: View {
                 }
             }
             .task { await viewModel.loadItems() }
-            .applyPokedexStyling(title: Tabs.items.title)
+            .applyPokedexStyling(title: Tabs.items.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
             .toolbar {
                 WalletToolbarItem()
             }

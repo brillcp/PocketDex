@@ -22,7 +22,8 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
     @Environment(\.viewModels) private var viewModels
     @Query private var savedBag: [BagItem]
     @State private var showsBag = false
-    /// The results screen, once Continue is tapped after a win or a catch.
+    /// The results screen, pushed once Continue is tapped after a win or a
+    /// catch.
     @State private var results: BattleResultsViewModel?
     /// Where each sprite and the bag button sit on screen, for aiming
     /// thrown items.
@@ -35,6 +36,10 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
     /// Offers Continue once the battle is over; `nil` for battles with no
     /// after-battle (a battle between two devices).
     var conclusion: (any BattleConcluding)?
+    /// Leaves the battle and the results pushed over it, both at once: the
+    /// screen that pushed the battle clears it. (`dismiss` can't, from
+    /// under the results.)
+    var leave: () -> Void
 
     var body: some View {
         content
@@ -51,8 +56,8 @@ struct BattleView<ViewModel: BattleViewModelProtocol>: View {
                     BattleBagSheet(state: state, onUse: use)
                 }
             }
-            .sheet(item: $results, onDismiss: dismiss.callAsFunction) { results in
-                BattleResultsView(viewModel: results)
+            .navigationDestination(item: $results) { results in
+                BattleResultsView(viewModel: results, onClose: leave)
             }
             .sensoryFeedback(trigger: viewModel.stage.winner) { _, new in
                 switch new {

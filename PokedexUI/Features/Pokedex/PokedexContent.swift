@@ -70,6 +70,8 @@ struct PokedexContent: View {
 /// Grid, styling, and toolbar. A separate view so loading progress, sort,
 /// and grid changes don't re-evaluate the detail column.
 private struct PokedexGridColumn: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let viewModel: PokedexViewModel
     let selection: Binding<Pokemon?>?
 
@@ -82,7 +84,7 @@ private struct PokedexGridColumn: View {
             onRetry: viewModel.loadFailed ? { retry() } : nil,
             selection: selection
         )
-        .applyPokedexStyling(title: Tabs.pokedex.title)
+        .applyPokedexStyling(title: Tabs.pokedex.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
         .toolbar { PokedexToolbar(viewModel: viewModel) }
         .animation(DesignKit.Animation.Primitive.snappy25, value: viewModel.sortType)
         .animation(DesignKit.Animation.Primitive.snappy25, value: viewModel.sortDirection)

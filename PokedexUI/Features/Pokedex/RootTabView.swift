@@ -41,7 +41,6 @@ struct RootTabView: View {
         .tabViewSearchActivation(.searchTabSelection)
         .fullScreenCover(isPresented: needsStarter, content: starterPick)
         .task { await viewModel.requestPokemon() }
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -58,21 +57,35 @@ private extension RootTabView {
 
     func pokedexTab() -> some View {
         PokedexContent(viewModel: viewModel)
+            .darkTabBar()
     }
 
     func myTeamTab() -> some View {
         MyTeamView(viewModel: viewModels.myTeam())
+            .darkTabBar()
     }
 
     func itemsTab() -> some View {
         ItemListView(viewModel: viewModels.items())
+            .darkTabBar()
     }
 
     func searchTab() -> some View {
         SearchView(viewModel: viewModels.search())
+            .darkTabBar()
     }
 
     func battleTab() -> some View {
         MultiplayerSetupView(viewModel: multiplayerSetup)
+            .darkTabBar()
+    }
+}
+
+private extension View {
+    /// The tab bar stays dark in light mode too; the content follows the
+    /// system. Set per tab because the preference flows up to the
+    /// `TabView` from the selected tab's content.
+    func darkTabBar() -> some View {
+        toolbarColorScheme(.dark, for: .tabBar)
     }
 }

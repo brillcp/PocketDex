@@ -76,3 +76,14 @@ extension BattleResultsViewModel {
         declinedEvolution = true
     }
 }
+
+/// Identity only, for pushing the results with `navigationDestination(item:)`.
+extension BattleResultsViewModel: Hashable {
+    nonisolated static func == (lhs: BattleResultsViewModel, rhs: BattleResultsViewModel) -> Bool {
+        lhs === rhs
+    }
+
+    nonisolated func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
+    }
+}

@@ -7,10 +7,11 @@ import PokeBattleKit
 /// level-up reached one.
 ///
 /// Evolving is the player's choice: "Evolve" plays the evolution, "Not
-/// now" keeps the Pokémon as it is until its next level-up. "Continue"
-/// closes the results, and the battle with them.
+/// now" keeps the Pokémon as it is until its next level-up. "Done"
+/// leaves the results, and the battle with them (`onClose`).
+///
+/// Pushed over the battle, with no way back to it.
 struct BattleResultsView: View {
-    @Environment(\.dismiss) private var dismiss
     /// The wallet, already holding the prize money.
     @WalletMoney private var money: Int
     /// The reward animations, step by step: what's shown of the bar, the
@@ -18,30 +19,32 @@ struct BattleResultsView: View {
     @State private var sequence: BattleResultsSequence
 
     @State var viewModel: BattleResultsViewModel
+    /// Leaves the results and the battle.
+    let onClose: () -> Void
 
-    init(viewModel: BattleResultsViewModel) {
+    init(viewModel: BattleResultsViewModel, onClose: @escaping () -> Void) {
         _viewModel = State(initialValue: viewModel)
+        self.onClose = onClose
         _sequence = State(initialValue: BattleResultsSequence(reward: viewModel.reward))
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: DesignKit.Spacing.Primitive.s24) {
-                    sprite
-                    headline
-                    experience
-                    newMoves
-                }
-                .padding(DesignKit.Spacing.Primitive.s16)
-                .frame(maxWidth: .infinity)
+        ScrollView {
+            VStack(spacing: DesignKit.Spacing.Primitive.s24) {
+                sprite
+                headline
+                experience
+                newMoves
             }
-            .scrollIndicators(.hidden)
-            .safeAreaBar(edge: .bottom, content: bottomBar)
-            .applyPokedexStyling(title: "results.title", navColor: .darkGrey)
-            .foregroundStyle(.white)
+            .padding(DesignKit.Spacing.Primitive.s16)
+            .frame(maxWidth: .infinity)
         }
-        .interactiveDismissDisabled()
+        .scrollIndicators(.hidden)
+        .safeAreaBar(edge: .bottom, content: bottomBar)
+        .applyPokedexStyling(title: "results.title", navColor: .darkGrey)
+        .foregroundStyle(.white)
+        .navigationBarBackButtonHidden()
+        .toolbarVisibility(.hidden, for: .tabBar)
         .task(playRewards)
         .onChange(of: viewModel.phase, revealEvolutionMoves)
         .sensoryFeedback(.selection, trigger: sequence.levelPopups.shownCount)
@@ -155,7 +158,7 @@ private extension BattleResultsView {
         }
     }
 
-    /// The evolution offer while it stands, otherwise Continue; nothing
+    /// The evolution offer while it stands, otherwise Done; nothing
     /// while it evolves.
     var buttons: some View {
         Group {
@@ -172,7 +175,7 @@ private extension BattleResultsView {
                     .transition(.blurReplace)
                 }
             } else if !isEvolving {
-                PrimaryCapsuleButton(icon: "arrow.right", title: "results.continue", action: dismiss.callAsFunction)
+                SecondaryCapsuleButton(icon: "checkmark", title: "results.done", color: .white, action: onClose)
                     .transition(.blurReplace)
             }
         }
@@ -195,7 +198,7 @@ private extension BattleResultsView {
         Task { await viewModel.evolve() }
     }
 
-    /// The offer bounces out and Continue comes in.
+    /// The offer bounces out and Done comes in.
     func declineEvolution() {
         withAnimation(DesignKit.Animation.Primitive.bouncy35) {
             viewModel.declineEvolution()
@@ -205,20 +208,24 @@ private extension BattleResultsView {
 
 #if DEBUG
 #Preview("Level-up and evolution") {
-    BattleResultsView(viewModel: BattleResultsViewModel(
-        reward: PreviewSamples.reward(),
-        store: PreviewSamples.store,
-        catalog: PreviewSamples.catalog
-    ))
+    NavigationStack {
+        BattleResultsView(viewModel: BattleResultsViewModel(
+            reward: PreviewSamples.reward(),
+            store: PreviewSamples.store,
+            catalog: PreviewSamples.catalog
+        ), onClose: {})
+    }
     .modelContainer(PreviewSamples.container)
 }
 
 #Preview("No level-up") {
-    BattleResultsView(viewModel: BattleResultsViewModel(
-        reward: PreviewSamples.reward(levelUp: false),
-        store: PreviewSamples.store,
-        catalog: PreviewSamples.catalog
-    ))
+    NavigationStack {
+        BattleResultsView(viewModel: BattleResultsViewModel(
+            reward: PreviewSamples.reward(levelUp: false),
+            store: PreviewSamples.store,
+            catalog: PreviewSamples.catalog
+        ), onClose: {})
+    }
     .modelContainer(PreviewSamples.container)
 }
 #endif

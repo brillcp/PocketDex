@@ -18,7 +18,7 @@ struct NoSprites: SpriteLoading {
 }
 
 struct NoColors: ImageColorAnalyzing {
-    func dominantColor(for id: Int, image: UIImage) async -> Color? { nil }
+    func dominantColor(for id: Int, image: UIImage, colorScheme: ColorScheme) async -> Color? { nil }
 }
 
 /// The AI opponent always uses its first move.

@@ -9,6 +9,7 @@ import SwiftData
 /// column, search, my team, and type lists.
 struct PokemonDetailView: View {
     @Environment(\.viewModels) private var viewModels
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var viewModel: PokemonDetailViewModel
     /// "Battle" challenges a wild one of this Pokémon; the sheet picks which
@@ -51,8 +52,8 @@ struct PokemonDetailView: View {
                 .ignoresSafeArea()
         }
         .scrollIndicators(.hidden)
-        .task(id: viewModel.pokemon.id) {
-            await viewModel.loadSpritesAndColor()
+        .task(id: SpriteColorKey(id: viewModel.pokemon.id, colorScheme: colorScheme)) {
+            await viewModel.loadSpritesAndColor(colorScheme: colorScheme)
         }
         .task(id: viewModel.pokemon.evolutionChainId) {
             await viewModel.loadEvolutionChain()
@@ -66,7 +67,7 @@ struct PokemonDetailView: View {
             }
         }
         .navigationDestination(item: $battleLaunch) { launch in
-            BattleView(viewModel: launch.viewModel, conclusion: launch.viewModel)
+            BattleView(viewModel: launch.viewModel, conclusion: launch.viewModel, leave: leaveBattle)
         }
         .navigationDestination(item: $selectedType) { typeName in
             TypePokemonListView(typeName: typeName)
@@ -93,6 +94,11 @@ struct PokemonDetailView: View {
 
 // MARK: - Private
 private extension PokemonDetailView {
+    /// Pops the battle, and the results over it, back to this page.
+    func leaveBattle() {
+        battleLaunch = nil
+    }
+
     var textColor: Color {
         viewModel.color?.isLight ?? false ? Color.darkGrey : .white
     }
@@ -213,4 +219,11 @@ private struct DetailSpriteBackdrop: View {
             Spacer()
         }
     }
+}
+
+/// Reloads the sprite color when either the pokemon or the color scheme
+/// changes.
+private struct SpriteColorKey: Equatable {
+    let id: Int
+    let colorScheme: ColorScheme
 }

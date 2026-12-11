@@ -16,7 +16,7 @@ extension View {
     /// `String` value (a name from the data) is shown as is.
     func applyPokedexStyling(
         title: LocalizedStringKey,
-        navColor: Color = Color.pokedexRed,
+        navColor: Color,
         titleColor: Color = .white,
         background: Color? = Color.darkGrey
     ) -> some View {
@@ -73,6 +73,7 @@ private struct PokedexNavigationBar: ViewModifier {
             }
             .toolbarBackground(navColor, for: .navigationBar)
             .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .background { background?.ignoresSafeArea() }
             .background {
                 Color.clear

@@ -7,6 +7,7 @@ import SwiftData
 /// one back (`BagCountControl`). The `@Query` keeps it live, so an item
 /// leaves the list (animated) when its last one is sold.
 struct MyBagView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \BagItem.itemName) private var bag: [BagItem]
 
@@ -27,7 +28,7 @@ struct MyBagView: View {
                     .font(.pixel14)
             }
         }
-        .applyPokedexStyling(title: MyBag.title)
+        .applyPokedexStyling(title: MyBag.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
         .toolbar {
             WalletToolbarItem()
             ToolbarSpacer(.fixed, placement: .topBarTrailing)

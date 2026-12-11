@@ -9,6 +9,8 @@ import SwiftData
 /// `NavigationStack`, so in the search tab it sits above the keyboard and
 /// stays out of the other tabs.
 struct SearchView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     @FocusState private var isSearchFocused: Bool
     @Namespace private var namespace
     @Query(sort: \Pokemon.id) private var corpus: [Pokemon]
@@ -41,7 +43,7 @@ struct SearchView: View {
             }
             .scrollDismissesKeyboard(.immediately)
             .sensoryFeedback(.impact(weight: .light), trigger: viewModel.query)
-            .applyPokedexStyling(title: Tabs.search.title)
+            .applyPokedexStyling(title: Tabs.search.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
             .pokemonDetailDestination(item: $selectedPokemon, zoomIn: namespace)
         }
         .searchable(text: $viewModel.query)

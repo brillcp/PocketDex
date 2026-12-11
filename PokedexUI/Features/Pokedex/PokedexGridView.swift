@@ -80,9 +80,12 @@ private struct IndexingOverlay: View {
 /// Single cell in the pokedex grid with sprite and color-tinted background.
 private struct PokedexGridItem: View {
     @Environment(\.imageColorAnalyzer) private var imageColorAnalyzer
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var color: Color?
     @State private var isLight = false
+    /// Kept so the background can be recolored when the color scheme changes.
+    @State private var spriteImage: UIImage?
 
     let pokemon: Pokemon
     let grid: GridLayout
@@ -105,14 +108,14 @@ private struct PokedexGridItem: View {
 
     private var card: some View {
         SpriteImage(url: pokemon.frontSprite, style: .plain) { uiImage in
-            guard let resolved = await imageColorAnalyzer.dominantColor(for: pokemon.id, image: uiImage)
-            else { return }
-            isLight = resolved.isLight
-            withAnimation(DesignKit.Animation.Primitive.easeInOut20) {
-                color = resolved
-            }
+            spriteImage = uiImage
+            await resolveColor(from: uiImage)
         }
         .background { color }
+        .onChange(of: colorScheme) {
+            guard let spriteImage else { return }
+            Task { await resolveColor(from: spriteImage) }
+        }
         .overlay {
             if grid == .three {
                 CardOverlay(
@@ -138,6 +141,18 @@ private struct PokedexGridItem: View {
         }
         .font(.pixel12)
         .matchedTransitionSource(id: pokemon.id, in: namespace)
+    }
+
+    private func resolveColor(from image: UIImage) async {
+        guard let resolved = await imageColorAnalyzer.dominantColor(
+            for: pokemon.id,
+            image: image,
+            colorScheme: colorScheme
+        ) else { return }
+        isLight = resolved.isLight
+        withAnimation(DesignKit.Animation.Primitive.easeInOut20) {
+            color = resolved
+        }
     }
 }
 

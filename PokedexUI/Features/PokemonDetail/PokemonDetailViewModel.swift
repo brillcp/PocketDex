@@ -66,11 +66,12 @@ extension PokemonDetailViewModel {
         evolutionStages = chain.stages
     }
 
-    /// Load front sprite image and extract dominant color.
-    func loadSpritesAndColor() async {
+    /// Load front sprite image and extract dominant color for `colorScheme`.
+    /// Rerun on a scheme change: the sprite and scan are both cached.
+    func loadSpritesAndColor(colorScheme: ColorScheme) async {
         guard let image = await spriteLoader.spriteImage(from: pokemon.frontSprite) else { return }
         sprite = Image(uiImage: image)
-        if color == nil, let color = await imageColorAnalyzer.dominantColor(for: pokemon.id, image: image) {
+        if let color = await imageColorAnalyzer.dominantColor(for: pokemon.id, image: image, colorScheme: colorScheme) {
             self.color = color
         }
     }

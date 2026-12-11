@@ -8,9 +8,12 @@ import SwiftData
 /// Pokémon Center button at the bottom heals them all. The toolbar opens
 /// Favorites and My bag.
 struct MyTeamView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     /// Highest level first, then in the order caught.
     @Query(sort: [SortDescriptor(\OwnedPokemon.level, order: .reverse), SortDescriptor(\OwnedPokemon.caughtAt)])
     private var owned: [OwnedPokemon]
+
     @State private var showsBag = false
 
     @State var viewModel: MyTeamViewModel
@@ -19,7 +22,7 @@ struct MyTeamView: View {
         NavigationStack {
             list
                 .foregroundStyle(.white)
-                .applyPokedexStyling(title: Tabs.myTeam.title)
+                .applyPokedexStyling(title: Tabs.myTeam.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
                 .toolbar {
                     ToolbarItem { favorites }
                     ToolbarItem { myBag }
