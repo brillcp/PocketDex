@@ -143,7 +143,6 @@ private extension MyTeamView {
             SecondaryCapsuleButton(icon: "cross.case.fill", title: "myTeam.healingCenter", color: .white, action: viewModel.healAll)
         }
         .padding()
-        .padding(.bottom, DesignKit.Spacing.Primitive.s32)
     }
 
     var favorites: some View {
