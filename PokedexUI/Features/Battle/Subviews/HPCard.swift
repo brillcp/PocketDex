@@ -25,7 +25,7 @@ struct HPCard: View, Equatable {
                 }
             }
             Meter(value: Double(currentHP), total: Double(maxHP), tint: .hp(current: currentHP, max: maxHP)) {
-                Text("\(currentHP) / \(maxHP)")
+                Text(verbatim: "\(currentHP.pixelFormatted) / \(maxHP.pixelFormatted)")
                     .contentTransition(.numericText(value: Double(currentHP)))
             }
             .animation(DesignKit.Animation.Primitive.bouncy25, value: currentHP)

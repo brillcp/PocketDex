@@ -205,7 +205,7 @@ Six top-level `@Model` types, each deduped on a unique key. Nested rows (stats, 
 - `Wallet`: the player's money, one row
 - `OwnedPokemon` (UUID-unique): a Pokémon the player owns, their starter or a catch: its species (by Pokédex id), level, experience, learned moves and the up to four it carries. Kept apart from the Pokédex rows so it survives a re-import
 
-The Pokédex's `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; after import the app only writes the favorite and caught flags on them, through `SpeciesStore`. `BagItem`, `Wallet` and `OwnedPokemon` are the player's own data, written through `BagStore` (bag and wallet) and `OwnedPokemonStore`. The Pokédex's species are read through `SpeciesStore`, and the items and their prices (PokeAPI's `cost`, saved on `ItemDetail`) through `ItemStore`. Each store is used through small protocols (`BagStoring`, `WalletStoring`, `SpeciesLookup`, `FavoritesStoring`, `OwnedPokemonStoring`, `ItemCategoryReading`, `ItemPricing`), so a screen gets only the part it uses. `ViewModelFactory` is the only place that builds a store; view models never touch a `ModelContext`.
+The Pokédex's `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; after import the app only writes the favorite and caught flags on them, through `SpeciesStore`. `BagItem`, `Wallet` and `OwnedPokemon` are the player's own data, written through `BagStore` (bag and wallet) and `OwnedPokemonStore`. The Pokédex's species are read through `SpeciesStore`, and the items and their PokeAPI prices (from its per-game `prices`, saved on `ItemDetail`) through `ItemStore`. Each store is used through small protocols (`BagStoring`, `WalletStoring`, `SpeciesLookup`, `FavoritesStoring`, `OwnedPokemonStoring`, `ItemCategoryReading`, `ItemPricing`), so a screen gets only the part it uses. `ViewModelFactory` is the only place that builds a store; view models never touch a `ModelContext`.
 
 Move and type effectiveness data are fetched by the app's own `PokeAPIClient` and turned into PokeBattleKit's `Move`s and `TypeChart` by `PokeAPIBattleCatalog`, which caches them as JSON files on disk via `BattleCatalogCache`. Pokemon data is immutable, so full hydration runs once and is cached forever.
 
@@ -256,9 +256,13 @@ Wild Pokémon play at PokeBattleKit's fair difficulty. Levels are shown on the l
 - Level-ups teach the moves reached on the way, and an evolution is offered (never forced) on the results screen.
 - **Versus**: your own Pokémon fight at level 50; the winner gets experience and prize money for the other Pokémon's own level, and a draw gives both players experience.
 
+## HP between battles
+
+As in the games, Pokémon aren't healed after a battle: each keeps the HP it has left and its status (`OwnedPokemon.hpLost` and `statusName`; kept as HP lost, so a level-up's extra HP lands on top), and a fainted one can't be sent out. Heal them for free at the Healing Center (a button at the bottom of My team while anyone needs it), or use an item on one from its page: Potions and cures while it stands, a Revive or Max Revive once it has fainted (PokeBattleKit's `useOutsideBattle(on:)`). A caught Pokémon joins as hurt as it was. Versus doesn't touch HP: both sides start full and nothing is kept.
+
 ## Money and the shop
 
-You start with $3000, five Poké Balls and three Potions. Items usable in battle can be bought from their page or in My bag at PokeAPI's price, and sold back for half.
+You start with $3000, five Poké Balls and three Potions. Items usable in battle can be bought from their page or in My bag, and sold back for half. The price is PokeAPI's (Scarlet and Violet's, where it lists one); PokeAPI has prices for only a few items so far, so the rest use PokeBattleKit's `BattleItem.price`.
 
 ## Strength ratings
 
@@ -403,7 +407,7 @@ The first launch downloads everything once; every later launch reads from SwiftD
 | `PokeBattleKit` | Type chart (18 type damage relations) + full move catalogue | App launch via `BattleCatalog.load()` (retried by the loadout screen if it failed) |
 | `PokedexRepository` | `/pokemon?limit=1150` index, then every detail + species in parallel | First launch, with a progress overlay |
 | `EvolutionService` | Every evolution chain referenced by the species | First launch (prefetch), then cache-first on detail screens |
-| `PokedexRepository` | Full item catalogue, grouped by category | First visit to the Items tab |
+| `PokedexRepository` | Full item catalogue with prices, grouped by category | In the background once the Pokédex is loaded (the shop needs the prices), or on the first Items tab visit if that comes first; both share one import |
 
 Decoding happens in parallel off the main thread, the import runs on the background `PokedexStore`, and the main thread only receives whole-percent progress updates. Sprites are fetched, decoded, and color-analyzed concurrently as grid cells appear; dominant colors are cached in-process by pokemon id.
 

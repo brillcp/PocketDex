@@ -16,7 +16,7 @@ struct BuyButton: View {
         if let price = shop.price(of: itemName) {
             SecondaryCapsuleButton(
                 icon: MyBag.icon,
-                title: "money.amount \(price)",
+                title: "money.amount \(price.pixelFormatted)",
                 color: .white,
                 isEnabled: money >= price,
                 action: buy

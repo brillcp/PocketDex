@@ -69,7 +69,7 @@ struct BattleLogFormatter {
             if effectiveness == 0 {
                 return line("battleLog.noEffect", nameAttr(side))
             }
-            var result = line("battleLog.damaged", nameAttr(side), colored(Localized("battleLog.damaged.amount", amount), Color.pokedexRed))
+            var result = line("battleLog.damaged", nameAttr(side), colored(Localized("battleLog.damaged.amount", amount.pixelFormatted), Color.pokedexRed))
             if crit {
                 result += colored(Localized("battleLog.criticalHit"), .yellow)
             }
@@ -99,9 +99,9 @@ struct BattleLogFormatter {
             }
             return line("battleLog.statChanged", nameAttr(side), plain(pretty), colored(change, tint))
         case .healed(let side, let amount):
-            return line("battleLog.healed", nameAttr(side), colored(Localized("battleLog.healed.amount", amount), .green))
+            return line("battleLog.healed", nameAttr(side), colored(Localized("battleLog.healed.amount", amount.pixelFormatted), .green))
         case .recoil(let side, let amount):
-            return line("battleLog.recoil", nameAttr(side), colored(Localized("battleLog.recoil.amount", amount), Color.pokedexRed))
+            return line("battleLog.recoil", nameAttr(side), colored(Localized("battleLog.recoil.amount", amount.pixelFormatted), Color.pokedexRed))
         case .wokeUp(let side):
             return line("battleLog.wokeUp", nameAttr(side))
         case .fastAsleep(let side):
@@ -143,13 +143,13 @@ struct BattleLogFormatter {
         line(
             "battleLog.experience",
             nameAttr(playerName, color: playerColor),
-            colored(Localized("battleLog.experience.amount", points), .cyan)
+            colored(Localized("battleLog.experience.amount", points.pixelFormatted), .cyan)
         )
     }
 
     /// "You got $100 for winning!"
     func moneyWon(_ amount: Int) -> AttributedString {
-        line("battleLog.money", colored(Localized("money.amount", amount), .yellow))
+        line("battleLog.money", colored(Localized("money.amount", amount.pixelFormatted), .yellow))
     }
 
     /// "Charmander grew to Lv.6!"

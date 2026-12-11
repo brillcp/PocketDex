@@ -126,6 +126,7 @@ struct AfterBattleTests {
     func canEvolve() async {
         let chain = EvolutionChain(chain: link("charmander", id: 4, [link("charmeleon", id: 5, level: 16)]))
         let charmander = species(id: 4, name: "charmander")
+        charmander.evolutionChainId = "1"
         _ = species(id: 5, name: "charmeleon")
         let checker = LevelEvolutions(evolutionService: StubEvolutions(chain: chain), species: SpeciesStore(modelContext: container.mainContext))
 

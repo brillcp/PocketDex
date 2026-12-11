@@ -14,6 +14,8 @@ enum PokedexRoute: Hashable {
 /// navigation destinations, and a loading overlay for first-launch fetch.
 struct PokedexGridView: View {
     @Namespace private var namespace
+    /// Read so a cell's Poké Ball follows catches and releases.
+    @Query private var owned: [OwnedPokemon]
 
     let pokemon: [Pokemon]
     var grid: GridLayout = .three
@@ -26,6 +28,7 @@ struct PokedexGridView: View {
     var selection: Binding<Pokemon?>? = nil
 
     var body: some View {
+        let ownedSpecies = Set(owned.map(\.speciesID))
         PokemonGrid(
             pokemon: pokemon,
             grid: grid,
@@ -36,6 +39,7 @@ struct PokedexGridView: View {
                 grid: grid,
                 namespace: namespace,
                 isSelected: selection?.wrappedValue?.id == pokemon.id,
+                isOwned: ownedSpecies.contains(pokemon.id),
                 selection: selection
             )
         }
@@ -84,6 +88,9 @@ private struct PokedexGridItem: View {
     let grid: GridLayout
     let namespace: Namespace.ID
     var isSelected = false
+    /// The player has one of this species now; caught before but released
+    /// shows a grey Poké Ball.
+    var isOwned = false
     /// Set in regular width: taps select instead of pushing. A binding (not
     /// a closure) so unchanged cells keep equal inputs and skip re-rendering.
     var selection: Binding<Pokemon?>?
@@ -119,6 +126,8 @@ private struct PokedexGridItem: View {
             if pokemon.isCaught {
                 SpriteImage(url: CaughtBadge.spriteURL, style: .plain)
                     .frame(width: DesignKit.Spacing.Primitive.s24, height: DesignKit.Spacing.Primitive.s24)
+                    .grayscale(isOwned ? 0 : 1)
+                    .opacity(isOwned ? 1 : CaughtBadge.releasedOpacity)
                     .padding(DesignKit.Spacing.Primitive.s4)
             }
         }
@@ -132,9 +141,11 @@ private struct PokedexGridItem: View {
     }
 }
 
-/// The Poké Ball shown on a caught Pokémon's cell.
+/// The Poké Ball shown on a caught Pokémon's cell: in color while the
+/// player has one, grey once they've all been released.
 enum CaughtBadge {
     static let spriteURL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
+    static let releasedOpacity = 0.6
 }
 
 /// Id pill and name overlaid on the sprite cell.

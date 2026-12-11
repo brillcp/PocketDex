@@ -70,16 +70,26 @@ protocol BattleConcluding: AnyObject {
 ///
 /// The player brings "My bag"; the opponent only has a bag on hard
 /// (`ItemStrategy.bag(for:)`). Both are the battle's own copies in
-/// `BattleState`, so the saved bag isn't used up, and each side may use up
-/// to `BattleRules.itemsPerBattle` items.
+/// `BattleState`, and each side may use up to
+/// `BattleRules.itemsPerBattle` items. Each item the player uses, a thrown
+/// Poké Ball included, also leaves the saved bag.
+///
+/// As in the games, the player's Pokémon isn't healed afterwards: it
+/// starts with the HP and status it kept, and keeps them after each round.
+/// A caught Pokémon joins as hurt as it was.
 @MainActor
 @Observable
 final class BattleViewModel {
     private let opponentMoves: [Move]
     private let playerMoves: [Move]
     private let aiDriver: BattleAIDriver
+    /// The player's Pokémon, which keeps its HP and status after each
+    /// round, as in the games.
+    private let fighter: OwnedPokemon
     /// Where a catch of the opponent joins the player's Pokémon.
     private let store: any OwnedPokemonStoring
+    /// The saved "My bag", which items the player uses leave.
+    private let bag: any BagStoring
     /// The wild Pokémon's species and level, for a catch.
     private let opponentSpecies: Pokemon
     private let opponentLevel: Int
@@ -104,17 +114,19 @@ final class BattleViewModel {
         aiService: any MoveChoosing,
         services: BattleServices,
         store: any OwnedPokemonStoring,
+        bag: any BagStoring,
         rewards: BattleRewards
     ) {
         // Same rules for both sides and no HP edge for the player; each
-        // fights at its own level. The difficulty sets how the AI plays and
-        // whether it has a bag, not its level.
-        let p = Combatant(
+        // fights at its own level, and the player's with the HP and status
+        // it kept from its last battle. The difficulty sets how the AI plays
+        // and whether it has a bag, not its level.
+        let p = fighter.withCondition(Combatant(
             pokemon: player,
             moves: playerMoves.map { MoveSnapshot(from: $0) },
             rules: services.rules,
             level: fighter.level
-        )
+        ))
         let o = Combatant(
             pokemon: opponent,
             moves: opponentMoves.map { MoveSnapshot(from: $0) },
@@ -140,7 +152,9 @@ final class BattleViewModel {
         self.playerMoves     = playerMoves
         self.opponentMoves   = opponentMoves
         self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
+        self.fighter         = fighter
         self.store           = store
+        self.bag             = bag
         self.opponentSpecies = opponent.pokemon
         self.opponentLevel   = opponentLevel
         self.stage           = stage
@@ -222,11 +236,17 @@ private extension BattleViewModel {
         if case .move(let move) = action {
             aiDriver.recordPlayerUsed(move.name, in: events)
         }
+        for itemName in events.compactMap(\.playerItemName) {
+            bag.remove(itemName)
+        }
+        store.keepCondition(of: fighter, from: engine.state.player)
         let caught = events.contains(where: Self.isOpponentCaught)
         if caught {
-            store.addPokemon(opponentSpecies, level: opponentLevel)
+            // It joins hurt, as it was caught.
+            let caughtPokemon = store.addPokemon(opponentSpecies, level: opponentLevel)
+            store.keepCondition(of: caughtPokemon, from: engine.state.opponent)
         }
-        if let ending = events.lazy.compactMap(Self.ending).first {
+        if let ending = BattleConclusion.ending(of: events) {
             await conclusion.conclude(BattleConclusion.outcome(winner: ending, caught: caught), on: stage)
         }
     }
@@ -235,11 +255,13 @@ private extension BattleViewModel {
         if case .caught(.opponent) = event { return true }
         return false
     }
+}
 
-    /// The winner an `.ended` event names (`.some(nil)` for a draw), or
-    /// `nil` for any other event.
-    static func ending(_ event: Event) -> Side?? {
-        if case .ended(let winner) = event { return .some(winner) }
+extension Event {
+    /// The item the player used, for a `.usedItem` event of theirs; `nil`
+    /// for any other event.
+    var playerItemName: String? {
+        if case .usedItem(.player, let itemName) = self { return itemName }
         return nil
     }
 }

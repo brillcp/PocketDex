@@ -2,23 +2,33 @@ import SwiftUI
 import PokeBattleKit
 
 /// After a battle won or drawn, or a catch: the player's Pokémon with the
-/// experience it gained, its level, the prize money for a win, the moves it
-/// learned, and its evolution when a level-up reached one.
+/// experience it gained, its level, for a win the balance with the prize
+/// money counting in, the moves it learned, and its evolution when a
+/// level-up reached one.
 ///
 /// Evolving is the player's choice: "Evolve" plays the evolution, "Not
 /// now" keeps the Pokémon as it is until its next level-up. "Continue"
 /// closes the results, and the battle with them.
 struct BattleResultsView: View {
     @Environment(\.dismiss) private var dismiss
+    /// The wallet, already holding the prize money.
+    @WalletMoney private var money: Int
     /// The level and experience bar as they fill up, from before the
     /// battle to now.
     @State private var shownLevel: Int
     @State private var barFraction: Double
     /// "+1" floating over the level for each level gained.
     @State private var levelPopups = FloatingPopupStack()
+    /// "+$100" floating over the balance once the bar has filled.
+    @State private var moneyPopups = FloatingPopupStack()
+    /// The prize money has floated up, so the balance shows it.
+    @State private var hasAddedMoney = false
     /// How many of the new moves are in, one by one once the bar has
     /// filled.
     @State private var shownMoveCount = 0
+    /// The experience, money and moves have all played; only then do
+    /// Continue, or the evolution offer, come in.
+    @State private var hasPlayedRewards = false
 
     @State var viewModel: BattleResultsViewModel
 
@@ -42,15 +52,14 @@ struct BattleResultsView: View {
             }
             .scrollIndicators(.hidden)
             .safeAreaBar(edge: .bottom, content: bottomBar)
-//            .animation(DesignKit.Animation.Primitive.bouncy25, value: viewModel.phase)
-//            .animation(DesignKit.Animation.Primitive.bouncy25, value: viewModel.declinedEvolution)
             .applyPokedexStyling(title: "results.title", navColor: .darkGrey)
             .foregroundStyle(.white)
         }
         .interactiveDismissDisabled()
         .task(fillBar)
         .onChange(of: viewModel.phase, revealEvolutionMoves)
-        .sensoryFeedback(.selection, trigger: shownLevel)
+        .sensoryFeedback(.selection, trigger: levelPopups.shownCount)
+        .sensoryFeedback(.selection, trigger: moneyPopups.shownCount)
         .sensoryFeedback(.success, trigger: viewModel.phase) { _, new in new == .evolved }
     }
 }
@@ -62,6 +71,12 @@ private extension BattleResultsView {
     var isEvolving: Bool { viewModel.phase == .evolving }
     var name: String { viewModel.species.name.capitalized }
     var reward: BattleReward { viewModel.reward }
+
+    /// The balance before this battle's prize, then with it once it has
+    /// floated up.
+    var shownBalance: Int {
+        hasAddedMoney ? money : max(0, money - reward.money)
+    }
 
     /// Glows white while it evolves, then turns into the new species.
     var sprite: some View {
@@ -102,7 +117,7 @@ private extension BattleResultsView {
     var experience: some View {
         VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s16) {
             HStack {
-                Text("results.experience \(reward.experience)")
+                Text("results.experience \(reward.experience.pixelFormatted)")
                 Spacer()
                 if shownLevel > reward.before.level {
                     Chip("results.grewTo \(shownLevel)", style: .success)
@@ -112,12 +127,13 @@ private extension BattleResultsView {
             }
             .font(.pixel12)
             Meter(value: barFraction, total: 1, tint: .cyan) {
-                Text("results.toNextLevel \(reward.after.experienceToNextLevel)")
+                Text("results.toNextLevel \(reward.after.experienceToNextLevel.pixelFormatted)")
             }
             if reward.money > 0 {
-                Text("results.money \(reward.money)")
-                    .font(.pixel12)
-                    .foregroundStyle(.yellow)
+                MoneyBadge(money: shownBalance)
+                    .overlay(alignment: .top) {
+                        FloatingValuePopups(popups: moneyPopups.popups)
+                    }
             }
         }
         .padding(DesignKit.Spacing.Primitive.s16)
@@ -126,7 +142,7 @@ private extension BattleResultsView {
     }
 
     /// One move cell per row, with its type, power and accuracy, each
-    /// coming in as it's revealed.
+    /// sliding up from the bottom as it's revealed, like the buttons.
     @ViewBuilder
     var newMoves: some View {
         let moves = viewModel.newMoves.prefix(shownMoveCount)
@@ -135,22 +151,33 @@ private extension BattleResultsView {
                 Text("results.newMoves")
                     .font(.pixel12)
                     .foregroundStyle(.secondary)
-                LazyVGrid(columns: [GridItem(.flexible())], spacing: GridLayout.two.spacing) {
+                // A stack rather than a lazy grid, so each cell's
+                // transition plays as it's inserted.
+                VStack(spacing: GridLayout.two.spacing) {
                     ForEach(moves, id: \.name) { move in
                         MoveCell(move: move, mode: .loadout(selected: false))
                             .equatable()
+                            .transition(.move(edge: .bottom).combined(with: .blurReplace))
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .transition(.move(edge: .trailing))
+            .transition(.move(edge: .bottom).combined(with: .blurReplace))
+        }
+    }
+
+    /// Nothing until the rewards have played; then the buttons slide up
+    /// from the bottom as on the move picker.
+    @ViewBuilder
+    func bottomBar() -> some View {
+        if hasPlayedRewards {
+            buttons.transition(.move(edge: .bottom).combined(with: .blurReplace))
         }
     }
 
     /// The evolution offer while it stands, otherwise Continue; nothing
     /// while it evolves.
-    @ViewBuilder
-    func bottomBar() -> some View {
+    var buttons: some View {
         Group {
             if let target = viewModel.evolutionOffer {
                 VStack(spacing: DesignKit.Spacing.Primitive.s16) {
@@ -173,10 +200,12 @@ private extension BattleResultsView {
         .padding(.bottom, DesignKit.Spacing.Primitive.s8)
     }
 
-    /// Shows the experience gained, then the new moves. With a level-up:
-    /// the bar fills to full, the level counts up one at a time with a
-    /// "+1" over it, then the bar drains to zero and fills to where it is
-    /// now. Without one, the bar just fills to where it is now.
+    /// Shows the experience gained, then the prize money, then the new
+    /// moves, and then the buttons. With a level-up: the bar fills to full,
+    /// the level counts up one at a time with a "+1" over it, then the bar
+    /// drains to zero and fills to where it is now. Without one, the bar
+    /// just fills to where it is now. A win then floats "+$100" over the
+    /// balance.
     func fillBar() async {
         try? await Task.sleep(for: .milliseconds(400))
         if reward.levelledUp {
@@ -189,7 +218,11 @@ private extension BattleResultsView {
             await fill(to: 0, duration: 0.35)
         }
         await fill(to: reward.after.progressToNextLevel)
+        await showMoneyPopup()
         await revealMoves()
+        withAnimation(DesignKit.Animation.Primitive.snappy20) {
+            hasPlayedRewards = true
+        }
     }
 
     /// Slides the bar to `end` and waits for it. Without a `duration`,
@@ -207,10 +240,19 @@ private extension BattleResultsView {
         levelPopups.show("+1", color: .green)
     }
 
+    /// "+$100" rising over the balance, for a win, as the balance
+    /// counts up to include it; waits for it before the moves come in.
+    func showMoneyPopup() async {
+        guard reward.money > 0 else { return }
+        moneyPopups.show(Localized("money.gained", reward.money.pixelFormatted), color: .yellow)
+        hasAddedMoney = true
+        try? await Task.sleep(for: .milliseconds(450))
+    }
+
     /// Brings in the new moves not shown yet, one after another.
     func revealMoves() async {
         while shownMoveCount < viewModel.newMoves.count {
-            withAnimation(DesignKit.Animation.Primitive.snappy25) {
+            withAnimation(DesignKit.Animation.Primitive.snappy20) {
                 shownMoveCount += 1
             }
             try? await Task.sleep(for: .milliseconds(200))

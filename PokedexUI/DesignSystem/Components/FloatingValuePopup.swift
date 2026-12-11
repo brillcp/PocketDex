@@ -91,6 +91,8 @@ final class FloatingPopupStack {
     private let style: FloatingValuePopup.Style
 
     private(set) var popups: [FloatingPopup] = []
+    /// How many have been shown, for a haptic tick on each.
+    private(set) var shownCount = 0
 
     init(style: FloatingValuePopup.Style = .counter) {
         self.style = style
@@ -103,6 +105,7 @@ extension FloatingPopupStack {
     func show(_ text: String, color: Color) {
         let popup = FloatingPopup(text: text, color: color)
         popups.append(popup)
+        shownCount += 1
         Task {
             try? await Task.sleep(for: style.lifetime)
             popups.removeAll { $0.id == popup.id }

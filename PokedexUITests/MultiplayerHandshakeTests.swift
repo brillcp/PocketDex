@@ -41,17 +41,19 @@ struct MultiplayerHandshakeTests {
         let messaging = FakeMessaging(role: .host)
         bag.bag = BattleBag(["hyper-potion": 1])
         let member = try eevee()
+        let carried = member.owned.carriedMoves
+        let first = try #require(moves.first { $0.name == carried.first })
         let handshake = handshake(messaging: messaging)
         handshake.select(member)
-        handshake.selection.toggle(moves[0])
-        handshake.selection.toggle(moves[0])
+        handshake.selection.toggle(first)
+        handshake.selection.toggle(first)
 
         #expect(isWaiting(handshake.submit()))
         guard case .challengeProposed(let payload)? = messaging.sent.first else {
             Issue.record("Expected a proposal, sent \(messaging.sent)")
             return
         }
-        let order = Array(moves.map(\.name).dropFirst()) + [moves[0].name]
+        let order = Array(carried.dropFirst()) + [first.name]
         #expect(payload.moveNames == order)
         #expect(payload.bag.counts == ["hyper-potion": 1])
         #expect(payload.pokemon.level == 5)
@@ -91,7 +93,7 @@ struct MultiplayerHandshakeTests {
         let match = try #require(launched.match)
         #expect(match.role == .host)
         #expect(match.fighter.speciesID == 133)
-        #expect(match.selfMoves.map(\.name) == moves.map(\.name))
+        #expect(match.selfMoves.map(\.name) == match.fighter.carriedMoves)
         #expect(match.peerMoves.map(\.name) == ["tackle", "pound"])
         #expect(match.peerBag.counts == ["potion": 2])
     }

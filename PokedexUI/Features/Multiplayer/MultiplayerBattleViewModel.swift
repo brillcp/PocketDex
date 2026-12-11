@@ -15,6 +15,10 @@ import PokeBattleKit
 /// device sends `.rematch`, and whichever hears the other's after asking
 /// itself starts over from the opening state with a fresh `PeerBattle`.
 ///
+/// Items are used up, as in a wild battle: each one the player uses leaves
+/// their saved "My bag", and a rematch starts with what both bags have
+/// left. Both devices play the same events, so they agree on both bags.
+///
 /// The after-battle is `BattleConclusion`'s: a win gives the player's
 /// Pokémon experience and prize money, a draw experience, worked out for
 /// the other Pokémon at its own level, though both battled at 50. Each
@@ -26,8 +30,12 @@ final class MultiplayerBattleViewModel {
     private let multipeer: any PeerMessaging
     private let role: PeerBattle.Role
     private let peerMoves: [Move]
-    /// The opening state, kept so a rematch can start over from it.
-    private let initialState: BattleState
+    /// The opening state, kept so a rematch can start over from it, with
+    /// the items used so far taken out of both bags.
+    private var initialState: BattleState
+    /// The player's saved "My bag", which items they use leave; `nil`
+    /// leaves it alone.
+    private let bag: (any BagStoring)?
     /// `nil` if the catalogue hadn't loaded, so the battle can't start.
     private var battle: PeerBattle?
     private var listenTask: Task<Void, Never>?
@@ -49,6 +57,7 @@ final class MultiplayerBattleViewModel {
         peerBag: BattleBag,
         multipeer: any PeerMessaging,
         services: BattleServices,
+        bag: (any BagStoring)? = nil,
         prize: BattlePrize? = nil
     ) {
         let selfCombatant = Combatant(
@@ -77,6 +86,7 @@ final class MultiplayerBattleViewModel {
             services: services
         )
         self.multipeer = multipeer
+        self.bag = bag
         self.conclusion = BattleConclusion(prize: prize, updatesCardLevel: false)
         self.role = role
         self.peerMoves = peerMoves
@@ -202,10 +212,35 @@ private extension MultiplayerBattleViewModel {
             case .peerCommitted:
                 stage.showTransient(.prompt(stage.formatter.chooseMove()))
             case .play(let events):
+                useItems(in: events)
                 await playRound(events)
-            case .ended(let w):
-                stage.winner = BattleEventPlayer.shownWinner(w)
-                await conclusion.conclude(BattleConclusion.outcome(winner: w, caught: false), on: stage)
+                // The host gets no `.ended` step: its round's events end it.
+                if let winner = BattleConclusion.ending(of: events) {
+                    await conclude(winner: winner)
+                }
+            case .ended(let winner):
+                await conclude(winner: winner)
+            }
+        }
+    }
+
+    /// The battle is over: shows the winner and awards the player, once
+    /// (the guest hears of it twice, from the events and the host).
+    func conclude(winner: Side?) async {
+        stage.winner = BattleEventPlayer.shownWinner(winner)
+        await conclusion.conclude(BattleConclusion.outcome(winner: winner, caught: false), on: stage)
+    }
+
+    /// Takes the items used in `events` out of the bags a rematch starts
+    /// with, and the player's out of their saved bag.
+    func useItems(in events: [Event]) {
+        for case .usedItem(let side, let itemName) in events {
+            switch side {
+            case .player:
+                initialState.playerBag.remove(itemName)
+                bag?.remove(itemName)
+            case .opponent:
+                initialState.opponentBag.remove(itemName)
             }
         }
     }

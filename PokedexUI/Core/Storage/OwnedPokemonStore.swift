@@ -22,6 +22,15 @@ protocol OwnedPokemonStoring {
     func evolve(_ pokemon: OwnedPokemon, into species: Pokemon) -> [String]
     /// Sets the moves `pokemon` takes into battle (up to four learned ones).
     func setCarriedMoves(_ moves: [String], for pokemon: OwnedPokemon)
+    /// Lets `pokemon` go: it's no longer the player's. Its species stays
+    /// caught in the Pokédex.
+    func release(_ pokemon: OwnedPokemon)
+    /// Keeps `combatant`'s HP and status on `pokemon`: how it left a
+    /// battle, or after an item.
+    func keepCondition(of pokemon: OwnedPokemon, from combatant: Combatant)
+    /// Heals every Pokémon to full HP with no status, as at a Pokémon
+    /// Center.
+    func healAll()
 }
 
 /// `OwnedPokemonStoring` on the app's SwiftData store, through the main
@@ -63,6 +72,21 @@ struct OwnedPokemonStore: OwnedPokemonStoring {
 
     func setCarriedMoves(_ moves: [String], for pokemon: OwnedPokemon) {
         pokemon.carry(moves)
+        try? modelContext.save()
+    }
+
+    func release(_ pokemon: OwnedPokemon) {
+        modelContext.delete(pokemon)
+        try? modelContext.save()
+    }
+
+    func keepCondition(of pokemon: OwnedPokemon, from combatant: Combatant) {
+        pokemon.keepCondition(of: combatant)
+        try? modelContext.save()
+    }
+
+    func healAll() {
+        ownedPokemon().forEach { $0.heal() }
         try? modelContext.save()
     }
 }

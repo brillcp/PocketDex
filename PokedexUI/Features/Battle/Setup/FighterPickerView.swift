@@ -48,7 +48,8 @@ struct FighterPickerView: View {
 
 // MARK: - Private
 private extension FighterPickerView {
-    /// One row per Pokémon, with what it would bring to the battle.
+    /// One row per Pokémon, with what it would bring to the battle. A
+    /// fainted one can't be sent out.
     var list: some View {
         ScrollView {
             LazyVStack(spacing: GridLayout.two.spacing) {
@@ -59,6 +60,8 @@ private extension FighterPickerView {
                         TeamMemberRow(member: fighter)
                     }
                     .buttonStyle(.plain)
+                    .disabled(fighter.isFainted)
+                    .opacity(fighter.isFainted ? Opacity.disabled : 1)
                 }
             }
         }

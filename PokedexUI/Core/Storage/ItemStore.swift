@@ -10,7 +10,7 @@ protocol ItemCategoryReading {
 
 /// `ItemCategoryReading` and `ItemPricing` on the app's SwiftData store,
 /// through the main context: the imported `ItemData` categories, and each
-/// item's price from its `ItemDetail.cost`.
+/// item's PokeAPI price from its `ItemDetail.cost`.
 @MainActor
 struct ItemStore: ItemCategoryReading, ItemPricing {
     let modelContext: ModelContext

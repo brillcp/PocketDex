@@ -151,7 +151,7 @@ private extension PokemonDetailView {
                 HStack {
                     Text("detail.total")
                     Spacer()
-                    Text("\(pokemon.baseStatTotal)")
+                    Text(verbatim: pokemon.baseStatTotal.pixelFormatted)
                 }
             }
 

@@ -36,7 +36,8 @@ struct MyBagView: View {
         }
         .applyPokedexStyling(title: MyBag.title)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { WalletBadge() }
+            WalletToolbarItem()
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button(role: .cancel, action: close)
             }

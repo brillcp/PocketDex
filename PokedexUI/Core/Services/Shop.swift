@@ -2,23 +2,27 @@ import Foundation
 import PokeBattleKit
 
 /// Buying and selling items with the player's money, as in the games'
-/// Poké Mart: an item sells at its PokeAPI price, and the shop buys it
-/// back at half.
+/// Poké Mart: an item sells at its price, and the shop buys it back at
+/// half.
 ///
 /// Only items a battle can use are sold, since those are the only ones a
-/// bag holds any use for; PokeAPI prices them at its `cost`.
+/// bag holds any use for. The price is PokeAPI's per-game one where it has
+/// one (`prices`), otherwise PokeBattleKit's `BattleItem.price`, since
+/// PokeAPI is still filling its prices in.
 @MainActor
 struct Shop {
     let bag: any BagStoring
     let wallet: any WalletStoring
     let prices: any ItemPricing
 
-    /// What `itemName` costs, or `nil` when the shop doesn't sell it.
+    /// What `itemName` costs, or `nil` when the shop doesn't sell it (not
+    /// a battle item, or one no shop sells, like the Master Ball).
     func price(of itemName: String) -> Int? {
-        guard BattleItem.named(itemName) != nil,
-              let price = prices.price(of: itemName), price > 0
-        else { return nil }
-        return price
+        guard let item = BattleItem.named(itemName) else { return nil }
+        if let price = prices.price(of: itemName), price > 0 {
+            return price
+        }
+        return item.price
     }
 
     /// What the shop pays for one `itemName`: half its price, or `nil`
@@ -53,9 +57,9 @@ struct Shop {
     }
 }
 
-/// Item prices.
+/// Item prices from PokeAPI.
 @MainActor
 protocol ItemPricing {
-    /// The price of `itemName`, or `nil` if it's unknown.
+    /// The price of `itemName`, or `nil` or 0 when PokeAPI has none.
     func price(of itemName: String) -> Int?
 }

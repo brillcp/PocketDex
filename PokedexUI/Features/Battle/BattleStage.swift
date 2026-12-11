@@ -141,7 +141,8 @@ extension BattleStage {
     }
 
     /// What the player got, as the games show it: "+150 XP" floating over
-    /// its Pokémon with the experience line, the prize money for a win, a
+    /// its Pokémon with the experience line, then for a win "+$100"
+    /// floating over it with the prize money line, a
     /// line for each new level (its HP card following, unless
     /// `updatesCardLevel` is off, as between devices, where the card shows
     /// the battle's level), then a line for each move learned.
@@ -150,6 +151,7 @@ extension BattleStage {
         animator.postExperience(reward.experience)
         await showLine(formatter.experienceGained(reward.experience, playerColor: color))
         if reward.money > 0 {
+            animator.postMoney(reward.money)
             await showLine(formatter.moneyWon(reward.money))
         }
         if reward.levelledUp {

@@ -40,6 +40,7 @@ struct MyTeamTests {
         let viewModel = TeamMemberViewModel(
             member: try #require(members.member(owned)),
             store: store,
+            bag: BagStore(modelContext: container.mainContext),
             catalog: catalog,
             movePools: MovePoolBuilder(catalog: catalog, baseForms: NoBaseForms())
         )
@@ -53,11 +54,119 @@ struct MyTeamTests {
 
         #expect(Set(owned.carriedMoves) == ["scratch", "growl"])
     }
+
+    @Test("Releasing a team member, once confirmed, lets it go; its species stays caught")
+    func release() throws {
+        let charmander = charmander()
+        let kept = store.addPokemon(charmander, level: 5)
+        let extra = store.addPokemon(charmander, level: 3)
+        let viewModel = teamViewModel()
+        viewModel.update(owned: store.ownedPokemon())
+        let member = try #require(viewModel.team.first { $0.owned.id == extra.id })
+
+        viewModel.askToRelease(member)
+        #expect(viewModel.releasing?.id == member.id, "Waits for the player")
+        #expect(store.ownedPokemon().count == 2)
+
+        viewModel.release(member)
+        #expect(viewModel.releasing == nil)
+        #expect(store.ownedPokemon().map(\.id) == [kept.id])
+        #expect(charmander.isCaught)
+    }
+
+    @Test("A team member keeps its HP and status, and shows them")
+    func condition() throws {
+        let owned = store.addPokemon(charmander(), level: 5)
+        owned.hpLost = 5
+        owned.statusName = Status.burn.rawValue
+        let member = try #require(members.member(owned))
+
+        #expect(member.combatant.currentHP == member.combatant.maxHP - 5)
+        #expect(member.combatant.status == .burn)
+        #expect(!member.isFainted)
+    }
+
+    @Test("A Potion from the bag heals it, and a Revive brings it back once fainted; each is used up")
+    func useItems() throws {
+        let bag = BagStore(modelContext: container.mainContext)
+        bag.add("potion", count: 1)
+        bag.add("revive", count: 1)
+        let owned = store.addPokemon(charmander(), level: 5)
+        owned.hpLost = 5
+        let viewModel = memberViewModel(for: owned, bag: bag)
+
+        #expect(viewModel.hasUsableItems)
+        #expect(!viewModel.canUse(try #require(BattleItem.named("revive"))), "Not fainted")
+        viewModel.use(try #require(BattleItem.named("potion")))
+        #expect(owned.hpLost == 0)
+        #expect(viewModel.member.combatant.currentHP == viewModel.member.combatant.maxHP)
+        #expect(bag.count(of: "potion") == 0)
+
+        owned.hpLost = 999
+        let fainted = memberViewModel(for: owned, bag: bag)
+        #expect(fainted.member.isFainted)
+        fainted.use(try #require(BattleItem.named("revive")))
+        #expect(!fainted.member.isFainted)
+        #expect(fainted.member.combatant.currentHP == fainted.member.combatant.maxHP / 2)
+        #expect(bag.count(of: "revive") == 0)
+    }
+
+    @Test("The Pokémon Center heals everyone, the fainted too")
+    func pokemonCenter() {
+        let hurt = store.addPokemon(charmander(), level: 5)
+        hurt.hpLost = 5
+        hurt.statusName = Status.poison.rawValue
+        let fainted = store.addPokemon(charmander(), level: 5)
+        fainted.hpLost = 999
+        let viewModel = teamViewModel()
+        viewModel.update(owned: store.ownedPokemon())
+        #expect(viewModel.needsHealing)
+
+        viewModel.healAll()
+
+        #expect(store.ownedPokemon().allSatisfy { $0.hpLost == 0 && $0.status == .none })
+    }
+
+    @Test("The last team member can't be released")
+    func keepsLast() throws {
+        store.addPokemon(charmander(), level: 5)
+        let viewModel = teamViewModel()
+        viewModel.update(owned: store.ownedPokemon())
+        let member = try #require(viewModel.team.first)
+
+        #expect(!viewModel.canRelease)
+        viewModel.askToRelease(member)
+        viewModel.release(member)
+        #expect(viewModel.releasing == nil)
+        #expect(store.ownedPokemon().count == 1)
+    }
 }
 
 // MARK: - Private functions
 
 private extension MyTeamTests {
+    func memberViewModel(for owned: OwnedPokemon, bag: BagStore) -> TeamMemberViewModel {
+        TeamMemberViewModel(
+            member: members.member(owned)!,
+            store: store,
+            bag: bag,
+            catalog: catalog,
+            movePools: MovePoolBuilder(catalog: catalog, baseForms: NoBaseForms())
+        )
+    }
+
+    func teamViewModel() -> MyTeamViewModel {
+        MyTeamViewModel(members: members, store: store) { member in
+            TeamMemberViewModel(
+                member: member,
+                store: store,
+                bag: BagStore(modelContext: container.mainContext),
+                catalog: catalog,
+                movePools: MovePoolBuilder(catalog: catalog, baseForms: NoBaseForms())
+            )
+        }
+    }
+
     var store: OwnedPokemonStore { OwnedPokemonStore(modelContext: container.mainContext) }
     var species: SpeciesStore { SpeciesStore(modelContext: container.mainContext) }
     var members: TeamMembers { TeamMembers(species: species, catalog: catalog, rules: .standard) }

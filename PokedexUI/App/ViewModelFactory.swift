@@ -26,12 +26,12 @@ extension ViewModelFactory {
     /// The My team tab, and the screen for each team member it opens.
     @MainActor
     func myTeam() -> MyTeamViewModel {
-        MyTeamViewModel(members: teamMembers, makeMemberViewModel: teamMember)
+        MyTeamViewModel(members: teamMembers, store: owned, makeMemberViewModel: teamMember)
     }
 
     @MainActor
     func teamMember(_ member: TeamMember) -> TeamMemberViewModel {
-        TeamMemberViewModel(member: member, store: owned, catalog: container.battleCatalog, movePools: movePools)
+        TeamMemberViewModel(member: member, store: owned, bag: bag, catalog: container.battleCatalog, movePools: movePools)
     }
 
     @MainActor
@@ -108,6 +108,7 @@ extension ViewModelFactory {
             aiService: container.battleAI,
             services: container.battleServices,
             store: owned,
+            bag: bag,
             rewards: rewards
         )
     }
@@ -156,6 +157,7 @@ extension ViewModelFactory {
             peerBag: match.peerBag,
             multipeer: container.multipeerService,
             services: container.battleServices,
+            bag: bag,
             prize: species.species(id: match.peerSummary.id).map { peerSpecies in
                 BattlePrize(
                     fighter: match.fighter,

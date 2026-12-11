@@ -9,8 +9,8 @@ final class ItemDetail {
     @Attribute(.unique) var id: Int
     var name: String
     var prettyName: String = ""
-    /// The shop price in Poké Dollars (PokeAPI's `cost`); 0 when it isn't
-    /// sold.
+    /// What it costs to buy, in Poké Dollars, from PokeAPI's per-game
+    /// prices (`ItemDetailDTO.purchasePrice`); 0 when PokeAPI has none.
     var cost: Int = 0
     var sprites: ItemSprite?
     var category: APIItem
@@ -32,7 +32,7 @@ extension ItemDetail {
         self.init(
             id: dto.id,
             name: dto.name,
-            cost: dto.cost ?? 0,
+            cost: dto.purchasePrice ?? 0,
             sprites: dto.sprites.map { ItemSprite(default: $0.default) },
             category: APIItem(dto.category),
             effect: dto.englishEffects.map(Effect.init(effect:))

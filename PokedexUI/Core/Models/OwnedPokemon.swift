@@ -27,6 +27,12 @@ final class OwnedPokemon {
     /// The up to four moves it takes into battle, in order; all learned.
     var carriedMoves: [String]
     var caughtAt: Date
+    /// The battle HP it has lost; 0 at full. Kept as what's lost, not
+    /// what's left, so a level-up's extra HP lands on top, as in the games.
+    var hpLost: Int = 0
+    /// Its status, PokeBattleKit's `Status` raw value; "none" when it has
+    /// none.
+    var statusName: String = Status.none.rawValue
 
     /// A Pokémon at the start of `level` that has learned `learnedMoves` and
     /// carries the last four of them.
@@ -92,6 +98,38 @@ extension OwnedPokemon {
         self.trained = trained
         speciesID = species.id
         return learned
+    }
+
+    /// Its status between battles.
+    var status: Status {
+        Status(rawValue: statusName) ?? .none
+    }
+
+    /// Whether it has lost HP or has a status.
+    var needsHealing: Bool {
+        hpLost > 0 || status != .none
+    }
+
+    /// `combatant`, this Pokémon as a battle builds it at full HP, with the
+    /// HP it has lost and its status.
+    func withCondition(_ combatant: Combatant) -> Combatant {
+        var combatant = combatant
+        combatant.currentHP = max(0, combatant.maxHP - hpLost)
+        combatant.status = combatant.isFainted ? .none : status
+        return combatant
+    }
+
+    /// Keeps `combatant`'s HP and status, as it left a battle or after an
+    /// item.
+    func keepCondition(of combatant: Combatant) {
+        hpLost = max(0, combatant.maxHP - combatant.currentHP)
+        statusName = (combatant.isFainted ? .none : combatant.status).rawValue
+    }
+
+    /// Back to full HP with no status, as at a Pokémon Center.
+    func heal() {
+        hpLost = 0
+        statusName = Status.none.rawValue
     }
 
     /// Takes `moves` into battle: the first four that it has learned, in

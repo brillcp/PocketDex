@@ -21,6 +21,7 @@ struct TeamMemberRow: View {
             VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s16) {
                 HStack {
                     Text(member.combatant.name).font(.pixel14)
+                    condition
                     Spacer()
                     Text("battle.level \(member.owned.level)")
                         .font(.pixel12)
@@ -40,12 +41,34 @@ struct TeamMemberRow: View {
         .contentShape(.rect)
     }
 
-    /// Full: it's healed between battles.
-    private var hp: some View {
-        let maxHP = member.combatant.maxHP
-        return Meter(value: Double(maxHP), total: Double(maxHP), tint: .hp(current: maxHP, max: maxHP)) {
-            Text("teamMember.hp \(maxHP) \(maxHP)")
+    /// What it kept from its last battle: fainted, or its status. Blurs
+    /// away when healed.
+    private var condition: some View {
+        let combatant = member.combatant
+        return Group {
+            if combatant.isFainted {
+                Chip("teamMember.fainted", style: .danger)
+                    .transition(.blurReplace)
+            } else if combatant.status != .none {
+                Chip(combatant.status.displayName, style: .custom(background: combatant.status.color.opacity(0.4), foreground: combatant.status.color))
+                    .transition(.blurReplace)
+            }
         }
+        .animation(DesignKit.Animation.Primitive.easeInOut25, value: combatant.isFainted)
+        .animation(DesignKit.Animation.Primitive.easeInOut25, value: combatant.status)
+    }
+
+    /// What it has left from its last battle. A change, such as healing
+    /// at the Pokémon Center or with an item, fills or drains the bar and
+    /// counts the number.
+    private var hp: some View {
+        let current = member.combatant.currentHP
+        let maxHP = member.combatant.maxHP
+        return Meter(value: Double(current), total: Double(maxHP), tint: .hp(current: current, max: maxHP)) {
+            Text("teamMember.hp \(current.pixelFormatted) \(maxHP.pixelFormatted)")
+                .contentTransition(.numericText(value: Double(current)))
+        }
+        .animation(DesignKit.Animation.Primitive.easeOut120, value: current)
     }
 
     /// Its total experience out of what the next level takes.
@@ -53,7 +76,7 @@ struct TeamMemberRow: View {
         let progress = member.owned.progress
         let next = progress.experience + progress.experienceToNextLevel
         return Meter(value: progress.progressToNextLevel, total: 1, tint: .cyan) {
-            Text("teamMember.xp \(progress.experience) \(next)")
+            Text("teamMember.xp \(progress.experience.pixelFormatted) \(next.pixelFormatted)")
         }
     }
 

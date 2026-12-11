@@ -117,6 +117,24 @@ struct MultiplayerBattleViewModelTests {
         #expect(!viewModel.canAct)
     }
 
+    @Test("An item used in Versus leaves the saved bag")
+    func usesItems() async throws {
+        let saved = BagStore(modelContext: container.mainContext)
+        saved.add("x-attack", count: 2)
+        let hostBag = saved.battleBag()
+        let (hostLink, guestLink) = FakeMessaging.pair()
+        let host = viewModel(role: .host, messaging: hostLink, selfBag: hostBag, bag: saved)
+        let guest = viewModel(role: .guest, messaging: guestLink, peerBag: hostBag)
+        await host.prepare()
+        await guest.prepare()
+
+        await host.perform(.item(try #require(BattleItem.named("x-attack"))))
+        await guest.perform(.move(tackle))
+        try await waitUntil { host.canAct && guest.canAct }
+
+        #expect(saved.count(of: "x-attack") == 1)
+    }
+
     @Test("Versus gives the winner experience and prize money for the loser's own level, and the loser nothing")
     func versusRewards() async throws {
         let context = container.mainContext
@@ -160,6 +178,9 @@ private extension MultiplayerBattleViewModelTests {
         messaging: FakeMessaging,
         catalog: StubCatalog = StubCatalog(),
         stats: [String: Int] = Fixtures.statLookup,
+        selfBag: BattleBag = .empty,
+        peerBag: BattleBag = .empty,
+        bag: (any BagStoring)? = nil,
         prize: BattlePrize? = nil
     ) -> MultiplayerBattleViewModel {
         let eevee = Fixtures.summary(id: 133, name: "Eevee", stats: stats)
@@ -171,10 +192,11 @@ private extension MultiplayerBattleViewModelTests {
             selfMoves: [tackle],
             peerSummary: peer,
             peerMoves: [tackle],
-            selfBag: .empty,
-            peerBag: .empty,
+            selfBag: selfBag,
+            peerBag: peerBag,
             multipeer: messaging,
             services: .test(catalog: catalog),
+            bag: bag,
             prize: prize
         )
     }

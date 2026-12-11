@@ -118,6 +118,7 @@
 		D5E00000000000000000A122 /* BagStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A121 /* BagStore.swift */; };
 		D5BA600000000000000000C1 /* BattleCatalogCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA600000000000000000C0 /* BattleCatalogCache.swift */; };
 		D5BA60000000000000000007 /* BagCountControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA60000000000000000006 /* BagCountControl.swift */; };
+		D5E00000000000000000A13A /* BagSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A139 /* BagSheet.swift */; };
 		D5E00000000000000000A134 /* WalletMoney.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A133 /* WalletMoney.swift */; };
 		D5BA60000000000000000009 /* BattleBagSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA60000000000000000008 /* BattleBagSheet.swift */; };
 		D5BA6000000000000000000D /* MyBagView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA6000000000000000000C /* MyBagView.swift */; };
@@ -290,6 +291,7 @@
 		D5E00000000000000000A121 /* BagStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagStore.swift; sourceTree = "<group>"; };
 		D5BA600000000000000000C0 /* BattleCatalogCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleCatalogCache.swift; sourceTree = "<group>"; };
 		D5BA60000000000000000006 /* BagCountControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagCountControl.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A139 /* BagSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagSheet.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A133 /* WalletMoney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletMoney.swift; sourceTree = "<group>"; };
 		D5BA60000000000000000008 /* BattleBagSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleBagSheet.swift; sourceTree = "<group>"; };
 		D5BA6000000000000000000C /* MyBagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyBagView.swift; sourceTree = "<group>"; };
@@ -501,6 +503,7 @@
 				D5E00000000000000000A12D /* WalletBadge.swift */,
 				D5E00000000000000000A12B /* BuyButton.swift */,
 				D5BA60000000000000000006 /* BagCountControl.swift */,
+				D5E00000000000000000A139 /* BagSheet.swift */,
 				D5E00000000000000000A133 /* WalletMoney.swift */,
 			);
 			path = Bag;
@@ -964,6 +967,7 @@
 				D5E00000000000000000A12C /* BuyButton.swift in Sources */,
 				D5BA60000000000000000021 /* FloatingValuePopup.swift in Sources */,
 				D5BA60000000000000000007 /* BagCountControl.swift in Sources */,
+				D5E00000000000000000A13A /* BagSheet.swift in Sources */,
 				D5E00000000000000000A134 /* WalletMoney.swift in Sources */,
 				D5F41B762E256D5A000341D3 /* ItemRowView.swift in Sources */,
 				93F7F578274009B2002CEBB5 /* PokemonDetailView.swift in Sources */,
@@ -1361,7 +1365,7 @@
 			repositoryURL = "https://github.com/brillcp/pokebattlekit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.3.0;
+				minimumVersion = 0.3.2;
 			};
 		};
 		D57366012E2114C100FE4ED0 /* XCRemoteSwiftPackageReference "Networking" */ = {

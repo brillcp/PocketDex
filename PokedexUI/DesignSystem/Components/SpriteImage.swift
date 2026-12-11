@@ -26,7 +26,7 @@ struct SpriteImage: View {
                 placeholder
             }
         }
-        .aspectRatio(1, contentMode: .fit)
+        .aspectRatio(1, contentMode: .fill)
         .task(id: url) {
             guard let url,
                   let uiImage = await spriteLoader.spriteImage(from: url)

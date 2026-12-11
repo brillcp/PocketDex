@@ -5,7 +5,7 @@
 "battle.bag.usesLeft %lld" = "%lld items left this battle";
 "battle.continue" = "Continue";
 "battle.error.dataNotLoaded" = "Battle data is still loading. Try again in a moment.";
-"battle.experiencePopup" = "+%lld XP";
+"battle.experiencePopup" = "+%@ XP";
 "battle.level %lld" = "Lv.%lld";
 "battle.rematch" = "Rematch";
 "battle.stat.accuracy" = "ACC";
@@ -31,10 +31,10 @@
 "battleLog.condition.fullyParalyzed" = "fully paralyzed";
 "battleLog.criticalHit" = " (critical hit)";
 "battleLog.damaged" = "%1$@ took %2$@";
-"battleLog.damaged.amount" = "%lld dmg";
+"battleLog.damaged.amount" = "%@ dmg";
 "battleLog.draw" = "It's a draw.";
 "battleLog.experience" = "%1$@ gained %2$@!";
-"battleLog.experience.amount" = "%lld Exp. Points";
+"battleLog.experience.amount" = "%@ Exp. Points";
 "battleLog.failed" = "But it %@";
 "battleLog.failed.highlight" = "failed";
 "battleLog.fainted" = "%1$@ %2$@";
@@ -42,7 +42,7 @@
 "battleLog.flinched" = "%1$@ %2$@ and couldn't move";
 "battleLog.flinched.highlight" = "flinched";
 "battleLog.healed" = "%1$@ restored %2$@";
-"battleLog.healed.amount" = "%lld HP";
+"battleLog.healed.amount" = "%@ HP";
 "battleLog.hitCount" = "Hit %@!";
 "battleLog.learned" = "%1$@ learned %2$@!";
 "battleLog.levelUp" = "%1$@ grew to %2$@!";
@@ -58,7 +58,7 @@
 "battleLog.recharging" = "%1$@ must %2$@";
 "battleLog.recharging.highlight" = "recharge";
 "battleLog.recoil" = "%1$@ took %2$@ damage";
-"battleLog.recoil.amount" = "%lld recoil";
+"battleLog.recoil.amount" = "%@ recoil";
 "battleLog.rematchRequested" = "%@ wants a rematch!";
 "battleLog.stat.fell" = "fell";
 "battleLog.stat.fellSharply" = "sharply fell";
@@ -149,8 +149,9 @@
 "loadout.typeMatchup" = "Type matchup";
 
 /** Money **/
-"money.amount" = "$%lld";
-"money.amount %lld" = "$%lld";
+"money.amount" = "$%@";
+"money.amount %@" = "$%@";
+"money.gained" = "+$%@";
 "money.label %lld" = "%lld Poke Dollars";
 
 /** Move **/
@@ -183,6 +184,12 @@
 "myBag.sell" = "Sell";
 "myBag.title" = "My bag";
 
+/** My Team **/
+"myTeam.healingCenter" = "Healing Center";
+"myTeam.release" = "Release";
+"myTeam.release.message" = "You can't undo this.";
+"myTeam.release.title %@" = "Release %@?";
+
 /** Pokedex **/
 "pokedex.loadFailed.title" = "Couldn't load the Pokedex";
 "pokedex.loading %@" = "Loading Pokedex %@";
@@ -196,13 +203,12 @@
 "results.evolve" = "Evolve";
 "results.evolved %@ %@" = "%1$@ evolved into %2$@!";
 "results.evolving %@" = "What? %@ is evolving!";
-"results.experience %lld" = "+%lld Exp. Points";
+"results.experience %@" = "+%@ Exp. Points";
 "results.grewTo %lld" = "Grew to Lv.%lld";
-"results.money %lld" = "+$%lld";
 "results.newMoves" = "New moves";
 "results.notNow" = "Not now";
 "results.title" = "Results";
-"results.toNextLevel %lld" = "%lld Exp. Points to the next level";
+"results.toNextLevel %@" = "%@ Exp. Points to the next level";
 
 /** Search **/
 "search.emptyHint" = "Search names, types, habitats or abilities";
@@ -243,6 +249,8 @@
 "tab.search" = "Search";
 
 /** Team Member **/
-"teamMember.hp %lld %lld" = "HP %1$lld / %2$lld";
+"teamMember.fainted" = "Fainted";
+"teamMember.hp %@ %@" = "HP %1$@ / %2$@";
 "teamMember.pokedexEntry" = "Pokedex entry";
-"teamMember.xp %lld %lld" = "XP %1$lld / %2$lld";
+"teamMember.useItem" = "Use item";
+"teamMember.xp %@ %@" = "XP %1$@ / %2$@";

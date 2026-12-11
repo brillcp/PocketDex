@@ -18,6 +18,15 @@ extension String {
     }
 }
 
+extension Int {
+    /// The number with the user's digit grouping ("3 000", "3,000"), with
+    /// any non-breaking space made a regular one so the pixel font doesn't
+    /// draw it as an underscore ("3_000").
+    var pixelFormatted: String {
+        formatted(.number).pixelFontSafe
+    }
+}
+
 extension FormatStyle where Self == FloatingPointFormatStyle<Double>.Percent {
     /// Whole-number percent rendered as "18%". Pinned to a POSIX locale
     /// because many locales put a non-breaking space before "%", which the

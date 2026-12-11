@@ -19,7 +19,7 @@ struct ItemDetailView: View {
         .scrollIndicators(.hidden)
         .applyPokedexStyling(title: viewModel.title)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { WalletBadge() }
+            WalletToolbarItem()
         }
     }
 }

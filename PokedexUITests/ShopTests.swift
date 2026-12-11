@@ -1,5 +1,7 @@
+import Foundation
 import SwiftData
 import Testing
+import PokeBattleKit
 @testable import PokedexUI
 
 @MainActor
@@ -7,12 +9,12 @@ import Testing
 struct ShopTests {
     let container = AppContainer.makeModelContainer(inMemory: true)
 
-    @Test("Sells only battle items with a price")
+    @Test("Sells only battle items a shop sells, PokeAPI's price first")
     func sellsBattleItems() {
         let shop = shop()
-        #expect(shop.price(of: "potion") == 300)
+        #expect(shop.price(of: "potion") == 300, "PokeAPI's, over PokeBattleKit's 200")
         #expect(shop.price(of: "bicycle") == nil, "Not usable in battle")
-        #expect(shop.price(of: "master-ball") == nil, "No price")
+        #expect(shop.price(of: "master-ball") == nil, "No shop sells it")
     }
 
     @Test("Buying takes the price and adds one to the bag")
@@ -53,6 +55,23 @@ struct ShopTests {
         #expect(bag.money == 0)
     }
 
+    @Test("Without a PokeAPI price, an item sells at PokeBattleKit's")
+    func kitPrice() {
+        #expect(shop().price(of: "super-potion") == BattleItem.price(of: "super-potion"))
+        #expect(shop().price(of: "super-potion") == 700)
+    }
+
+    @Test("An imported item is sold at its Scarlet and Violet price")
+    func importedPrice() async throws {
+        let dto = try JSONDecoder.pokeAPI().decode(ItemDetailDTO.self, from: Data(Self.potion.utf8))
+        let store = await PokedexStore.make(modelContainer: container)
+        try await store.importItems([dto])
+
+        let items = ItemStore(modelContext: container.mainContext)
+        #expect(items.price(of: "potion") == 300)
+        #expect(Shop(bag: bag, wallet: bag, prices: items).price(of: "potion") == 300)
+    }
+
     @Test("Can't spend more than the wallet holds")
     func overspend() {
         bag.earn(100)
@@ -70,6 +89,17 @@ private extension ShopTests {
     func shop() -> Shop {
         Shop(bag: bag, wallet: bag, prices: FixedPrices())
     }
+
+    /// A trimmed `/item/potion`, with made-up prices in three games.
+    static let potion = """
+    {"id":17,"name":"potion","sprites":{"default":"https://example.com/potion.png"},
+     "prices":[
+      {"purchase_price":200,"sell_price":100,"version_group":{"name":"sword-shield","url":""}},
+      {"purchase_price":300,"sell_price":150,"version_group":{"name":"scarlet-violet","url":""}},
+      {"purchase_price":250,"sell_price":125,"version_group":{"name":"legends-za","url":""}}],
+     "category":{"name":"healing","url":""},
+     "effect_entries":[{"short_effect":"Restores 20 HP.","language":{"name":"en","url":""}}]}
+    """
 }
 
 /// Potions and bicycles at their PokeAPI prices; Master Balls unpriced.

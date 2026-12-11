@@ -92,10 +92,18 @@ struct ItemDetailDTO: Decodable, Sendable {
         let language: APIRef
     }
 
+    /// What the item costs in one game; either price may be missing.
+    struct Price: Decodable, Sendable {
+        let purchasePrice: Int?
+        let sellPrice: Int?
+        let versionGroup: APIRef
+    }
+
     let id: Int
     let name: String
-    /// The shop price in Poké Dollars; 0 for an item that isn't sold.
-    let cost: Int?
+    /// Its price in each game. PokeAPI is still filling these in, so most
+    /// items have none yet.
+    let prices: [Price]?
     let sprites: Sprites?
     let category: APIRef
     let effectEntries: [EffectEntry]
@@ -103,6 +111,14 @@ struct ItemDetailDTO: Decodable, Sendable {
     /// English effect texts. PokeAPI ships one entry per language, and a
     /// SwiftData to-many relationship doesn't keep order, so only English is
     /// persisted. Falls back to every entry if an item has no English text.
+    /// What it costs to buy in Scarlet and Violet, or failing that in the
+    /// latest game PokeAPI lists a price for; `nil` without one.
+    var purchasePrice: Int? {
+        let bought = (prices ?? []).filter { ($0.purchasePrice ?? 0) > 0 }
+        let current = bought.first { $0.versionGroup.name == "scarlet-violet" } ?? bought.last
+        return current?.purchasePrice
+    }
+
     var englishEffects: [String] {
         let english = effectEntries.filter { $0.language.name == "en" }
         return (english.isEmpty ? effectEntries : english).map(\.shortEffect)

@@ -33,8 +33,13 @@ enum PreviewSamples {
     /// A level 5 Charmander's reward for beating a Pidgey: with a level-up,
     /// it grows from 5 to 9, learns Smokescreen and can evolve into
     /// Charmeleon (which teaches it Fire Fang); without one, it gains a
-    /// little experience.
+    /// little experience. The wallet holds $3000 plus the prize, as after a
+    /// real win.
     static func reward(levelUp: Bool = true) -> BattleReward {
+        let money = levelUp ? 100 : 0
+        let wallet = BagStore(modelContext: container.mainContext)
+        if wallet.money == 0 { wallet.earn(StartingKit.money) }
+        wallet.earn(money)
         let pokemon = OwnedPokemon(species: charmander, level: 5)
         container.mainContext.insert(pokemon)
         let before = pokemon.progress
@@ -48,7 +53,7 @@ enum PreviewSamples {
             after: pokemon.progress,
             newMoves: growth?.newMoves ?? [],
             evolution: levelUp ? charmeleon : nil,
-            money: levelUp ? 100 : 0
+            money: money
         )
     }
 }

@@ -54,7 +54,9 @@ extension PokedexViewModel {
 }
 
 extension PokedexViewModel {
-    /// Load all Pokemon: cache first, then network if needed.
+    /// Load all Pokemon: cache first, then network if needed. Then the
+    /// items, in the background: the shop needs their prices wherever it's
+    /// used, not only once the Items tab has been opened.
     func requestPokemon() async {
         guard !isLoading else { return }
 
@@ -62,6 +64,7 @@ extension PokedexViewModel {
         let stored = species.allSpecies()
         if !stored.isEmpty {
             pokemon = stored
+            loadItemsInBackground()
             return
         }
 
@@ -77,6 +80,7 @@ extension PokedexViewModel {
                 await self?.setProgress(fraction)
             }
             pokemon = species.allSpecies()
+            loadItemsInBackground()
         } catch {
             loadFailed = true
             #if DEBUG
@@ -90,6 +94,15 @@ extension PokedexViewModel {
 private extension PokedexViewModel {
     func recomputeSortedPokemon() {
         sortedPokemon = pokemon.sorted(by: sortType.comparator(direction: sortDirection))
+    }
+
+    /// Starts the item import, if one is needed, without waiting for it. A
+    /// failure is left for the Items tab, which retries and shows it.
+    func loadItemsInBackground() {
+        let repository = repository
+        Task.detached(priority: .utility) {
+            try? await repository.loadItemsIfNeeded()
+        }
     }
 
     func setProgress(_ fraction: Double) {

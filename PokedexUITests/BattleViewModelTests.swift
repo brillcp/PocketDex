@@ -65,8 +65,9 @@ struct BattleViewModelTests {
         #expect(viewModel.reward == nil)
     }
 
-    @Test("Catching the wild opponent adds it at its level and gives the fighter experience")
+    @Test("Catching the wild opponent adds it at its level and gives the fighter experience; the ball leaves the saved bag")
     func catches() async throws {
+        wallet.add("master-ball", count: 2)
         let viewModel = viewModel(playerBag: BattleBag(["master-ball": 1]), wild: WildEncounter(), playerLevel: 5, opponentLevel: 7)
         let ball = try #require(BattleItem.named("master-ball"))
         #expect(viewModel.canUseItem)
@@ -80,10 +81,40 @@ struct BattleViewModelTests {
         #expect(reward.experience > 0)
         #expect(reward.pokemon.speciesID == 133, "The fighter gains it, not the catch")
         #expect(reward.money == 0, "A catch pays no prize money")
+        #expect(wallet.count(of: "master-ball") == 1, "The thrown ball is used up")
         #expect(wallet.money == 0)
         #expect((viewModel.stage.playerLevel ?? 5) == reward.after.level, "The card follows a level-up")
         #expect(viewModel.canContinue)
         #expect(!viewModel.canAct)
+    }
+}
+
+extension BattleViewModelTests {
+    @Test("The fighter starts with the HP it kept and keeps what it loses, as in the games")
+    func keepsHP() async throws {
+        let viewModel = viewModel(hpLost: 40)
+        let start = try #require(viewModel.stage.state?.player)
+        #expect(start.currentHP == start.maxHP - 40)
+
+        await viewModel.perform(.move(tackle))
+
+        let after = try #require(viewModel.stage.state?.player)
+        let fighter = try #require(store.ownedPokemon().first { $0.speciesID == 133 })
+        #expect(fighter.hpLost == after.maxHP - after.currentHP)
+        #expect(fighter.hpLost > 40)
+    }
+
+    @Test("Winning pays the prize money for the opponent's level into the wallet")
+    func winPays() async throws {
+        let viewModel = viewModel(playerLevel: 100, opponentLevel: 3)
+        for _ in 0..<20 where viewModel.stage.winner == nil {
+            await viewModel.perform(.move(tackle))
+        }
+
+        #expect(viewModel.stage.winner == .player)
+        let reward = try #require(viewModel.reward)
+        #expect(reward.money == PrizeMoney.forWin(over: 3))
+        #expect(wallet.money == PrizeMoney.forWin(over: 3))
     }
 }
 
@@ -98,13 +129,15 @@ private extension BattleViewModelTests {
         playerBag: BattleBag = .empty,
         wild: WildEncounter? = nil,
         playerLevel: Int = 50,
-        opponentLevel: Int = 50
+        opponentLevel: Int = 50,
+        hpLost: Int = 0
     ) -> BattleViewModel {
         let context = container.mainContext
         let eevee = Fixtures.pokemon(id: 133, name: "eevee", growthRateName: "medium", in: context)
         let pidgey = Fixtures.pokemon(id: 16, name: "pidgey", in: context)
         pidgey.baseExperience = 50
         let fighter = OwnedPokemon(species: eevee, level: playerLevel)
+        fighter.hpLost = hpLost
         context.insert(fighter)
         return BattleViewModel(
             fighter: fighter,
@@ -119,6 +152,7 @@ private extension BattleViewModelTests {
             aiService: FirstMoveChooser(),
             services: .test(catalog: catalog),
             store: store,
+            bag: wallet,
             rewards: BattleRewards(store: store, wallet: wallet, evolutions: FixedEvolution())
         )
     }

@@ -43,14 +43,20 @@ actor PokedexRepository {
     fileprivate static let pokemonLimit = 1150
     private static let itemLimit = 2048
     /// Bump to force a one-time item re-import after an import format change.
-    /// v2: effect texts filtered to English. v3: shop prices.
-    private static let itemDataVersion = 3
+    /// v2: effect texts filtered to English. v3-v5: shop prices from
+    /// `cost`, which PokeAPI no longer serves. v6: prices from its per-game
+    /// `prices`.
+    private static let itemDataVersion = 6
     private static let itemDataVersionKey = "items.dataVersion"
 
     private let stores: PokedexStoreProvider
     private let client: any PokeAPIFetching
     private let evolutionService: any EvolutionPrefetching
     private let defaults: UserDefaults
+    /// The item import under way, so callers arriving while it runs (the
+    /// launch's background load and the Items tab) share it instead of
+    /// importing twice.
+    private var itemImport: Task<Void, any Error>?
 
     init(
         stores: PokedexStoreProvider,
@@ -123,8 +129,24 @@ extension PokedexRepository: PokedexRepositoryProtocol {
     /// Runs when no items are stored, or once after `itemDataVersion` is
     /// bumped (the stored version lives in `UserDefaults` under
     /// `items.dataVersion`). The version is only recorded after a
-    /// successful import, so a failed attempt is retried on the next launch.
+    /// successful import, so a failed attempt is retried on the next call.
+    /// A call while an import runs waits for that one.
     func loadItemsIfNeeded() async throws {
+        if let itemImport { return try await itemImport.value }
+        let task = Task { try await importItemsIfNeeded() }
+        itemImport = task
+        defer { itemImport = nil }
+        try await task.value
+    }
+
+    func searchIndex() async -> [PokemonSearchEntry] {
+        await resolvedStore().searchIndex()
+    }
+}
+
+// MARK: - Private
+private extension PokedexRepository {
+    func importItemsIfNeeded() async throws {
         let store = await resolvedStore()
         let isOutdated = defaults.integer(forKey: Self.itemDataVersionKey) < Self.itemDataVersion
         let hasItems = await store.itemCategoryCount() > 0
@@ -141,13 +163,6 @@ extension PokedexRepository: PokedexRepositoryProtocol {
         defaults.set(Self.itemDataVersion, forKey: Self.itemDataVersionKey)
     }
 
-    func searchIndex() async -> [PokemonSearchEntry] {
-        await resolvedStore().searchIndex()
-    }
-}
-
-// MARK: - Private
-private extension PokedexRepository {
     func resolvedStore() async -> PokedexStore {
         await stores.store()
     }

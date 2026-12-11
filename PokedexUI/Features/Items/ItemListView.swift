@@ -31,7 +31,7 @@ struct ItemListView: View {
             .task { await viewModel.loadItems() }
             .applyPokedexStyling(title: Tabs.items.title)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { WalletBadge() }
+                WalletToolbarItem()
             }
             .navigationDestination(item: $selectedItem) { item in
                 ItemDetailView(viewModel: ItemDetailViewModel(item: item))
