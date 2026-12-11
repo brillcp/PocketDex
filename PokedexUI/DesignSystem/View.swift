@@ -12,21 +12,11 @@ extension View {
     /// buttons are, as on a folded iPhone Duo, the bar uses its standard
     /// title instead, so its buttons move clear of the camera.
     ///
-    /// Like `Text`, a string literal title is a localization key, and a
-    /// `String` value (a name from the data) is shown as is.
+    /// Like `Text`, the title is a localization key; for a name from the
+    /// data, interpolate it (`"\(name)"`), which shows it as is.
     func applyPokedexStyling(
         title: LocalizedStringKey,
         navColor: Color,
-        titleColor: Color = .white,
-        background: Color? = Color.darkGrey
-    ) -> some View {
-        modifier(PokedexNavigationBar(title: Text(title), navColor: navColor, titleColor: titleColor, background: background))
-    }
-
-    @_disfavoredOverload
-    func applyPokedexStyling<S: StringProtocol>(
-        title: S,
-        navColor: Color = Color.pokedexRed,
         titleColor: Color = .white,
         background: Color? = Color.darkGrey
     ) -> some View {

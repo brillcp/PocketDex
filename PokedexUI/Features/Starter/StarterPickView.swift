@@ -34,7 +34,7 @@ struct StarterPickView: View {
             }
             .padding(.top, DesignKit.Spacing.Primitive.s24)
             .safeAreaBar(edge: .bottom, content: continueButton)
-            .applyPokedexStyling(title: "starter.title")
+            .applyPokedexStyling(title: "starter.title", navColor: .pokedexRed)
             .foregroundStyle(.white)
         }
         .interactiveDismissDisabled()

@@ -108,7 +108,7 @@ private struct PokedexDetailColumn: View {
             } else {
                 ContentUnavailableView("pokedex.nothingSelected", systemImage: "square.grid.3x3.fill")
                     .font(.pixel14)
-                    .applyPokedexStyling(title: "")
+                    .applyPokedexStyling(title: "", navColor: .pokedexRed)
             }
         }
     }

@@ -17,7 +17,7 @@ struct ItemDetailView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
-        .applyPokedexStyling(title: viewModel.title)
+        .applyPokedexStyling(title: "\(viewModel.title)", navColor: .pokedexRed)
         .toolbar {
             WalletToolbarItem()
         }

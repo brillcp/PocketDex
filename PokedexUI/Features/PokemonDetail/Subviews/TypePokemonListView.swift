@@ -33,7 +33,7 @@ struct TypePokemonListView: View {
             }
             .buttonStyle(.plain)
         }
-        .applyPokedexStyling(title: typeName.capitalized, navColor: .darkGrey)
+        .applyPokedexStyling(title: "\(typeName.capitalized)", navColor: .darkGrey)
         .pokemonDetailDestination(item: $selectedPokemon, zoomIn: namespace)
     }
 }
