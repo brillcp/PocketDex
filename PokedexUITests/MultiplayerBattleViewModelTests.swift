@@ -144,7 +144,7 @@ struct MultiplayerBattleViewModelTests {
         eevee.baseExperience = 65
         let store = OwnedPokemonStore(modelContext: context)
         let wallet = BagStore(modelContext: context)
-        let rewards = BattleRewards(store: store, wallet: wallet, evolutions: FixedEvolution())
+        let rewards = BattleRewards(store: store, wallet: wallet, bag: wallet, evolutions: FixedEvolution())
         let hostFighter = store.addPokemon(eevee, level: 12)
         let guestFighter = store.addPokemon(pidgey, level: 9)
         let (hostLink, guestLink) = FakeMessaging.pair()

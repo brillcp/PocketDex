@@ -168,7 +168,7 @@ private extension BattleViewModelTests {
             services: .test(catalog: catalog),
             store: store,
             bag: wallet,
-            rewards: BattleRewards(store: store, wallet: wallet, evolutions: FixedEvolution())
+            rewards: BattleRewards(store: store, wallet: wallet, bag: wallet, evolutions: FixedEvolution())
         )
     }
 }

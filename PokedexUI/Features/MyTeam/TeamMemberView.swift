@@ -15,6 +15,8 @@ struct TeamMemberView: View {
     /// sprite where it can be seen.
     @State private var itemFlashTick = 0
     @State private var hasUsedItem = false
+    /// "-1000" rising over Heal when reviving it costs money.
+    @State private var feePopups = FloatingPopupStack()
 
     @State var viewModel: TeamMemberViewModel
 
@@ -25,6 +27,9 @@ struct TeamMemberView: View {
                 HStack(spacing: DesignKit.Spacing.Primitive.s12) {
                     SecondaryCapsuleButton(icon: "cross.case.fill", title: healTitle, color: .white, isEnabled: canHeal, fillsWidth: true, action: heal)
                         .opacity(canHeal ? 1 : Opacity.disabled)
+                        .overlay(alignment: .top) {
+                            FloatingValuePopups(popups: feePopups.popups)
+                        }
                     SecondaryCapsuleButton(icon: MyBag.icon, title: "teamMember.useItem", color: .white, isEnabled: viewModel.hasUsableItems, fillsWidth: true, action: showBag)
                         .opacity(viewModel.hasUsableItems ? 1 : Opacity.disabled)
                 }
@@ -72,10 +77,14 @@ private extension TeamMemberView {
         return cost > 0 ? "teamMember.heal.cost \(cost.pixelFormatted)" : "teamMember.heal"
     }
 
-    /// Heals it; the row shows the result.
+    /// Heals it; the row shows the result, and a fee floats up in red.
     func heal() {
+        let fee = viewModel.healingCost
         withAnimation(DesignKit.Animation.Primitive.easeInOut25) {
             viewModel.heal()
+        }
+        if fee > 0 {
+            feePopups.show("-\(fee.pixelFormatted)", color: Color.pokedexRed)
         }
         usedItemTick += 1
     }

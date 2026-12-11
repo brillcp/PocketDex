@@ -202,6 +202,7 @@
 "results.evolved %@ %@" = "%1$@ evolved into %2$@!";
 "results.evolving %@" = "What? %@ is evolving!";
 "results.experienceGained" = "+%@ XP";
+"results.foundItem %@" = "Found %@!";
 "results.grewTo %lld" = "Grew to Lv.%lld";
 "results.newMoves" = "New moves";
 "results.notNow" = "Not now";

@@ -2,7 +2,8 @@ import Foundation
 import PokeBattleKit
 
 /// What the player got from one battle won or drawn, or a catch: the
-/// experience its Pokémon gained, and the prize money for a win.
+/// experience its Pokémon gained, and for a win the prize money and, from
+/// a wild Pokémon, any item it dropped.
 struct BattleReward {
     /// The Pokémon that fought, and the species it fought as.
     let pokemon: OwnedPokemon
@@ -19,15 +20,18 @@ struct BattleReward {
     let evolution: Pokemon?
     /// Prize money, for a win; 0 for a draw or a catch.
     let money: Int
+    /// The item a beaten wild Pokémon dropped into "My bag", if any.
+    var drop: String? = nil
 
     var levelledUp: Bool { after.level > before.level }
 }
 
 /// Gives the player what a battle earned: experience for the Pokémon that
 /// fought (the Gen V formula times ``experienceMultiplier``, saved through
-/// the store, which teaches it the moves it reaches on the way), and for a
-/// win, PokeBattleKit's `PrizeMoney` into the wallet. A loss gives
-/// nothing.
+/// the store, which teaches it the moves it reaches on the way), for a
+/// win PokeBattleKit's `PrizeMoney` into the wallet, and for a wild win
+/// maybe an item it was holding (`ItemDrop`) into "My bag". Only items the
+/// battle can use drop. A loss gives nothing.
 @MainActor
 struct BattleRewards {
     /// How much faster than the games Pokémon level up. Tuned in play.
@@ -35,17 +39,24 @@ struct BattleRewards {
 
     let store: any OwnedPokemonStoring
     let wallet: any WalletStoring
+    /// "My bag", for a dropped item.
+    let bag: any BagStoring
     let evolutions: any EvolutionChecking
+    /// Picks the dropped item, if any, from what the beaten Pokémon could
+    /// be holding: PokeBattleKit's roll, or a fixed pick in tests.
+    var rollDrop: @MainActor ([HeldItem]) -> String? = { ItemDrop.roll(from: $0) }
 
     /// Awards `pokemon`, of species `species`, the experience for beating
-    /// or catching `defeated` at `level`, and the prize money too when
-    /// `paysMoney` (a win).
+    /// or catching `defeated` at `level`, the prize money too when
+    /// `paysMoney` (a win), and a roll for an item `defeated` was holding
+    /// when `dropsItem` (a wild win).
     func award(
         to pokemon: OwnedPokemon,
         of species: Pokemon,
         forDefeating defeated: Pokemon,
         at level: Int,
-        paysMoney: Bool
+        paysMoney: Bool,
+        dropsItem: Bool = false
     ) async -> BattleReward {
         let before = pokemon.progress
         let experience = Experience.gained(
@@ -57,6 +68,10 @@ struct BattleRewards {
         let growth = store.awardExperience(experience, to: pokemon)
         let money = paysMoney ? PrizeMoney.forWin(over: level) : 0
         wallet.earn(money)
+        let drop = dropsItem ? rollDrop(defeated.heldItems.filter { BattleItem.named($0.name) != nil }) : nil
+        if let drop {
+            bag.add(drop, count: 1)
+        }
         let evolution = growth == nil ? nil : await evolutions.evolution(for: pokemon)
         return BattleReward(
             pokemon: pokemon,
@@ -66,7 +81,8 @@ struct BattleRewards {
             after: pokemon.progress,
             newMoves: growth?.newMoves ?? [],
             evolution: evolution,
-            money: money
+            money: money,
+            drop: drop
         )
     }
 }
@@ -82,11 +98,20 @@ struct BattlePrize {
     /// battled at (between devices, every Pokémon battles at 50).
     let opponentLevel: Int
     let rewards: BattleRewards
+    /// A win can drop an item the opponent was holding: a wild battle, not
+    /// one between two devices.
+    var dropsItems = false
 
-    /// Awards it; with prize money when `paysMoney` (a win).
+    /// Awards it; with prize money when `paysMoney` (a win), and a roll for
+    /// a dropped item when it's a win that drops items.
     func award(paysMoney: Bool) async -> BattleReward {
         await rewards.award(
-            to: fighter, of: fighterSpecies, forDefeating: opponentSpecies, at: opponentLevel, paysMoney: paysMoney
+            to: fighter,
+            of: fighterSpecies,
+            forDefeating: opponentSpecies,
+            at: opponentLevel,
+            paysMoney: paysMoney,
+            dropsItem: paysMoney && dropsItems
         )
     }
 }

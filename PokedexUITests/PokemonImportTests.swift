@@ -27,6 +27,24 @@ struct PokemonImportTests {
         #expect(dto.baseExperience == nil)
     }
 
+    @Test("Keeps each held item at its chance in the newest game")
+    func heldItems() throws {
+        let heldItems = #""abilities":[],"held_items":[{"item":{"name":"oran-berry","url":""},"version_details":[{"rarity":5,"version":{"name":"red","url":""}},{"rarity":50,"version":{"name":"scarlet","url":""}}]},{"item":{"name":"light-ball","url":""},"version_details":[{"rarity":5,"version":{"name":"scarlet","url":""}}]}]"#
+        let json = Self.charmander.replacingOccurrences(of: #""abilities":[]"#, with: heldItems)
+        let dto = try JSONDecoder.pokeAPI().decode(PokemonDTO.self, from: Data(json.utf8))
+        let expected = [HeldItem(name: "oran-berry", rarity: 50), HeldItem(name: "light-ball", rarity: 5)]
+        #expect(dto.heldItemChances == expected)
+
+        let pokemon = Pokemon(dto: dto, species: nil)
+        #expect(pokemon.heldItems == expected)
+    }
+
+    @Test("A payload without held items holds nothing")
+    func noHeldItems() throws {
+        let dto = try JSONDecoder.pokeAPI().decode(PokemonDTO.self, from: Data(Self.charmander.utf8))
+        #expect(dto.heldItemChances.isEmpty)
+    }
+
     @Test("A stored Pokémon gives back its learnset and growth rate")
     func storesProgressData() throws {
         let learnset = Learnset([.init(move: "ember", level: 4), .init(move: "scratch", level: 1)])

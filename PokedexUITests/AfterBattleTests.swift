@@ -110,6 +110,73 @@ struct AfterBattleTests {
         #expect(wallet.money == 0)
     }
 
+    // MARK: - Item drops
+
+    @Test("A wild win drops an item the beaten Pokémon was holding into My bag")
+    func wildWinDrops() async throws {
+        let charmander = species(id: 4, name: "charmander")
+        let pidgey = holding(species(id: 16, name: "pidgey", baseExperience: 50), [HeldItem(name: "pecha-berry", rarity: 30)])
+        let prize = BattlePrize(
+            fighter: store.addPokemon(charmander, level: 5), fighterSpecies: charmander,
+            opponentSpecies: pidgey, opponentLevel: 5, rewards: rewards(drop: { $0.first?.name }), dropsItems: true
+        )
+
+        let reward = await prize.award(paysMoney: true)
+
+        #expect(reward.drop == "pecha-berry")
+        #expect(wallet.count(of: "pecha-berry") == 1)
+    }
+
+    @Test("A catch or a draw drops nothing, nor does a win between two devices")
+    func noDropWithoutWildWin() async throws {
+        let charmander = species(id: 4, name: "charmander")
+        let pidgey = holding(species(id: 16, name: "pidgey", baseExperience: 50), [HeldItem(name: "pecha-berry", rarity: 100)])
+        let fighter = store.addPokemon(charmander, level: 5)
+        let wild = BattlePrize(
+            fighter: fighter, fighterSpecies: charmander,
+            opponentSpecies: pidgey, opponentLevel: 5, rewards: rewards(drop: { $0.first?.name }), dropsItems: true
+        )
+        let versus = BattlePrize(
+            fighter: fighter, fighterSpecies: charmander,
+            opponentSpecies: pidgey, opponentLevel: 5, rewards: rewards(drop: { $0.first?.name })
+        )
+
+        #expect(await wild.award(paysMoney: false).drop == nil, "A catch or a draw")
+        #expect(await versus.award(paysMoney: true).drop == nil, "A win between two devices")
+        #expect(wallet.count(of: "pecha-berry") == 0)
+    }
+
+    @Test("The results bring in a dropped item after the money")
+    func resultsShowDrop() async {
+        let charmander = species(id: 4, name: "charmander")
+        let pidgey = holding(species(id: 16, name: "pidgey", baseExperience: 50), [HeldItem(name: "pecha-berry", rarity: 30)])
+        let prize = BattlePrize(
+            fighter: store.addPokemon(charmander, level: 5), fighterSpecies: charmander,
+            opponentSpecies: pidgey, opponentLevel: 5, rewards: rewards(drop: { $0.first?.name }), dropsItems: true
+        )
+        let sequence = BattleResultsSequence(reward: await prize.award(paysMoney: true), pace: 0)
+        #expect(!sequence.hasShownDrop)
+
+        await sequence.play(moveCount: 0)
+
+        #expect(sequence.hasShownDrop)
+    }
+
+    @Test("Only items the battle can use drop")
+    func onlyUsableItemsDrop() async throws {
+        let charmander = species(id: 4, name: "charmander")
+        let pikachu = holding(species(id: 25, name: "pikachu"), [HeldItem(name: "light-ball", rarity: 100)])
+        let prize = BattlePrize(
+            fighter: store.addPokemon(charmander, level: 5), fighterSpecies: charmander,
+            opponentSpecies: pikachu, opponentLevel: 5, rewards: rewards(), dropsItems: true
+        )
+
+        let reward = await prize.award(paysMoney: true)
+
+        #expect(reward.drop == nil)
+        #expect(wallet.count(of: "light-ball") == 0)
+    }
+
     // MARK: - Results animations
 
     @Test("The results play the level-ups one by one, then the money, then the moves, then the buttons")
@@ -228,8 +295,19 @@ private extension AfterBattleTests {
     var store: OwnedPokemonStore { OwnedPokemonStore(modelContext: container.mainContext) }
     var wallet: BagStore { BagStore(modelContext: container.mainContext) }
 
-    func rewards(evolution: Pokemon? = nil) -> BattleRewards {
-        BattleRewards(store: store, wallet: wallet, evolutions: FixedEvolution(species: evolution))
+    /// `drop` picks the dropped item from what's held; by default
+    /// PokeBattleKit's roll.
+    func rewards(evolution: Pokemon? = nil, drop: (@MainActor ([HeldItem]) -> String?)? = nil) -> BattleRewards {
+        var rewards = BattleRewards(store: store, wallet: wallet, bag: wallet, evolutions: FixedEvolution(species: evolution))
+        if let drop { rewards.rollDrop = drop }
+        return rewards
+    }
+
+    /// `pokemon`, holding `items` when met in the wild.
+    func holding(_ pokemon: Pokemon, _ items: [HeldItem]) -> Pokemon {
+        pokemon.heldItemNames = items.map(\.name)
+        pokemon.heldItemRarities = items.map(\.rarity)
+        return pokemon
     }
 
     func stage() -> BattleStage {

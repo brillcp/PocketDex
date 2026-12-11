@@ -6,7 +6,8 @@ import PokeBattleKit
 /// fills with this level's "XP 86 / 231" counting along (for each level
 /// gained: to full, the level up with a "+1", then straight back to empty;
 /// then to where it is now), the prize money floats up as the balance counts
-/// it in, the new moves come in one by one, and only then the buttons.
+/// it in, a dropped item comes in, the new moves come in one by one, and
+/// only then the buttons.
 ///
 /// `pace` scales every wait and animation; tests set it to 0 to play the
 /// whole sequence at once.
@@ -27,6 +28,8 @@ final class BattleResultsSequence {
     private(set) var barFraction: Double
     /// The prize money has floated up, so the balance includes it.
     private(set) var hasAddedMoney = false
+    /// The item a beaten wild Pokémon dropped has come in.
+    private(set) var hasShownDrop = false
     /// How many of the new moves are in.
     private(set) var shownMoveCount = 0
     /// Everything has played; the buttons can come in.
@@ -74,6 +77,7 @@ extension BattleResultsSequence {
         shownGained = Self.gained(in: reward.after)
         await fill(to: reward.after.progressToNextLevel)
         await showMoney()
+        await showDrop()
         await revealMoves(upTo: moveCount)
         withAnimation(DesignKit.Animation.Primitive.snappy20) {
             hasPlayedRewards = true
@@ -130,6 +134,15 @@ private extension BattleResultsSequence {
     func addExperience() async {
         guard reward.experience > 0 else { return }
         experiencePopups.show(Localized("results.experienceGained", reward.experience.pixelFormatted), color: .green)
+        await wait(0.45)
+    }
+
+    /// The item a beaten wild Pokémon dropped, if any, rising in.
+    func showDrop() async {
+        guard reward.drop != nil else { return }
+        withAnimation(DesignKit.Animation.Primitive.snappy20) {
+            hasShownDrop = true
+        }
         await wait(0.45)
     }
 

@@ -41,13 +41,14 @@ extension ViewModelFactory {
     @MainActor
     var itemStore: ItemStore { ItemStore(modelContext: modelContext) }
 
-    /// Experience and prize money after a battle, and the evolutions a
-    /// level-up reaches.
+    /// Experience, prize money and dropped items after a battle, and the
+    /// evolutions a level-up reaches.
     @MainActor
     var rewards: BattleRewards {
         BattleRewards(
             store: owned,
             wallet: bag,
+            bag: bag,
             evolutions: LevelEvolutions(evolutionService: container.evolutionService, species: species)
         )
     }

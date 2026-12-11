@@ -202,7 +202,7 @@ View models take only what they use: the Pokédex and Items view models take the
 
 Six top-level `@Model` types, each deduped on a unique key. Nested rows (stats, abilities, sprites, etc.) live under their parent.
 
-- `Pokemon` (id-unique): full hydrated detail, stats, sprites, moves, species fields, favorite and caught flags (`isFavorite`, `isCaught`), and what levelling needs: base experience, growth rate, and the moves learned by level, merged across games (PokeBattleKit's `Learnset`)
+- `Pokemon` (id-unique): full hydrated detail, stats, sprites, moves, species fields, favorite and caught flags (`isFavorite`, `isCaught`), and what levelling needs: base experience, growth rate, the moves learned by level, merged across games (PokeBattleKit's `Learnset`), and the items a wild one can be holding, with their chances (`heldItems`)
 - `ItemData` (title-keyed): item catalogue bucketed by category title (English effect texts only)
 - `EvolutionChainEntity` (chainId-unique): evolution chains stored as their JSON payload
 - `BagItem` (item-name-unique): one item in My bag and how many the player carries into battles
@@ -269,6 +269,8 @@ As in the games, Pokémon aren't healed after a battle: each keeps the HP it has
 You start with $3000, five Poké Balls and three Potions. Items usable in battle are bought in the Market, opened from My bag, the Items tab or the bag in a wild battle (what's bought there can be used in that battle), and sold back there for half: pick an item, then how many (up to 99 at a time). The price is PokeAPI's (Scarlet and Violet's, where it lists one); PokeAPI has prices for only a few items so far, so the rest use PokeBattleKit's `BattleItem.price`.
 
 A win pays $20 per level of the Pokémon beaten (PokeBattleKit's `PrizeMoney`): about $100 against a first-stage wild Pokémon, $400 against a middle evolution, $700-900 against a final one.
+
+A wild win can also drop an item the Pokémon was holding, at PokeAPI's chance for it in the newest game (`held_items`, rolled by PokeBattleKit's `ItemDrop`). Only items the battle can use drop; the item goes straight into My bag and shows on the results screen. A catch, a draw and a win between two devices drop nothing. Held items are imported with the Pokédex, so an install made before drops needs reinstalling to get them.
 
 ## Strength ratings
 

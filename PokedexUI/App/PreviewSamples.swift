@@ -34,12 +34,23 @@ enum PreviewSamples {
     /// it grows from 5 to 9, learns Smokescreen and can evolve into
     /// Charmeleon (which teaches it Fire Fang); without one, it gains a
     /// little experience. The wallet holds $3000 plus the prize, as after a
-    /// real win.
-    static func reward(levelUp: Bool = true) -> BattleReward {
-        let money = levelUp ? 100 : 0
+    /// real win. With a `drop`, it's a win in which the Pidgey dropped that
+    /// item into the bag.
+    static func reward(levelUp: Bool = true, drop: String? = nil) -> BattleReward {
+        let money = levelUp || drop != nil ? 100 : 0
         let wallet = BagStore(modelContext: container.mainContext)
         if wallet.money == 0 { wallet.earn(StartingKit.money) }
         wallet.earn(money)
+        if let drop {
+            wallet.add(drop, count: 1)
+            container.mainContext.insert(ItemDetail(
+                id: 9_001,
+                name: drop,
+                sprites: ItemSprite(default: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/\(drop).png"),
+                category: APIItem(name: "medicine", url: ""),
+                effect: []
+            ))
+        }
         let pokemon = OwnedPokemon(species: charmander, level: 5)
         container.mainContext.insert(pokemon)
         let before = pokemon.progress
@@ -53,7 +64,8 @@ enum PreviewSamples {
             after: pokemon.progress,
             newMoves: growth?.newMoves ?? [],
             evolution: levelUp ? charmeleon : nil,
-            money: money
+            money: money,
+            drop: drop
         )
     }
 }

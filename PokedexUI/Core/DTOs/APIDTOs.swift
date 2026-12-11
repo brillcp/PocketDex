@@ -55,6 +55,18 @@ struct PokemonDTO: Decodable, Sendable {
         let stat: APIRef
     }
 
+    /// An item a wild one can be holding, with its chance per game.
+    struct HeldItemSlot: Decodable, Sendable {
+        struct VersionDetail: Decodable, Sendable {
+            /// The chance it's held, in percent.
+            let rarity: Int
+        }
+
+        let item: APIRef
+        /// One entry per game, oldest first.
+        let versionDetails: [VersionDetail]
+    }
+
     let id: Int
     /// Raw API name (lowercase, e.g. "mr-mime"); capitalized when the
     /// `Pokemon` row is built.
@@ -69,6 +81,16 @@ struct PokemonDTO: Decodable, Sendable {
     let moves: [MoveSlot]
     let types: [TypeSlot]
     let stats: [BaseStat]
+    /// `nil` in payloads that leave it out.
+    let heldItems: [HeldItemSlot]?
+
+    /// The items it can be holding, each at its chance in the newest game
+    /// that lists it.
+    var heldItemChances: [HeldItem] {
+        (heldItems ?? []).compactMap { slot in
+            slot.versionDetails.last.map { HeldItem(name: slot.item.name, rarity: $0.rarity) }
+        }
+    }
 
     /// The moves learned by level in any game, merged by PokeBattleKit's
     /// `Learnset`: each once, at the lowest level any game lists.

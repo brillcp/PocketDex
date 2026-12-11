@@ -46,6 +46,10 @@ final class Pokemon {
     /// names, and the level each is learned at, in the same order.
     var levelUpMoveNames: [String] = []
     var levelUpMoveLevels: [Int] = []
+    /// The items a wild one can be holding (see `heldItems`): names, and
+    /// each one's chance in percent, in the same order.
+    var heldItemNames: [String] = []
+    var heldItemRarities: [Int] = []
 
     init(
         id: Int,
@@ -70,7 +74,8 @@ final class Pokemon {
         isMythical: Bool = false,
         baseExperience: Int = 0,
         growthRateName: String? = nil,
-        learnset: Learnset = Learnset([])
+        learnset: Learnset = Learnset([]),
+        heldItems: [HeldItem] = []
     ) {
         self.id = id
         self.name = name
@@ -96,6 +101,8 @@ final class Pokemon {
         self.growthRateName = growthRateName
         self.levelUpMoveNames = learnset.entries.map(\.move)
         self.levelUpMoveLevels = learnset.entries.map(\.level)
+        self.heldItemNames = heldItems.map(\.name)
+        self.heldItemRarities = heldItems.map(\.rarity)
     }
 }
 
@@ -126,12 +133,18 @@ extension Pokemon {
             isMythical: species?.isMythical ?? false,
             baseExperience: dto.baseExperience ?? 0,
             growthRateName: species?.growthRate?.name,
-            learnset: dto.learnset
+            learnset: dto.learnset,
+            heldItems: dto.heldItemChances
         )
     }
 }
 
 extension Pokemon {
+    /// The items a wild one can be holding, and how often.
+    var heldItems: [HeldItem] {
+        zip(heldItemNames, heldItemRarities).map { HeldItem(name: $0, rarity: $1) }
+    }
+
     /// The experience curve; `nil` without species data.
     var growthRate: GrowthRate? {
         growthRateName.flatMap(GrowthRate.init(rawValue:))

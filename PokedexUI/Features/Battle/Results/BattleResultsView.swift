@@ -3,8 +3,8 @@ import PokeBattleKit
 
 /// After a battle won or drawn, or a catch: the player's Pokémon with the
 /// experience it gained, its level, for a win the balance with the prize
-/// money counting in, the moves it learned, and its evolution when a
-/// level-up reached one.
+/// money counting in and any item a wild Pokémon dropped, the moves it
+/// learned, and its evolution when a level-up reached one.
 ///
 /// Evolving is the player's choice: "Evolve" plays the evolution, "Not
 /// now" keeps the Pokémon as it is until its next level-up. "Done"
@@ -34,6 +34,7 @@ struct BattleResultsView: View {
                 sprite
                 headline
                 experience
+                foundItem
                 newMoves
             }
             .padding(DesignKit.Spacing.Primitive.s16)
@@ -50,6 +51,7 @@ struct BattleResultsView: View {
         .sensoryFeedback(.selection, trigger: sequence.experiencePopups.shownCount)
         .sensoryFeedback(.selection, trigger: sequence.levelPopups.shownCount)
         .sensoryFeedback(.selection, trigger: sequence.moneyPopups.shownCount)
+        .sensoryFeedback(.selection, trigger: sequence.hasShownDrop)
         .sensoryFeedback(.success, trigger: viewModel.phase) { _, new in new == .evolved }
     }
 }
@@ -135,6 +137,24 @@ private extension BattleResultsView {
         .padding(DesignKit.Spacing.Primitive.s16)
         .background(Color.cardBackground)
         .animation(DesignKit.Animation.Primitive.bouncy25, value: sequence.shownLevel)
+    }
+
+    /// The item a beaten wild Pokémon dropped into "My bag", once it has
+    /// come in.
+    @ViewBuilder
+    var foundItem: some View {
+        if let drop = reward.drop, sequence.hasShownDrop {
+            HStack(spacing: DesignKit.Spacing.Primitive.s16) {
+                ItemImage(itemName: drop)
+                    .frame(width: DesignKit.Spacing.Primitive.s32, height: DesignKit.Spacing.Primitive.s32)
+                Text("results.foundItem \(drop.pretty)")
+                    .font(.pixel12)
+                Spacer()
+            }
+            .padding(DesignKit.Spacing.Primitive.s16)
+            .background(Color.cardBackground)
+            .transition(DesignKit.Animation.Transition.riseIn)
+        }
     }
 
     /// One move cell per row, with its type, power and accuracy, each
@@ -224,6 +244,17 @@ private extension BattleResultsView {
     NavigationStack {
         BattleResultsView(viewModel: BattleResultsViewModel(
             reward: PreviewSamples.reward(),
+            store: PreviewSamples.store,
+            catalog: PreviewSamples.catalog
+        ), onClose: {})
+    }
+    .modelContainer(PreviewSamples.container)
+}
+
+#Preview("Item drop") {
+    NavigationStack {
+        BattleResultsView(viewModel: BattleResultsViewModel(
+            reward: PreviewSamples.reward(levelUp: false, drop: "pecha-berry"),
             store: PreviewSamples.store,
             catalog: PreviewSamples.catalog
         ), onClose: {})

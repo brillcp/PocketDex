@@ -176,7 +176,8 @@ final class BattleViewModel {
                 fighterSpecies: player.pokemon,
                 opponentSpecies: opponent.pokemon,
                 opponentLevel: opponentLevel,
-                rewards: rewards
+                rewards: rewards,
+                dropsItems: true
             ),
             updatesCardLevel: true
         )
