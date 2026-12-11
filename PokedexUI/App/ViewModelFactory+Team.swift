@@ -5,7 +5,12 @@ extension ViewModelFactory {
     /// The My team tab, and the screen for each team member it opens.
     @MainActor
     func myTeam() -> MyTeamViewModel {
-        MyTeamViewModel(members: teamMembers, store: owned, makeMemberViewModel: teamMember)
+        MyTeamViewModel(
+            members: teamMembers,
+            store: owned,
+            healingCenter: HealingCenter(store: owned, wallet: bag),
+            makeMemberViewModel: teamMember
+        )
     }
 
     @MainActor

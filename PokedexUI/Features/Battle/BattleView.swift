@@ -118,7 +118,7 @@ private extension BattleView {
                             .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
                     }
                     if canContinue {
-                        SecondaryCapsuleButton(icon: "arrow.right", title: "battle.continue", color: .white, action: continueOn)
+                        SecondaryCapsuleButton(icon: continueIcon, title: continueTitle, color: .white, action: continueOn)
                             .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
                     }
                 }
@@ -175,6 +175,15 @@ private extension BattleView {
     /// Only wild battles (`conclusion`), once the after-battle has played.
     var canContinue: Bool {
         conclusion?.canContinue ?? false
+    }
+
+    /// "Continue" when there are results to show, "Back" after a loss.
+    var continueTitle: LocalizedStringKey {
+        conclusion?.reward == nil ? "battle.back" : "battle.continue"
+    }
+
+    var continueIcon: String {
+        conclusion?.reward == nil ? "arrow.left" : "arrow.right"
     }
 
     /// To the results after a win or a catch; back to the Pokémon's page

@@ -49,6 +49,31 @@ struct ShopTests {
         #expect(bag.count(of: "potion") == 1)
     }
 
+    @Test("Buying several takes the price of each and adds them all")
+    func buySeveral() {
+        bag.earn(1000)
+        let shop = shop()
+
+        #expect(shop.canAfford("potion", count: 3))
+        #expect(!shop.canAfford("potion", count: 4))
+        #expect(shop.buy("potion", count: 3))
+        #expect(bag.money == 100)
+        #expect(bag.count(of: "potion") == 3)
+        #expect(!shop.buy("potion", count: 1), "$100 left")
+    }
+
+    @Test("Selling several pays half the price for each, but not more than the bag holds")
+    func sellSeveral() {
+        bag.add("potion", count: 3)
+        let shop = shop()
+
+        #expect(!shop.sell("potion", count: 4))
+        #expect(bag.count(of: "potion") == 3)
+        #expect(shop.sell("potion", count: 2))
+        #expect(bag.money == 300)
+        #expect(bag.count(of: "potion") == 1)
+    }
+
     @Test("Can't sell what isn't in the bag")
     func sellNothing() {
         #expect(!shop().sell("potion"))

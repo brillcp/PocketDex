@@ -28,9 +28,9 @@ protocol OwnedPokemonStoring {
     /// Keeps `combatant`'s HP and status on `pokemon`: how it left a
     /// battle, or after an item.
     func keepCondition(of pokemon: OwnedPokemon, from combatant: Combatant)
-    /// Heals every Pokémon to full HP with no status, as at a Pokémon
-    /// Center.
-    func healAll()
+    /// Heals `pokemon` to full HP with no status, fainted ones too, as at
+    /// the Healing Center (`HealingCenter` decides which, and the price).
+    func heal(_ pokemon: [OwnedPokemon])
 }
 
 /// `OwnedPokemonStoring` on the app's SwiftData store, through the main
@@ -85,8 +85,8 @@ struct OwnedPokemonStore: OwnedPokemonStoring {
         try? modelContext.save()
     }
 
-    func healAll() {
-        ownedPokemon().forEach { $0.heal() }
+    func heal(_ pokemon: [OwnedPokemon]) {
+        pokemon.forEach { $0.heal() }
         try? modelContext.save()
     }
 }

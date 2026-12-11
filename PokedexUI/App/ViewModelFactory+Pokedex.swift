@@ -31,9 +31,9 @@ extension ViewModelFactory {
         )
     }
 
-    /// The Poké Mart: buying and selling with the player's money.
+    /// The Market: buying and selling with the player's money.
     @MainActor
-    func shop() -> Shop {
-        Shop(bag: bag, wallet: bag, prices: itemStore)
+    func market() -> MarketViewModel {
+        MarketViewModel(shop: Shop(bag: bag, wallet: bag, prices: itemStore))
     }
 }

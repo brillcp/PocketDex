@@ -1,6 +1,7 @@
 /* Localizable.strings */
 
 /** Battle **/
+"battle.back" = "Back";
 "battle.bag.count %lld" = "x%lld";
 "battle.bag.usesLeft %lld" = "%lld items left this battle";
 "battle.continue" = "Continue";
@@ -148,11 +149,21 @@
 "loadout.title" = "Pick moves";
 "loadout.typeMatchup" = "Type matchup";
 
+/** Market **/
+"market.buy" = "Buy";
+"market.fewer" = "Fewer";
+"market.inBag %lld" = "In bag: %lld";
+"market.mode" = "Section";
+"market.more" = "More";
+"market.nothingToSell" = "Nothing to sell";
+"market.sell" = "Sell";
+"market.title" = "Market";
+
 /** Money **/
 "money.amount" = "$%@";
 "money.amount %@" = "$%@";
 "money.gained" = "+$%@";
-"money.label %lld" = "%lld Poke Dollars";
+"money.label %lld" = "%lld dollars";
 
 /** Move **/
 "move.accuracy" = "ACC";
@@ -179,20 +190,19 @@
 "multiplayer.trainer" = "Trainer";
 
 /** My Bag **/
-"myBag.buy" = "Buy";
 "myBag.empty" = "No items";
-"myBag.sell" = "Sell";
 "myBag.title" = "My bag";
 
 /** My Team **/
 "myTeam.healingCenter" = "Heal Party";
+"myTeam.healingCenter.cost %@" = "Heal Party ($%@)";
 "myTeam.release" = "Release";
 "myTeam.release.message" = "You can't undo this.";
 "myTeam.release.title %@" = "Release %@?";
 
 /** Pokedex **/
-"pokedex.loadFailed.title" = "Couldn't load the Pokedex";
-"pokedex.loading %@" = "Loading Pokedex %@";
+"pokedex.loadFailed.title" = "Couldn't load the Dex";
+"pokedex.loading %@" = "Loading Dex %@";
 "pokedex.nothingSelected" = "Nothing selected";
 "pokedex.toolbar.gridLayout" = "Change grid layout";
 "pokedex.toolbar.sortBy" = "Sort by";
@@ -251,6 +261,6 @@
 /** Team Member **/
 "teamMember.fainted" = "Fainted";
 "teamMember.hp %@ %@" = "HP %1$@ / %2$@";
-"teamMember.pokedexEntry" = "Pokedex entry";
+"teamMember.pokedexEntry" = "Dex entry";
 "teamMember.useItem" = "Use item";
 "teamMember.xp %@ %@" = "XP %1$@ / %2$@";

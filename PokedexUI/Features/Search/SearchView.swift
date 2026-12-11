@@ -61,10 +61,8 @@ private extension SearchView {
     var emptyState: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s24) {
-                if !viewModel.suggestedPokemon.isEmpty {
-                    SuggestedPokemonSection(pokemon: viewModel.suggestedPokemon, namespace: namespace) {
-                        selectedPokemon = $0
-                    }
+                SuggestedPokemonSection(pokemon: viewModel.suggestedPokemon, namespace: namespace) {
+                    selectedPokemon = $0
                 }
                 SuggestedTermsSection(terms: SearchViewModel.suggestedTerms, onSelect: selectSuggestedTerm)
                 if !viewModel.recentSearches.isEmpty {
@@ -117,7 +115,8 @@ private struct SuggestedTermsSection: View {
     }
 }
 
-/// Random suggested Pokemon cards shown in the empty state.
+/// Random suggested Pokemon cards shown in the empty state, as a row of
+/// two skeleton cards until the Pokédex has loaded.
 private struct SuggestedPokemonSection: View {
     let pokemon: [Pokemon]
     let namespace: Namespace.ID
@@ -129,16 +128,25 @@ private struct SuggestedPokemonSection: View {
             SearchSectionHeader(title: "search.section.suggested", systemImage: "sparkles.2")
                 .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
             LazyVGrid(columns: GridLayout.two.layout, spacing: GridLayout.two.spacing) {
-                ForEach(pokemon, id: \.id) { pokemon in
-                    Button {
-                        onSelect(pokemon)
-                    } label: {
-                        PokemonSpriteCard(pokemon: pokemon)
-                            .matchedTransitionSource(id: pokemon.id, in: namespace)
+                if pokemon.isEmpty {
+                    ForEach(0..<2, id: \.self) { _ in
+                        PokemonSpriteCardSkeleton()
+                            .transition(.blurReplace)
                     }
-                    .buttonStyle(.plain)
+                } else {
+                    ForEach(pokemon, id: \.id) { pokemon in
+                        Button {
+                            onSelect(pokemon)
+                        } label: {
+                            PokemonSpriteCard(pokemon: pokemon)
+                                .matchedTransitionSource(id: pokemon.id, in: namespace)
+                        }
+                        .buttonStyle(.plain)
+                        .transition(.blurReplace)
+                    }
                 }
             }
+            .animation(DesignKit.Animation.Primitive.easeInOut25, value: pokemon.isEmpty)
         }
     }
 }

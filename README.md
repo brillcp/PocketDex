@@ -98,10 +98,11 @@ PokedexUI/
 │   ├── Pokedex/                    Root tabs, grid + routes, adaptive split layout
 │   ├── PokemonDetail/              Detail screen + subviews, shared detail destination
 │   ├── Items/  Search/
-│   ├── Bag/                        The My bag screen and its buy/sell control
+│   ├── Bag/                        The My bag screen
+│   ├── Market/                   The Market: buying and selling, and how many
 │   ├── MyTeam/                     Your Pokémon, favorites, a team member's page
 │   ├── Shared/                     Used by several features: TeamMember and its row, the bag sheet,
-│   │                               the wallet, the buy button
+│   │                               the wallet
 │   ├── Battle/                     BattleView, view model, stage, animator, log
 │   │   ├── AI/                     BattleAIService (PokeBattleKit's AI), BattleAIDriver, AIDebugLog
 │   │   ├── Setup/                  Fighter picker, loadout screen
@@ -261,11 +262,13 @@ Wild Pokémon play at PokeBattleKit's fair difficulty. Levels are shown on the l
 
 ## HP between battles
 
-As in the games, Pokémon aren't healed after a battle: each keeps the HP it has left and its status (`OwnedPokemon.hpLost` and `statusName`; kept as HP lost, so a level-up's extra HP lands on top), and a fainted one can't be sent out. Heal them for free at the Healing Center (a button at the bottom of My team while anyone needs it), or use an item on one from its page: Potions and cures while it stands, a Revive or Max Revive once it has fainted (PokeBattleKit's `useOutsideBattle(on:)`). A caught Pokémon joins as hurt as it was. Versus doesn't touch HP: both sides start full and nothing is kept.
+As in the games, Pokémon aren't healed after a battle: each keeps the HP it has left and its status (`OwnedPokemon.hpLost` and `statusName`; kept as HP lost, so a level-up's extra HP lands on top), and a fainted one can't be sent out. Heal them at the Healing Center (a button at the bottom of My team while anyone needs it): lost HP and statuses heal for free, and each fainted Pokémon costs $1,000 to revive, half a Revive (`HealingCenter`). Short of money, it revives as many as the money covers; with everyone fainted and nothing covered, it revives one for free, so there's always one to battle with. Or use an item on one from its page: Potions and cures while it stands, a Revive or Max Revive once it has fainted (PokeBattleKit's `useOutsideBattle(on:)`). A caught Pokémon joins as hurt as it was. Versus doesn't touch HP: both sides start full and nothing is kept.
 
 ## Money and the shop
 
-You start with $3000, five Poké Balls and three Potions. Items usable in battle can be bought from their page or in My bag, and sold back for half. The price is PokeAPI's (Scarlet and Violet's, where it lists one); PokeAPI has prices for only a few items so far, so the rest use PokeBattleKit's `BattleItem.price`.
+You start with $3000, five Poké Balls and three Potions. Items usable in battle are bought in the Market, opened from My bag or the Items tab, and sold back there for half: pick an item, then how many (up to 99 at a time). The price is PokeAPI's (Scarlet and Violet's, where it lists one); PokeAPI has prices for only a few items so far, so the rest use PokeBattleKit's `BattleItem.price`.
+
+A win pays $20 per level of the Pokémon beaten (PokeBattleKit's `PrizeMoney`): about $100 against a first-stage wild Pokémon, $400 against a middle evolution, $700-900 against a final one.
 
 ## Strength ratings
 
@@ -431,7 +434,7 @@ Pixel font, gameboy-style aesthetic, glass effects:
 - **`Meter`**: the HP and XP bar, with its label.
 - **`FloatingValuePopup`** / **`FloatingPopupStack`**: the rising "+1" and damage labels, stacked so quick taps each get their own.
 
-The shop's buy button, the bag sheet and the money (`BuyButton`, `BagSheet`, `WalletBadge`, `MoneyBadge`) live in `Features/Shared`, used by Items, My bag, My team and battles; My bag's own buy/sell control (`BagCountControl`) stays in `Features/Bag`. Views read the money through `@WalletMoney`.
+The bag sheet and the money (`BagSheet`, `WalletBadge`, `MoneyBadge`) live in `Features/Shared`, used by Items, My bag, My team, the Market and battles. Views read the money through `@WalletMoney`.
 - **`GridLayout`**: single source of truth for grid column counts and spacing across the app (`.two`, `.three`, `.four`).
 - **`MoveLoadoutView`**: caller-provided header + `MovePickerGrid` + caller-provided bottom bar. The one move screen for single-player and multiplayer.
 - **`MovePickerGrid`**: 2-column move grid with toggle selection and optional type effectiveness annotations.

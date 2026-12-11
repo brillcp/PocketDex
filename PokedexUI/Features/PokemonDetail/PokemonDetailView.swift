@@ -80,7 +80,6 @@ struct PokemonDetailView: View {
                         .foregroundStyle(textColor)
                         .contentTransition(.symbolEffect(.replace))
                 }
-                .accessibilityLabel(Favorites.title)
             }
         }
         .applyPokedexStyling(

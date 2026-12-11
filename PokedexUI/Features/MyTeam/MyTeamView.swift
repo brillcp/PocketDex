@@ -138,14 +138,19 @@ private extension MyTeamView {
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.needsHealing)
     }
 
-    /// Heals everyone for free, as in the games. Shown only while someone
-    /// needs it.
+    /// Heals everyone, with the price of reviving the fainted ones when
+    /// there are any. Shown only while someone needs it.
     var healingCenter: some View {
         HStack {
             Spacer()
-            SecondaryCapsuleButton(icon: "cross.case.fill", title: "myTeam.healingCenter", color: .white, action: viewModel.healAll)
+            SecondaryCapsuleButton(icon: "cross.case.fill", title: healingCenterTitle, color: .white, action: viewModel.healAll)
         }
         .padding()
+    }
+
+    var healingCenterTitle: LocalizedStringKey {
+        let cost = viewModel.healingCost
+        return cost > 0 ? "myTeam.healingCenter.cost \(cost.pixelFormatted)" : "myTeam.healingCenter"
     }
 
     var favorites: some View {

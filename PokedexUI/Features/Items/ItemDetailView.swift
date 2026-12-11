@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// Every item in one category, with its effect text, and for each item the
-/// shop sells, a button to buy one into "My bag". The money shows in the
-/// toolbar.
+/// Every item in one category, with its effect text.
 struct ItemDetailView: View {
     @State var viewModel: ItemDetailViewModel
 
@@ -18,17 +16,12 @@ struct ItemDetailView: View {
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
         .applyPokedexStyling(title: "\(viewModel.title)", navColor: .pokedexRed)
-        .toolbar {
-            WalletToolbarItem()
-        }
     }
 }
 
 // MARK: - Private
 private extension ItemDetailView {
     func itemRow(for item: ItemDetail) -> some View {
-        ItemDetailRowView(item: item) {
-            BuyButton(itemName: item.name)
-        }
+        ItemDetailRowView(item: item)
     }
 }

@@ -16,13 +16,12 @@ struct MoneyBadge: View {
 
     var body: some View {
         Text("money.amount \(money.pixelFormatted)")
-            .font(.pixel12)
+            .font(.pixel16)
             .monospacedDigit()
             .foregroundStyle(.yellow)
             .contentTransition(.numericText(value: Double(money)))
             .animation(DesignKit.Animation.Primitive.easeInOut20, value: money)
             .fixedSize()
-            .accessibilityLabel(Text("money.label \(money)"))
     }
 }
 

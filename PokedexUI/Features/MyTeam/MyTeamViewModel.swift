@@ -2,8 +2,8 @@ import Foundation
 import Observation
 
 /// Drives `MyTeamView`: every Pokémon the player owns, as team members,
-/// healing them all at the Pokémon Center, and releasing one, after the
-/// player confirms. The last one can't be
+/// healing them at the Healing Center (free, but fainted ones cost money;
+/// see `HealingCenter`), and releasing one, after the player confirms. The last one can't be
 /// released, so there's always one to battle with.
 ///
 /// The view owns the `@Query` of the player's Pokémon (SwiftData pushes
@@ -13,6 +13,7 @@ import Observation
 final class MyTeamViewModel {
     private let members: TeamMembers
     private let store: any OwnedPokemonStoring
+    private let healingCenter: HealingCenter
     private let makeMemberViewModel: @MainActor (TeamMember) -> TeamMemberViewModel
 
     /// The player's Pokémon whose species the Pokédex has, in the order
@@ -28,10 +29,12 @@ final class MyTeamViewModel {
     init(
         members: TeamMembers,
         store: any OwnedPokemonStoring,
+        healingCenter: HealingCenter,
         makeMemberViewModel: @escaping @MainActor (TeamMember) -> TeamMemberViewModel
     ) {
         self.members = members
         self.store = store
+        self.healingCenter = healingCenter
         self.makeMemberViewModel = makeMemberViewModel
     }
 }
@@ -48,11 +51,16 @@ extension MyTeamViewModel {
         team.contains { $0.owned.needsHealing }
     }
 
-    /// Heals every team member to full HP with no status, fainted ones
-    /// too, as at a Pokémon Center. The view's query then rebuilds the
-    /// rows.
+    /// What healing everyone costs: the fee for each fainted one.
+    var healingCost: Int {
+        healingCenter.cost(of: team)
+    }
+
+    /// Heals the team at the Healing Center: everyone standing for free,
+    /// and as many fainted ones as the money covers. The view's query then
+    /// rebuilds the rows.
     func healAll() {
-        store.healAll()
+        healingCenter.heal(team)
     }
 
     /// Whether a team member can be released: not the last one.

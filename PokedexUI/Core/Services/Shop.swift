@@ -2,7 +2,7 @@ import Foundation
 import PokeBattleKit
 
 /// Buying and selling items with the player's money, as in the games'
-/// Poké Mart: an item sells at its price, and the shop buys it back at
+/// Market: an item sells at its price, and the shop buys it back at
 /// half.
 ///
 /// Only items a battle can use are sold, since those are the only ones a
@@ -31,28 +31,31 @@ struct Shop {
         price(of: itemName).map { $0 / 2 }
     }
 
-    /// Whether the player has the money for one `itemName`.
-    func canAfford(_ itemName: String) -> Bool {
+    /// Whether the player has the money for `count` of `itemName`.
+    func canAfford(_ itemName: String, count: Int = 1) -> Bool {
         guard let price = price(of: itemName) else { return false }
-        return wallet.money >= price
+        return wallet.money >= price * count
     }
 
-    /// Buys one `itemName` into the bag. Returns whether it did: not when
-    /// it isn't sold or the money falls short.
+    /// Buys `count` of `itemName` into the bag. Returns whether it did: not
+    /// when it isn't sold or the money falls short.
     @discardableResult
-    func buy(_ itemName: String) -> Bool {
-        guard let price = price(of: itemName), wallet.spend(price) else { return false }
-        bag.add(itemName, count: 1)
+    func buy(_ itemName: String, count: Int = 1) -> Bool {
+        guard count > 0, let price = price(of: itemName), wallet.spend(price * count) else { return false }
+        bag.add(itemName, count: count)
         return true
     }
 
-    /// Sells one `itemName` from the bag for half its price. Returns
-    /// whether it did: not when the bag has none or the shop doesn't buy
-    /// it.
+    /// Sells `count` of `itemName` from the bag for half its price each.
+    /// Returns whether it did: not when the bag has fewer or the shop
+    /// doesn't buy it.
     @discardableResult
-    func sell(_ itemName: String) -> Bool {
-        guard let money = sellingPrice(of: itemName), bag.remove(itemName) else { return false }
-        wallet.earn(money)
+    func sell(_ itemName: String, count: Int = 1) -> Bool {
+        guard count > 0, let money = sellingPrice(of: itemName), bag.count(of: itemName) >= count else { return false }
+        for _ in 0..<count {
+            bag.remove(itemName)
+        }
+        wallet.earn(money * count)
         return true
     }
 }

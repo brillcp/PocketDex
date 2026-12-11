@@ -39,10 +39,15 @@ struct Meter<Caption: View>: View {
 
 extension Color {
     /// An HP bar's color: green above half, yellow above a fifth, red below.
+    /// The same in both color schemes, rather than the system's darker
+    /// dark-mode green and yellow.
     static func hp(current: Int, max: Int) -> Color {
         let ratio = Double(current) / Double(Swift.max(1, max))
-        if ratio > 0.5 { return .green }
-        if ratio > 0.2 { return .yellow }
+        if ratio > 0.5 { return hpGreen }
+        if ratio > 0.2 { return hpYellow }
         return .pokedexRed
     }
+
+    private static let hpGreen = Color(uiColor: .systemGreen.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)))
+    private static let hpYellow = Color(uiColor: .systemYellow.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)))
 }
