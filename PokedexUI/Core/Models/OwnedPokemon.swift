@@ -8,8 +8,9 @@ import PokeBattleKit
 /// Separate from the Pokédex's `Pokemon` rows, which are species data, and
 /// keyed to its species by `speciesID` rather than related to it, like
 /// `BagItem`, so it survives the Pokédex being imported again. The rules
-/// of raising it (levels, learning, carrying, evolving) are PokeBattleKit's
-/// `TrainedPokemon`; this model stores its fields.
+/// are PokeBattleKit's: raising it (levels, learning, carrying, evolving)
+/// is `TrainedPokemon`, and how it is between battles (HP lost, status) is
+/// `PokemonCondition`. This model only stores their fields.
 @Model
 final class OwnedPokemon {
     @Attribute(.unique) var id: UUID
@@ -27,12 +28,13 @@ final class OwnedPokemon {
     /// The up to four moves it takes into battle, in order; all learned.
     var carriedMoves: [String]
     var caughtAt: Date
-    /// The battle HP it has lost; 0 at full. Kept as what's lost, not
-    /// what's left, so a level-up's extra HP lands on top, as in the games.
+    /// The battle HP it has lost; 0 at full (`PokemonCondition.hpLost`).
     var hpLost: Int = 0
     /// Its status, PokeBattleKit's `Status` raw value; "none" when it has
     /// none.
     var statusName: String = Status.none.rawValue
+    /// Turns left to sleep, while asleep.
+    var sleepTurns: Int = 0
 
     /// A Pokémon at the start of `level` that has learned `learnedMoves` and
     /// carries the last four of them.
@@ -100,36 +102,51 @@ extension OwnedPokemon {
         return learned
     }
 
-    /// Its status between battles.
-    var status: Status {
-        Status(rawValue: statusName) ?? .none
+    /// How it is between battles: HP lost, status and sleep turns left.
+    var condition: PokemonCondition {
+        get {
+            PokemonCondition(hpLost: hpLost, status: Status(rawValue: statusName) ?? .none, sleepTurns: sleepTurns)
+        }
+        set {
+            hpLost = newValue.hpLost
+            statusName = newValue.status.rawValue
+            sleepTurns = newValue.sleepTurns
+        }
     }
+
+    /// Its status between battles.
+    var status: Status { condition.status }
 
     /// Whether it has lost HP or has a status.
-    var needsHealing: Bool {
-        hpLost > 0 || status != .none
-    }
+    var needsHealing: Bool { condition.needsHealing }
 
-    /// `combatant`, this Pokémon as a battle builds it at full HP, with the
-    /// HP it has lost and its status.
+    /// `combatant`, this Pokémon as a battle builds it at full HP, with its
+    /// condition.
     func withCondition(_ combatant: Combatant) -> Combatant {
-        var combatant = combatant
-        combatant.currentHP = max(0, combatant.maxHP - hpLost)
-        combatant.status = combatant.isFainted ? .none : status
-        return combatant
+        condition.applied(to: combatant)
     }
 
-    /// Keeps `combatant`'s HP and status, as it left a battle or after an
-    /// item.
+    /// Keeps `combatant`'s condition, as it left a battle or after an item.
     func keepCondition(of combatant: Combatant) {
-        hpLost = max(0, combatant.maxHP - combatant.currentHP)
-        statusName = (combatant.isFainted ? .none : combatant.status).rawValue
+        condition = PokemonCondition(of: combatant)
     }
 
-    /// Back to full HP with no status, as at a Pokémon Center.
+    /// Back to full HP with no status, as at the Healing Center.
     func heal() {
-        hpLost = 0
-        statusName = Status.none.rawValue
+        condition = .healthy
+    }
+
+    /// Everything it stores, as values: compares unequal as soon as any of
+    /// it changes, so a list of the player's Pokémon knows to rebuild.
+    struct Snapshot: Equatable {
+        let id: UUID
+        let speciesID: Int
+        let trained: TrainedPokemon
+        let condition: PokemonCondition
+    }
+
+    var snapshot: Snapshot {
+        Snapshot(id: id, speciesID: speciesID, trained: trained, condition: condition)
     }
 
     /// Takes `moves` into battle: the first four that it has learned, in

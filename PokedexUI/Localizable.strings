@@ -185,7 +185,7 @@
 "myBag.title" = "My bag";
 
 /** My Team **/
-"myTeam.healingCenter" = "Healing Center";
+"myTeam.healingCenter" = "Heal Party";
 "myTeam.release" = "Release";
 "myTeam.release.message" = "You can't undo this.";
 "myTeam.release.title %@" = "Release %@?";

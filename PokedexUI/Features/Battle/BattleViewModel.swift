@@ -88,8 +88,8 @@ final class BattleViewModel {
     private let fighter: OwnedPokemon
     /// Where a catch of the opponent joins the player's Pokémon.
     private let store: any OwnedPokemonStoring
-    /// The saved "My bag", which items the player uses leave.
-    private let bag: any BagStoring
+    /// Items the player uses leave the saved "My bag".
+    private let spentItems: SpentItems
     /// The wild Pokémon's species and level, for a catch.
     private let opponentSpecies: Pokemon
     private let opponentLevel: Int
@@ -154,7 +154,7 @@ final class BattleViewModel {
         self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
         self.fighter         = fighter
         self.store           = store
-        self.bag             = bag
+        self.spentItems      = SpentItems(bag: bag)
         self.opponentSpecies = opponent.pokemon
         self.opponentLevel   = opponentLevel
         self.stage           = stage
@@ -236,32 +236,27 @@ private extension BattleViewModel {
         if case .move(let move) = action {
             aiDriver.recordPlayerUsed(move.name, in: events)
         }
-        for itemName in events.compactMap(\.playerItemName) {
-            bag.remove(itemName)
-        }
-        store.keepCondition(of: fighter, from: engine.state.player)
-        let caught = events.contains(where: Self.isOpponentCaught)
-        if caught {
-            // It joins hurt, as it was caught.
-            let caughtPokemon = store.addPokemon(opponentSpecies, level: opponentLevel)
-            store.keepCondition(of: caughtPokemon, from: engine.state.opponent)
-        }
+        let caught = keep(events, in: engine.state)
         if let ending = BattleConclusion.ending(of: events) {
             await conclusion.conclude(BattleConclusion.outcome(winner: ending, caught: caught), on: stage)
         }
     }
 
+    /// Saves what the round changed for the player: the items they used
+    /// leave "My bag", their Pokémon keeps its HP and status, and a caught
+    /// opponent joins their Pokémon as hurt as it was. Returns whether it
+    /// was caught.
+    func keep(_ events: [Event], in state: BattleState) -> Bool {
+        spentItems.remove(usedIn: events)
+        store.keepCondition(of: fighter, from: state.player)
+        guard events.contains(where: Self.isOpponentCaught) else { return false }
+        let caughtPokemon = store.addPokemon(opponentSpecies, level: opponentLevel)
+        store.keepCondition(of: caughtPokemon, from: state.opponent)
+        return true
+    }
+
     static func isOpponentCaught(_ event: Event) -> Bool {
         if case .caught(.opponent) = event { return true }
         return false
-    }
-}
-
-extension Event {
-    /// The item the player used, for a `.usedItem` event of theirs; `nil`
-    /// for any other event.
-    var playerItemName: String? {
-        if case .usedItem(.player, let itemName) = self { return itemName }
-        return nil
     }
 }

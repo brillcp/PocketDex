@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		D5BA60000000000000000053 /* BattleStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA60000000000000000052 /* BattleStage.swift */; };
+		D5E00000000000000000A13C /* SpentItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A13B /* SpentItems.swift */; };
 		D5E00000000000000000A128 /* BattleConclusion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A127 /* BattleConclusion.swift */; };
 		D5E00000000000000000A10E /* BattleResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10D /* BattleResultsView.swift */; };
 		D5E00000000000000000A10C /* BattleResultsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10B /* BattleResultsViewModel.swift */; };
@@ -63,6 +64,7 @@
 		D5E00000000000000000A11A /* MyTeamViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A119 /* MyTeamViewModel.swift */; };
 		D5E00000000000000000A118 /* TeamMemberRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A117 /* TeamMemberRow.swift */; };
 		D5E00000000000000000A116 /* TeamMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A115 /* TeamMember.swift */; };
+		D5E00000000000000000A13E /* MyBag.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A13D /* MyBag.swift */; };
 		D5E00000000000000000A114 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A113 /* FavoritesView.swift */; };
 		D58F8D992E3970F300BB9A45 /* SortType.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58F8D982E3970F300BB9A45 /* SortType.swift */; };
 		D58F9B032E1FC82800BB2D36 /* ItemListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58F9B022E1FC82800BB2D36 /* ItemListView.swift */; };
@@ -181,6 +183,7 @@
 
 /* Begin PBXFileReference section */
 		D5BA60000000000000000052 /* BattleStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleStage.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A13B /* SpentItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpentItems.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A127 /* BattleConclusion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleConclusion.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10D /* BattleResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsView.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10B /* BattleResultsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsViewModel.swift; sourceTree = "<group>"; };
@@ -236,6 +239,7 @@
 		D5E00000000000000000A119 /* MyTeamViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTeamViewModel.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A117 /* TeamMemberRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamMemberRow.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A115 /* TeamMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamMember.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A13D /* MyBag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyBag.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A113 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
 		D58F8D982E3970F300BB9A45 /* SortType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortType.swift; sourceTree = "<group>"; };
 		D58F9B022E1FC82800BB2D36 /* ItemListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListView.swift; sourceTree = "<group>"; };
@@ -499,12 +503,7 @@
 			isa = PBXGroup;
 			children = (
 				D5BA6000000000000000000C /* MyBagView.swift */,
-				D5BA60000000000000000030 /* BagItemCard.swift */,
-				D5E00000000000000000A12D /* WalletBadge.swift */,
-				D5E00000000000000000A12B /* BuyButton.swift */,
 				D5BA60000000000000000006 /* BagCountControl.swift */,
-				D5E00000000000000000A139 /* BagSheet.swift */,
-				D5E00000000000000000A133 /* WalletMoney.swift */,
 			);
 			path = Bag;
 			sourceTree = "<group>";
@@ -576,8 +575,14 @@
 		D5E00000000000000000A12F /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				D5E00000000000000000A12D /* WalletBadge.swift */,
+				D5E00000000000000000A133 /* WalletMoney.swift */,
+				D5E00000000000000000A139 /* BagSheet.swift */,
+				D5E00000000000000000A12B /* BuyButton.swift */,
+				D5BA60000000000000000030 /* BagItemCard.swift */,
 				D5E00000000000000000A117 /* TeamMemberRow.swift */,
 				D5E00000000000000000A115 /* TeamMember.swift */,
+				D5E00000000000000000A13D /* MyBag.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -679,6 +684,7 @@
 				D58900BD308252BF00C96B56 /* BattleServices.swift */,
 				D58900C73082575A00C96B56 /* BattleEventPlayer.swift */,
 				D5BA60000000000000000052 /* BattleStage.swift */,
+				D5E00000000000000000A13B /* SpentItems.swift */,
 				D5E00000000000000000A130 /* Results */,
 			);
 			path = Battle;
@@ -937,6 +943,7 @@
 				D5BA15012E70000000000501 /* MeshGradientBackground.swift in Sources */,
 				D58900C83082575A00C96B56 /* BattleEventPlayer.swift in Sources */,
 				D5BA60000000000000000053 /* BattleStage.swift in Sources */,
+				D5E00000000000000000A13C /* SpentItems.swift in Sources */,
 				D5E00000000000000000A128 /* BattleConclusion.swift in Sources */,
 				D5E00000000000000000A10E /* BattleResultsView.swift in Sources */,
 				D5E00000000000000000A10C /* BattleResultsViewModel.swift in Sources */,
@@ -979,6 +986,7 @@
 				D5E00000000000000000A11A /* MyTeamViewModel.swift in Sources */,
 				D5E00000000000000000A118 /* TeamMemberRow.swift in Sources */,
 				D5E00000000000000000A116 /* TeamMember.swift in Sources */,
+				D5E00000000000000000A13E /* MyBag.swift in Sources */,
 				D5E00000000000000000A114 /* FavoritesView.swift in Sources */,
 				D5BA6000000000000000000D /* MyBagView.swift in Sources */,
 				D5BA60000000000000000031 /* BagItemCard.swift in Sources */,
@@ -1365,7 +1373,7 @@
 			repositoryURL = "https://github.com/brillcp/pokebattlekit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.3.2;
+				minimumVersion = 0.3.3;
 			};
 		};
 		D57366012E2114C100FE4ED0 /* XCRemoteSwiftPackageReference "Networking" */ = {

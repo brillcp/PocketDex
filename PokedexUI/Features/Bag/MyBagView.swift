@@ -1,13 +1,6 @@
 import SwiftUI
 import SwiftData
 
-/// "My bag" title and symbol, shared by the My team toolbar button, the
-/// buy buttons, this screen and the battle's bag.
-enum MyBag {
-    static var title: LocalizedStringKey { "myBag.title" }
-    static let icon = "bag.fill"
-}
-
 /// "My bag" sheet, opened from the My team toolbar: a three-column grid of
 /// the items the player carries into every battle, with their counts, and
 /// the money. Each count can be raised by buying one or lowered by selling

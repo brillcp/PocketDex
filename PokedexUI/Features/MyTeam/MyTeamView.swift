@@ -26,7 +26,7 @@ struct MyTeamView: View {
                 }
                 .safeAreaBar(edge: .bottom, content: healingCenterBar)
                 .sensoryFeedback(.success, trigger: viewModel.needsHealing) { old, new in old && !new }
-                .onChange(of: TeamMembers.Changes(owned), initial: true, updateTeam)
+                .onChange(of: owned.map(\.snapshot), initial: true, updateTeam)
                 .navigationDestination(item: $viewModel.selected) { member in
                     TeamMemberView(viewModel: viewModel.memberViewModel(for: member))
                 }
@@ -133,13 +133,17 @@ private extension MyTeamView {
                     .transition(.move(edge: .bottom).combined(with: .blurReplace))
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.needsHealing)
     }
 
     /// Heals everyone for free, as in the games. Shown only while someone
     /// needs it.
     var healingCenter: some View {
-        SecondaryCapsuleButton(icon: "cross.case.fill", title: "myTeam.healingCenter", color: .white, action: viewModel.healAll)
+        VStack {
+            Spacer()
+            SecondaryCapsuleButton(icon: "cross.case.fill", title: "myTeam.healingCenter", color: .white, action: viewModel.healAll)
+        }
     }
 
     var favorites: some View {

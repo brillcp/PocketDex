@@ -91,6 +91,32 @@ struct OwnedPokemonTests {
         #expect(growth.newMoves == ["smokescreen", "dragon-breath"])
         #expect(store.ownedPokemon().first?.level == 16)
     }
+
+    @Test("Its snapshot changes with anything it stores, HP and status included")
+    func snapshot() {
+        let pokemon = OwnedPokemon(species: charmander(), level: 5)
+        let before = pokemon.snapshot
+
+        pokemon.condition = PokemonCondition(hpLost: 3, status: .burn)
+        #expect(pokemon.snapshot != before)
+
+        let hurt = pokemon.snapshot
+        pokemon.gain(1, learnset: Learnset([]))
+        #expect(pokemon.snapshot != hurt)
+    }
+
+    @Test("It keeps a combatant's condition, sleep turns included, and the Healing Center clears it")
+    func condition() {
+        let pokemon = OwnedPokemon(species: charmander(), level: 5)
+        pokemon.condition = PokemonCondition(hpLost: 4, status: .sleep, sleepTurns: 2)
+
+        #expect(pokemon.status == .sleep)
+        #expect(pokemon.sleepTurns == 2)
+        #expect(pokemon.needsHealing)
+
+        pokemon.heal()
+        #expect(pokemon.condition == .healthy)
+    }
 }
 
 // MARK: - Private functions

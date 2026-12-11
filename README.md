@@ -98,9 +98,10 @@ PokedexUI/
 │   ├── Pokedex/                    Root tabs, grid + routes, adaptive split layout
 │   ├── PokemonDetail/              Detail screen + subviews, shared detail destination
 │   ├── Items/  Search/
-│   ├── Bag/                        My bag, the shop buttons and the wallet
+│   ├── Bag/                        The My bag screen and its buy/sell control
 │   ├── MyTeam/                     Your Pokémon, favorites, a team member's page
-│   ├── Shared/                     TeamMember and its row, used by My team, battles and Versus
+│   ├── Shared/                     Used by several features: TeamMember and its row, the bag sheet,
+│   │                               the wallet, the buy button
 │   ├── Battle/                     BattleView, view model, stage, animator, log
 │   │   ├── AI/                     BattleAIService (PokeBattleKit's AI), BattleAIDriver, AIDebugLog
 │   │   ├── Setup/                  Fighter picker, loadout screen
@@ -407,7 +408,7 @@ The first launch downloads everything once; every later launch reads from SwiftD
 | `PokeBattleKit` | Type chart (18 type damage relations) + full move catalogue | App launch via `BattleCatalog.load()` (retried by the loadout screen if it failed) |
 | `PokedexRepository` | `/pokemon?limit=1150` index, then every detail + species in parallel | First launch, with a progress overlay |
 | `EvolutionService` | Every evolution chain referenced by the species | First launch (prefetch), then cache-first on detail screens |
-| `PokedexRepository` | Full item catalogue with prices, grouped by category | In the background once the Pokédex is loaded (the shop needs the prices), or on the first Items tab visit if that comes first; both share one import |
+| `PokedexRepository` | Full item catalogue with prices, grouped by category | At launch, after the battle catalogue (My bag shows the items' pictures), or on the first Items tab visit if that comes first; both share one import |
 
 Decoding happens in parallel off the main thread, the import runs on the background `PokedexStore`, and the main thread only receives whole-percent progress updates. Sprites are fetched, decoded, and color-analyzed concurrently as grid cells appear; dominant colors are cached in-process by pokemon id.
 
@@ -428,7 +429,7 @@ Pixel font, gameboy-style aesthetic, glass effects:
 - **`Meter`**: the HP and XP bar, with its label.
 - **`FloatingValuePopup`** / **`FloatingPopupStack`**: the rising "+1" and damage labels, stacked so quick taps each get their own.
 
-The shop's buttons (`BuyButton`, `BagCountControl`) and the toolbar money (`WalletBadge`) live in `Features/Bag`, since they work with the shop and the player's data. Views read the money through `@WalletMoney`.
+The shop's buy button, the bag sheet and the money (`BuyButton`, `BagSheet`, `WalletBadge`, `MoneyBadge`) live in `Features/Shared`, used by Items, My bag, My team and battles; My bag's own buy/sell control (`BagCountControl`) stays in `Features/Bag`. Views read the money through `@WalletMoney`.
 - **`GridLayout`**: single source of truth for grid column counts and spacing across the app (`.two`, `.three`, `.four`).
 - **`MoveLoadoutView`**: caller-provided header + `MovePickerGrid` + caller-provided bottom bar. The one move screen for single-player and multiplayer.
 - **`MovePickerGrid`**: 2-column move grid with toggle selection and optional type effectiveness annotations.

@@ -32,7 +32,7 @@ struct FighterPickerView: View {
                     }
                 }
                 .applyPokedexStyling(title: "fighterPicker.title", navColor: .darkGrey)
-                .onChange(of: TeamMembers.Changes(owned), initial: true) {
+                .onChange(of: owned.map(\.snapshot), initial: true) {
                     viewModel.update(owned: owned)
                 }
                 .sensoryFeedback(.impact(weight: .light), trigger: viewModel.chosen)

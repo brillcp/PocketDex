@@ -33,9 +33,9 @@ final class MultiplayerBattleViewModel {
     /// The opening state, kept so a rematch can start over from it, with
     /// the items used so far taken out of both bags.
     private var initialState: BattleState
-    /// The player's saved "My bag", which items they use leave; `nil`
-    /// leaves it alone.
-    private let bag: (any BagStoring)?
+    /// Items the player uses leave their saved "My bag"; `nil` leaves it
+    /// alone.
+    private let spentItems: SpentItems?
     /// `nil` if the catalogue hadn't loaded, so the battle can't start.
     private var battle: PeerBattle?
     private var listenTask: Task<Void, Never>?
@@ -86,7 +86,7 @@ final class MultiplayerBattleViewModel {
             services: services
         )
         self.multipeer = multipeer
-        self.bag = bag
+        self.spentItems = bag.map(SpentItems.init)
         self.conclusion = BattleConclusion(prize: prize, updatesCardLevel: false)
         self.role = role
         self.peerMoves = peerMoves
@@ -236,13 +236,11 @@ private extension MultiplayerBattleViewModel {
     func useItems(in events: [Event]) {
         for case .usedItem(let side, let itemName) in events {
             switch side {
-            case .player:
-                initialState.playerBag.remove(itemName)
-                bag?.remove(itemName)
-            case .opponent:
-                initialState.opponentBag.remove(itemName)
+            case .player: initialState.playerBag.remove(itemName)
+            case .opponent: initialState.opponentBag.remove(itemName)
             }
         }
+        spentItems?.remove(usedIn: events)
     }
 
     /// Both players asked: start over from the opening state, with turn
