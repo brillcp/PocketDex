@@ -86,6 +86,7 @@
 		D5BA14082E70000000000410 /* PixelSpinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA14092E70000000000411 /* PixelSpinner.swift */; };
 		D5BA140A2E70000000000412 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA140B2E70000000000413 /* FlowLayout.swift */; };
 		D5BA140C2E70000000000414 /* SpriteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA140D2E70000000000415 /* SpriteImage.swift */; };
+		D5E00000000000000000A15C /* ItemFlash.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A15B /* ItemFlash.swift */; };
 		D5BA15012E70000000000501 /* MeshGradientBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA15002E70000000000500 /* MeshGradientBackground.swift */; };
 		D5BA60000000000000000003 /* BagModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA60000000000000000002 /* BagModels.swift */; };
 		D5BA60000000000000000009 /* BattleBagSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BA60000000000000000008 /* BattleBagSheet.swift */; };
@@ -270,6 +271,7 @@
 		D5BA14092E70000000000411 /* PixelSpinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelSpinner.swift; sourceTree = "<group>"; };
 		D5BA140B2E70000000000413 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
 		D5BA140D2E70000000000415 /* SpriteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteImage.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A15B /* ItemFlash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemFlash.swift; sourceTree = "<group>"; };
 		D5BA15002E70000000000500 /* MeshGradientBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshGradientBackground.swift; sourceTree = "<group>"; };
 		D5BA60000000000000000002 /* BagModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagModels.swift; sourceTree = "<group>"; };
 		D5BA60000000000000000008 /* BattleBagSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleBagSheet.swift; sourceTree = "<group>"; };
@@ -757,6 +759,7 @@
 				D5BA14092E70000000000411 /* PixelSpinner.swift */,
 				D5BA140B2E70000000000413 /* FlowLayout.swift */,
 				D5BA140D2E70000000000415 /* SpriteImage.swift */,
+				D5E00000000000000000A15B /* ItemFlash.swift */,
 				D5BA15002E70000000000500 /* MeshGradientBackground.swift */,
 				D58900B73082482100C96B56 /* LoadFailedView.swift */,
 			);
@@ -976,6 +979,7 @@
 				D5BA14082E70000000000410 /* PixelSpinner.swift in Sources */,
 				D5BA140A2E70000000000412 /* FlowLayout.swift in Sources */,
 				D5BA140C2E70000000000414 /* SpriteImage.swift in Sources */,
+				D5E00000000000000000A15C /* ItemFlash.swift in Sources */,
 				D5BA15012E70000000000501 /* MeshGradientBackground.swift in Sources */,
 				D58900C83082575A00C96B56 /* BattleEventPlayer.swift in Sources */,
 				D5BA60000000000000000053 /* BattleStage.swift in Sources */,

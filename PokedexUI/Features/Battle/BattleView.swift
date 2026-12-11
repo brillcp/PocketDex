@@ -119,11 +119,11 @@ private extension BattleView {
                 HStack(spacing: DesignKit.Spacing.Primitive.s12) {
                     if canRestart {
                         SecondaryCapsuleButton(icon: "arrowshape.turn.up.left.fill", title: "battle.rematch", color: .white, action: restart)
-                            .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                            .transition(DesignKit.Animation.Transition.riseIn)
                     }
                     if canGoBack {
                         SecondaryCapsuleButton(icon: "arrow.left", title: "battle.back", color: .white, action: dismiss.callAsFunction)
-                            .transition(.offset(y: DesignKit.Spacing.Primitive.s16).combined(with: .blurReplace))
+                            .transition(DesignKit.Animation.Transition.riseIn)
                     }
                 }
             }

@@ -46,3 +46,18 @@ extension DesignKit.Animation {
         static let spring60d75: SwiftUI.Animation = .spring(response: 0.6, dampingFraction: 0.75)
     }
 }
+
+extension DesignKit.Animation {
+    /// Shared transitions, so views that appear the same way move the same
+    /// way everywhere.
+    enum Transition {
+        /// Rises a short way into place as it blurs in: buttons and cells
+        /// that come in once something is done (the battle's Rematch and
+        /// Back, the move picker's bottom bar, the results' buttons and new
+        /// moves).
+        @MainActor
+        static var riseIn: some SwiftUI.Transition {
+            OffsetTransition(CGSize(width: 0, height: DesignKit.Spacing.Primitive.s16)).combined(with: .blurReplace)
+        }
+    }
+}

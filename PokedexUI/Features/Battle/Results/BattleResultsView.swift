@@ -138,7 +138,7 @@ private extension BattleResultsView {
     }
 
     /// One move cell per row, with its type, power and accuracy, each
-    /// sliding up from the bottom as it's revealed, like the buttons.
+    /// rising in as it's revealed, like the buttons.
     @ViewBuilder
     var newMoves: some View {
         let moves = viewModel.newMoves.prefix(sequence.shownMoveCount)
@@ -153,21 +153,21 @@ private extension BattleResultsView {
                     ForEach(moves, id: \.name) { move in
                         MoveCell(move: move, mode: .loadout(selected: false))
                             .equatable()
-                            .transition(.move(edge: .bottom).combined(with: .blurReplace))
+                            .transition(DesignKit.Animation.Transition.riseIn)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .transition(.move(edge: .bottom).combined(with: .blurReplace))
+            .transition(DesignKit.Animation.Transition.riseIn)
         }
     }
 
-    /// Nothing until the rewards have played; then the buttons slide up
-    /// from the bottom as on the move picker.
+    /// Nothing until the rewards have played; then the buttons rise in as
+    /// on the move picker.
     @ViewBuilder
     func bottomBar() -> some View {
         if sequence.hasPlayedRewards {
-            buttons.transition(.move(edge: .bottom).combined(with: .blurReplace))
+            buttons.transition(DesignKit.Animation.Transition.riseIn)
         }
     }
 
@@ -185,11 +185,11 @@ private extension BattleResultsView {
                         SecondaryCapsuleButton(icon: "xmark", title: "results.notNow", color: .white, action: declineEvolution)
                         PrimaryCapsuleButton(icon: "sparkles", title: "results.evolve", action: evolve)
                     }
-                    .transition(.blurReplace)
+                    .transition(DesignKit.Animation.Transition.riseIn)
                 }
             } else if !isEvolving {
                 SecondaryCapsuleButton(icon: "checkmark", title: "results.done", color: .white, action: onClose)
-                    .transition(.blurReplace)
+                    .transition(DesignKit.Animation.Transition.riseIn)
             }
         }
         .padding(.horizontal, DesignKit.Spacing.Primitive.s32)

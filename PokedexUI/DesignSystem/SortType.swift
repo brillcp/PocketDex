@@ -12,8 +12,9 @@ enum SortType: Hashable {
     ]
 }
 
-/// Ascending or descending sort direction.
-enum SortDirection: Hashable {
+/// Ascending or descending sort direction. The raw value is how it's
+/// saved (`@AppStorage`).
+enum SortDirection: String, Hashable {
     case ascending, descending
 
     mutating func toggle() {
@@ -116,6 +117,34 @@ extension SortType {
                 let r = b.stats.first { $0.stat.name == name }?.baseStat ?? 0
                 return l < r
             }
+        }
+    }
+}
+
+/// How a sort is saved (`@AppStorage`): `"number"`, `"name"`, …, and
+/// `"stat.hp"` for a stat.
+extension SortType: RawRepresentable {
+    init?(rawValue: String) {
+        switch rawValue {
+        case "number": self = .number
+        case "name": self = .name
+        case "height": self = .height
+        case "weight": self = .weight
+        case "catchRate": self = .catchRate
+        default:
+            guard rawValue.hasPrefix("stat."), let stat = Stats(rawValue: String(rawValue.dropFirst(5))) else { return nil }
+            self = .stat(stat)
+        }
+    }
+
+    var rawValue: String {
+        switch self {
+        case .number: "number"
+        case .name: "name"
+        case .height: "height"
+        case .weight: "weight"
+        case .catchRate: "catchRate"
+        case .stat(let stat): "stat.\(stat.rawValue)"
         }
     }
 }

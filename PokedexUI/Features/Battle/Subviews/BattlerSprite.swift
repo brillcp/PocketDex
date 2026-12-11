@@ -38,16 +38,7 @@ struct BattlerSprite: View {
             .frame(width: 160, height: 148)
         .modifier(ShakeEffect(progress: CGFloat(shakeTick)))
         .rotationEffect(.degrees(celebratingTilt))
-        .keyframeAnimator(initialValue: 0.0, trigger: itemTick) { content, amount in
-            content.brightness(amount)
-        } keyframes: { _ in
-            KeyframeTrack {
-                CubicKeyframe(1, duration: 0.1)
-                CubicKeyframe(0, duration: 0.12)
-                CubicKeyframe(1, duration: 0.1)
-                CubicKeyframe(0, duration: 0.12)
-            }
-        }
+        .itemFlash(trigger: itemTick)
         .keyframeAnimator(initialValue: 0.0, trigger: damageFlashTick) { [damageFlashColor] content, amount in
             content.colorMultiply(.white.mix(with: damageFlashColor ?? Color.pokedexRed, by: amount))
         } keyframes: { _ in

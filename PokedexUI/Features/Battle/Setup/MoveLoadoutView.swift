@@ -32,7 +32,7 @@ struct MoveLoadoutView<Header: View, BottomBar: View>: View {
         .animation(DesignKit.Animation.Primitive.easeInOut20, value: isDisabled)
         .safeAreaBar(edge: .bottom) {
             if moveSelection.isFull {
-                bottomBar().transition(.move(edge: .bottom).combined(with: .blurReplace))
+                bottomBar().transition(DesignKit.Animation.Transition.riseIn)
             }
         }
         .animation(DesignKit.Animation.Primitive.snappy20, value: moveSelection.isFull)

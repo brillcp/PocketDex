@@ -6,11 +6,14 @@ import PokeBattleKit
 /// A row in My team and the fighter picker.
 struct TeamMemberRow: View {
     let member: TeamMember
+    /// Flashes the sprite white twice per bump: an item was used on it.
+    var itemFlashTick: Int = 0
 
     var body: some View {
         HStack(alignment: .center, spacing: DesignKit.Spacing.Primitive.s0) {
             SpriteImage(url: member.species.frontSprite, style: .plain)
                 .frame(width: 120, height: 120)
+                .itemFlash(trigger: itemFlashTick)
                 .overlay(alignment: .bottom) {
                     HStack(spacing: DesignKit.Spacing.Primitive.s4) {
                         ForEach(member.combatant.typeNames, id: \.self) { type in

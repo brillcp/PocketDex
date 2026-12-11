@@ -14,8 +14,14 @@ import SwiftData
 /// sidebar on the leading edge and the grid is meant to sit on the right.
 /// The open Pokémon lives in `path` (compact) or `selection` (regular), and
 /// is moved across whenever the size class changes.
+///
+/// The grid size and the sort are kept between launches (`@AppStorage`):
+/// put on the view model when the grid appears, and saved as they change.
 struct PokedexContent: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @AppStorage("pokedex.grid") private var savedGrid: GridLayout = .three
+    @AppStorage("pokedex.sortType") private var savedSortType: SortType = .number
+    @AppStorage("pokedex.sortDirection") private var savedSortDirection: SortDirection = .ascending
 
     let viewModel: PokedexViewModel
 
@@ -39,6 +45,10 @@ struct PokedexContent: View {
                 }
             }
         }
+        .onAppear(perform: restoreGridAndSort)
+        .onChange(of: viewModel.grid, saveGrid)
+        .onChange(of: viewModel.sortType, saveSort)
+        .onChange(of: viewModel.sortDirection, saveSort)
         // Carry the open Pokémon across fold/unfold so it stays on screen.
         .onChange(of: horizontalSizeClass) { _, sizeClass in
             if sizeClass == .regular {
@@ -64,6 +74,25 @@ struct PokedexContent: View {
             }
             .containerRelativeFrame(.horizontal) { width, _ in width * 0.4 }
         }
+    }
+}
+
+// MARK: - Private
+private extension PokedexContent {
+    /// The saved grid size and sort, onto the view model.
+    func restoreGridAndSort() {
+        viewModel.grid = savedGrid
+        viewModel.sortType = savedSortType
+        viewModel.sortDirection = savedSortDirection
+    }
+
+    func saveGrid() {
+        savedGrid = viewModel.grid
+    }
+
+    func saveSort() {
+        savedSortType = viewModel.sortType
+        savedSortDirection = viewModel.sortDirection
     }
 }
 

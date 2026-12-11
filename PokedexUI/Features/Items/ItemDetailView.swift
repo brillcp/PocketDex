@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Every item in one category, with its effect text.
 struct ItemDetailView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     @State var viewModel: ItemDetailViewModel
 
     var body: some View {
@@ -15,7 +17,7 @@ struct ItemDetailView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
-        .applyPokedexStyling(title: "\(viewModel.title)", navColor: .pokedexRed)
+        .applyPokedexStyling(title: "\(viewModel.title)", navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
     }
 }
 

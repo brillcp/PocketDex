@@ -11,13 +11,17 @@ struct TeamMemberView: View {
     @State private var speciesPage: Pokemon?
     @State private var showsBag = false
     @State private var usedItemTick = 0
+    /// Bumped once the bag closes after an item was used, to flash the
+    /// sprite where it can be seen.
+    @State private var itemFlashTick = 0
+    @State private var hasUsedItem = false
 
     @State var viewModel: TeamMemberViewModel
 
     var body: some View {
         ScrollView {
             VStack(spacing: DesignKit.Spacing.Primitive.s16) {
-                TeamMemberRow(member: viewModel.member)
+                TeamMemberRow(member: viewModel.member, itemFlashTick: itemFlashTick)
                 HStack(spacing: DesignKit.Spacing.Primitive.s12) {
                     SecondaryCapsuleButton(icon: "cross.case.fill", title: healTitle, color: .white, isEnabled: canHeal, fillsWidth: true, action: heal)
                         .opacity(canHeal ? 1 : Opacity.disabled)
@@ -36,7 +40,7 @@ struct TeamMemberView: View {
         }
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.hasUsableItems)
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.needsHealing)
-        .sheet(isPresented: $showsBag) {
+        .sheet(isPresented: $showsBag, onDismiss: flashIfItemUsed) {
             BagSheet(isUsable: viewModel.canUse, onUse: use)
         }
         .sensoryFeedback(.success, trigger: usedItemTick)
@@ -86,6 +90,14 @@ private extension TeamMemberView {
             viewModel.use(item)
         }
         usedItemTick += 1
+        hasUsedItem = true
         showsBag = false
+    }
+
+    /// Flashes the sprite white twice, as in battle, once the bag has gone.
+    func flashIfItemUsed() {
+        guard hasUsedItem else { return }
+        hasUsedItem = false
+        itemFlashTick += 1
     }
 }
