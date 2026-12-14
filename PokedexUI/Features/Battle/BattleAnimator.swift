@@ -182,6 +182,16 @@ final class BattleAnimator {
         }
     }
 
+    /// An item a beaten wild Pokémon dropped, flying from where it stood
+    /// to the player's Pokémon, which flashes white as it lands.
+    func playDrop(_ itemName: String) async {
+        thrownItem = ThrownItem(itemName: itemName, from: .opponent, to: .player)
+        try? await Task.sleep(for: timing.throwFlight + timing.throwSettle)
+        withAnimation(DesignKit.Animation.Primitive.easeOut20) { thrownItem = nil }
+        mutateCues(.player) { $0.itemTick += 1 }
+        try? await Task.sleep(for: timing.itemFlash)
+    }
+
     /// The resting ball wobbles `count` times.
     func playBallShakes(_ count: Int) async {
         guard count > 0 else {

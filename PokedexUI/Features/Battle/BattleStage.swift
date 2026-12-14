@@ -142,11 +142,15 @@ extension BattleStage {
 
     /// What the player got: its HP card at the new level (unless
     /// `updatesCardLevel` is off, as between devices, where the card shows
-    /// the battle's level), then a moment before the results screen, which
-    /// shows the experience, levels, money and new moves.
+    /// the battle's level), any item the wild Pokémon dropped flying over
+    /// to the player's, then a moment before the results screen, which
+    /// shows the experience, levels, money, the drop and new moves.
     func playReward(_ reward: BattleReward, updatesCardLevel: Bool = true) async {
         if reward.levelledUp, updatesCardLevel {
             playerLevel = reward.after.level
+        }
+        if let drop = reward.drop {
+            await animator.playDrop(drop)
         }
         try? await Task.sleep(for: animator.timing.betweenEvents)
     }

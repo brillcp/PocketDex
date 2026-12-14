@@ -6,29 +6,26 @@ import PokeBattleKit
 /// half.
 ///
 /// Only items a battle can use are sold, since those are the only ones a
-/// bag holds any use for. The price is PokeAPI's per-game one where it has
-/// one (`prices`), otherwise PokeBattleKit's `BattleItem.price`, since
-/// PokeAPI is still filling its prices in.
+/// bag holds any use for. Prices are PokeBattleKit's own
+/// (`BattleItem.price`), never PokeAPI's, so the economy stays in numbers
+/// the app controls. Treasures (PokeBattleKit's
+/// `Treasure`: Nuggets, Pearls and the like) are bought back for half
+/// their worth, but never sold.
 @MainActor
 struct Shop {
     let bag: any BagStoring
     let wallet: any WalletStoring
-    let prices: any ItemPricing
 
     /// What `itemName` costs, or `nil` when the shop doesn't sell it (not
     /// a battle item, or one no shop sells, like the Master Ball).
     func price(of itemName: String) -> Int? {
-        guard let item = BattleItem.named(itemName) else { return nil }
-        if let price = prices.price(of: itemName), price > 0 {
-            return price
-        }
-        return item.price
+        BattleItem.named(itemName)?.price
     }
 
-    /// What the shop pays for one `itemName`: half its price, or `nil`
-    /// when it isn't sold.
+    /// What the shop pays for one `itemName`: half its price, or half a
+    /// treasure's worth; `nil` for anything else.
     func sellingPrice(of itemName: String) -> Int? {
-        price(of: itemName).map { $0 / 2 }
+        (price(of: itemName) ?? Treasure.price(of: itemName)).map { $0 / 2 }
     }
 
     /// Whether the player has the money for `count` of `itemName`.
@@ -60,9 +57,3 @@ struct Shop {
     }
 }
 
-/// Item prices from PokeAPI.
-@MainActor
-protocol ItemPricing {
-    /// The price of `itemName`, or `nil` or 0 when PokeAPI has none.
-    func price(of itemName: String) -> Int?
-}

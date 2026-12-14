@@ -30,8 +30,9 @@ struct BattleReward {
 /// fought (the Gen V formula times ``experienceMultiplier``, saved through
 /// the store, which teaches it the moves it reaches on the way), for a
 /// win PokeBattleKit's `PrizeMoney` into the wallet, and for a wild win
-/// maybe an item it was holding (`ItemDrop`) into "My bag". Only items the
-/// battle can use drop. A loss gives nothing.
+/// maybe an item into "My bag" (PokeBattleKit's `Loot`: one it was holding
+/// in the games, or a quarter of the time one for its level and types). A
+/// loss gives nothing.
 @MainActor
 struct BattleRewards {
     /// How much faster than the games Pokémon level up. Tuned in play.
@@ -42,9 +43,16 @@ struct BattleRewards {
     /// "My bag", for a dropped item.
     let bag: any BagStoring
     let evolutions: any EvolutionChecking
-    /// Picks the dropped item, if any, from what the beaten Pokémon could
-    /// be holding: PokeBattleKit's roll, or a fixed pick in tests.
-    var rollDrop: @MainActor ([HeldItem]) -> String? = { ItemDrop.roll(from: $0) }
+    /// Picks the item a beaten wild Pokémon drops, if any, from its species
+    /// and level: PokeBattleKit's `Loot` roll, or a fixed pick in tests.
+    var rollDrop: @MainActor (_ species: Pokemon, _ level: Int) -> String? = { species, level in
+        Loot.roll(
+            heldItems: species.heldItems,
+            level: level,
+            types: species.types.map(\.type.name),
+            isLegendary: species.isLegendary || species.isMythical
+        )
+    }
 
     /// Awards `pokemon`, of species `species`, the experience for beating
     /// or catching `defeated` at `level`, the prize money too when
@@ -68,7 +76,7 @@ struct BattleRewards {
         let growth = store.awardExperience(experience, to: pokemon)
         let money = paysMoney ? PrizeMoney.forWin(over: level) : 0
         wallet.earn(money)
-        let drop = dropsItem ? rollDrop(defeated.heldItems.filter { BattleItem.named($0.name) != nil }) : nil
+        let drop = dropsItem ? rollDrop(defeated, level) : nil
         if let drop {
             bag.add(drop, count: 1)
         }

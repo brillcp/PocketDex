@@ -9,10 +9,11 @@ import PokeBattleKit
 struct ShopTests {
     let container = AppContainer.makeModelContainer(inMemory: true)
 
-    @Test("Sells only battle items a shop sells, PokeAPI's price first")
+    @Test("Sells only battle items a shop sells, at PokeBattleKit's price")
     func sellsBattleItems() {
         let shop = shop()
-        #expect(shop.price(of: "potion") == 300, "PokeAPI's, over PokeBattleKit's 200")
+        #expect(shop.price(of: "potion") == 200)
+        #expect(shop.price(of: "super-potion") == BattleItem.price(of: "super-potion"))
         #expect(shop.price(of: "bicycle") == nil, "Not usable in battle")
         #expect(shop.price(of: "master-ball") == nil, "No shop sells it")
     }
@@ -23,18 +24,18 @@ struct ShopTests {
         let shop = shop()
 
         #expect(shop.buy("potion"))
-        #expect(bag.money == 200)
+        #expect(bag.money == 300)
         #expect(bag.count(of: "potion") == 1)
     }
 
     @Test("Can't buy without the money")
     func tooPoor() {
-        bag.earn(299)
+        bag.earn(199)
         let shop = shop()
 
         #expect(!shop.canAfford("potion"))
         #expect(!shop.buy("potion"))
-        #expect(bag.money == 299)
+        #expect(bag.money == 199)
         #expect(bag.count(of: "potion") == 0)
     }
 
@@ -43,15 +44,15 @@ struct ShopTests {
         bag.add("potion", count: 2)
         let shop = shop()
 
-        #expect(shop.sellingPrice(of: "potion") == 150)
+        #expect(shop.sellingPrice(of: "potion") == 100)
         #expect(shop.sell("potion"))
-        #expect(bag.money == 150)
+        #expect(bag.money == 100)
         #expect(bag.count(of: "potion") == 1)
     }
 
     @Test("Buying several takes the price of each and adds them all")
     func buySeveral() {
-        bag.earn(1000)
+        bag.earn(700)
         let shop = shop()
 
         #expect(shop.canAfford("potion", count: 3))
@@ -70,8 +71,20 @@ struct ShopTests {
         #expect(!shop.sell("potion", count: 4))
         #expect(bag.count(of: "potion") == 3)
         #expect(shop.sell("potion", count: 2))
-        #expect(bag.money == 300)
+        #expect(bag.money == 200)
         #expect(bag.count(of: "potion") == 1)
+    }
+
+    @Test("Treasures are bought back for half their worth, but never sold")
+    func treasures() {
+        bag.add("nugget", count: 2)
+        let shop = shop()
+
+        #expect(shop.price(of: "nugget") == nil, "Not for sale")
+        #expect(shop.sellingPrice(of: "nugget") == 5_000)
+        #expect(shop.sell("nugget", count: 2))
+        #expect(bag.money == 10_000)
+        #expect(bag.count(of: "nugget") == 0)
     }
 
     @Test("Can't sell what isn't in the bag")
@@ -80,21 +93,13 @@ struct ShopTests {
         #expect(bag.money == 0)
     }
 
-    @Test("Without a PokeAPI price, an item sells at PokeBattleKit's")
-    func kitPrice() {
-        #expect(shop().price(of: "super-potion") == BattleItem.price(of: "super-potion"))
-        #expect(shop().price(of: "super-potion") == 700)
-    }
-
-    @Test("An imported item is sold at its Scarlet and Violet price")
-    func importedPrice() async throws {
+    @Test("PokeAPI's price for an item doesn't change the shop's")
+    func ownPrices() async throws {
         let dto = try JSONDecoder.pokeAPI().decode(ItemDetailDTO.self, from: Data(Self.potion.utf8))
         let store = await PokedexStore.make(modelContainer: container)
         try await store.importItems([dto])
 
-        let items = ItemStore(modelContext: container.mainContext)
-        #expect(items.price(of: "potion") == 300)
-        #expect(Shop(bag: bag, wallet: bag, prices: items).price(of: "potion") == 300)
+        #expect(shop().price(of: "potion") == 200, "Not PokeAPI's 300")
     }
 
     @Test("Can't spend more than the wallet holds")
@@ -112,7 +117,7 @@ private extension ShopTests {
     var bag: BagStore { BagStore(modelContext: container.mainContext) }
 
     func shop() -> Shop {
-        Shop(bag: bag, wallet: bag, prices: FixedPrices())
+        Shop(bag: bag, wallet: bag)
     }
 
     /// A trimmed `/item/potion`, with made-up prices in three games.
@@ -127,9 +132,3 @@ private extension ShopTests {
     """
 }
 
-/// Potions and bicycles at their PokeAPI prices; Master Balls unpriced.
-private struct FixedPrices: ItemPricing {
-    func price(of itemName: String) -> Int? {
-        ["potion": 300, "bicycle": 1000000][itemName]
-    }
-}

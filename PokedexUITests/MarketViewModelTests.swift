@@ -84,6 +84,21 @@ struct MarketViewModelTests {
         #expect(market.itemNames == ["poke-ball"], "The last one sold leaves the list")
     }
 
+    @Test("Sell lists treasures after the items, and Buy never does")
+    func sellTreasures() {
+        bag.add("potion", count: 1)
+        bag.add("pearl", count: 1)
+        let market = market()
+        #expect(!market.itemNames.contains("pearl"))
+
+        market.mode = .sell
+        #expect(market.itemNames == ["potion", "pearl"])
+        #expect(market.price(of: "pearl") == 1_000)
+        market.choose("pearl")
+        #expect(market.confirm())
+        #expect(bag.money == 1_000)
+    }
+
     @Test("Cancelling leaves the money and the bag as they were")
     func cancel() {
         bag.earn(1000)
@@ -102,12 +117,7 @@ struct MarketViewModelTests {
 private extension MarketViewModelTests {
     var bag: BagStore { BagStore(modelContext: container.mainContext) }
 
-    /// With no imported prices, so every item is at PokeBattleKit's.
     func market() -> MarketViewModel {
-        MarketViewModel(shop: Shop(bag: bag, wallet: bag, prices: NoPrices()))
+        MarketViewModel(shop: Shop(bag: bag, wallet: bag))
     }
-}
-
-private struct NoPrices: ItemPricing {
-    func price(of itemName: String) -> Int? { nil }
 }

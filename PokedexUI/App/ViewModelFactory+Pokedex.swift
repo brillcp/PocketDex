@@ -34,6 +34,6 @@ extension ViewModelFactory {
     /// The Market: buying and selling with the player's money.
     @MainActor
     func market() -> MarketViewModel {
-        MarketViewModel(shop: Shop(bag: bag, wallet: bag, prices: itemStore))
+        MarketViewModel(shop: Shop(bag: bag, wallet: bag))
     }
 }

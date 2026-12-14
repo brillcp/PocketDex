@@ -266,11 +266,11 @@ As in the games, Pokémon aren't healed after a battle: each keeps the HP it has
 
 ## Money and the shop
 
-You start with $3000, five Poké Balls and three Potions. Items usable in battle are bought in the Market, opened from My bag, the Items tab or the bag in a wild battle (what's bought there can be used in that battle), and sold back there for half: pick an item, then how many (up to 99 at a time). The price is PokeAPI's (Scarlet and Violet's, where it lists one); PokeAPI has prices for only a few items so far, so the rest use PokeBattleKit's `BattleItem.price`.
+You start with $3000, five Poké Balls and three Potions. Items usable in battle are bought in the Market, opened from My bag, the Items tab or the bag in a wild battle (what's bought there can be used in that battle), and sold back there for half: pick an item, then how many (up to 99 at a time). Treasures (Nugget, Pearl, Stardust and the like, PokeBattleKit's `Treasure`) are never sold, but the Market buys them back for half their worth. Prices come only from PokeBattleKit's own table (`BattleItem.price`, `Treasure.price(of:)`), never from PokeAPI, so the economy stays in numbers the app controls.
 
 A win pays $20 per level of the Pokémon beaten (PokeBattleKit's `PrizeMoney`): about $100 against a first-stage wild Pokémon, $400 against a middle evolution, $700-900 against a final one.
 
-A wild win can also drop an item the Pokémon was holding, at PokeAPI's chance for it in the newest game (`held_items`, rolled by PokeBattleKit's `ItemDrop`). Only items the battle can use drop; the item goes straight into My bag and shows on the results screen. A catch, a draw and a win between two devices drop nothing. Held items are imported with the Pokédex, so an install made before drops needs reinstalling to get them.
+A wild win can also drop an item, decided by PokeBattleKit's `Loot`: first an item the Pokémon was holding in the games, at PokeAPI's chance for it (`held_items`), if it's one the battle can use or a treasure; otherwise a quarter of wins (every win over a legendary or mythical) drop one item from a pool for the opponent's level, cheap heals and Poké Balls early, better heals, balls and treasures later, with treasures its types lean towards (Pearls for Water and Ice, Mushrooms for Grass, Bug and Poison, Stardust, Rare Bones and Nuggets for Rock, Ground and Steel). The item flies from the opponent to the player's Pokémon, goes straight into My bag and shows on the results screen. A catch, a draw and a win between two devices drop nothing. Held items are imported with the Pokédex, so an install made before drops needs reinstalling to get them.
 
 ## Strength ratings
 

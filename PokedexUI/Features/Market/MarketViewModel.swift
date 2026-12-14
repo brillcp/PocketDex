@@ -4,7 +4,7 @@ import PokeBattleKit
 
 /// Drives `MarketView`: the Market, as in the games. Buy lists every
 /// item the shop sells; Sell lists what "My bag" holds that the shop buys
-/// back, at half the price. Choosing an item asks how many, with the
+/// back, at half the price: those, and treasures. Choosing an item asks how many, with the
 /// total, before the money changes hands.
 @MainActor
 @Observable
@@ -21,6 +21,9 @@ final class MarketViewModel: Identifiable {
     /// Every item the shop sells, in PokeBattleKit's order: healing,
     /// status cures, revives, stat boosts, then Poké Balls.
     private let stock: [String]
+    /// Everything the shop buys back: its stock, then treasures, cheapest
+    /// first.
+    private let buysBack: [String]
 
     var mode: Mode = .buy
     /// The item being bought or sold, while its quantity is chosen.
@@ -37,6 +40,7 @@ final class MarketViewModel: Identifiable {
     init(shop: Shop) {
         self.shop = shop
         self.stock = BattleItem.all.map(\.name).filter { shop.price(of: $0) != nil }
+        self.buysBack = stock + Treasure.names
         refresh()
     }
 }
@@ -48,7 +52,7 @@ extension MarketViewModel {
     var itemNames: [String] {
         switch mode {
         case .buy: stock
-        case .sell: stock.filter { count(of: $0) > 0 }
+        case .sell: buysBack.filter { count(of: $0) > 0 }
         }
     }
 
@@ -122,6 +126,6 @@ extension MarketViewModel {
     /// screen after a battle.
     func refresh() {
         money = shop.wallet.money
-        counts = Dictionary(stock.map { ($0, shop.bag.count(of: $0)) }, uniquingKeysWith: { first, _ in first })
+        counts = Dictionary(buysBack.map { ($0, shop.bag.count(of: $0)) }, uniquingKeysWith: { first, _ in first })
     }
 }

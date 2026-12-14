@@ -37,7 +37,7 @@ extension ViewModelFactory {
     @MainActor
     var owned: OwnedPokemonStore { OwnedPokemonStore(modelContext: modelContext) }
 
-    /// The imported items and their prices.
+    /// The imported item categories.
     @MainActor
     var itemStore: ItemStore { ItemStore(modelContext: modelContext) }
 
