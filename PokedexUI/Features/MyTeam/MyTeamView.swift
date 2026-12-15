@@ -31,18 +31,6 @@ struct MyTeamView: View {
                 .navigationDestination(item: $viewModel.selected) { member in
                     TeamMemberView(viewModel: viewModel.memberViewModel(for: member))
                 }
-                .confirmationDialog(
-                    releaseTitle,
-                    isPresented: isConfirmingRelease,
-                    titleVisibility: .visible,
-                    presenting: viewModel.releasing
-                ) { member in
-                    Button("myTeam.release", role: .destructive) {
-                        viewModel.release(member)
-                    }
-                } message: { _ in
-                    Text("myTeam.release.message")
-                }
                 .sheet(isPresented: $showsBag) {
                     NavigationStack {
                         MyBagView()
@@ -99,6 +87,17 @@ private extension MyTeamView {
                     .tint(Color.pokedexRed)
             }
         }
+        .confirmationDialog(
+            releaseTitle(for: member),
+            isPresented: isConfirmingRelease(of: member),
+            titleVisibility: .visible
+        ) {
+            Button("myTeam.release", role: .destructive) {
+                viewModel.release(member)
+            }
+        } message: {
+            Text("myTeam.release.message")
+        }
     }
 
     /// New rows from the query. Animated once the list is showing, so a
@@ -121,14 +120,15 @@ private extension MyTeamView {
         }
     }
 
-    var releaseTitle: Text {
-        Text("myTeam.release.title \(viewModel.releasing?.species.name.capitalized ?? "")")
+    func releaseTitle(for member: TeamMember) -> Text {
+        Text("myTeam.release.title \(member.species.name.capitalized)")
     }
 
-    /// Shown while a release waits for the player's answer.
-    var isConfirmingRelease: Binding<Bool> {
+    /// Shown on `member`'s row while its release waits for the player's
+    /// answer.
+    func isConfirmingRelease(of member: TeamMember) -> Binding<Bool> {
         Binding(
-            get: { viewModel.releasing != nil },
+            get: { viewModel.releasing?.id == member.id },
             set: { if !$0 { viewModel.releasing = nil } }
         )
     }
