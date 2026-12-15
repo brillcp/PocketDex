@@ -7,10 +7,10 @@ import SwiftUI
 /// with the decoded image before it's shown, so callers (e.g. pokedex
 /// cells) can derive a tint color from the same download.
 struct SpriteImage: View {
-    enum Style { case circle, plain }
-
     @Environment(\.spriteLoader) private var spriteLoader
     @State private var image: Image?
+
+    enum Style { case circle, plain }
 
     let url: String?
     var style: Style = .circle
