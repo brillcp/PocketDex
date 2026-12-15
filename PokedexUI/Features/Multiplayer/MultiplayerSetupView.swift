@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PokeBattleKit
 
-/// Battle ("Gym") tab root. Shows nearby trainers via MultipeerConnectivity.
-/// Tapping a trainer invites them; on connect a sheet walks both
-/// players through picking one of their own Pokémon and its moves before
-/// launching the battle, by Normal Rules: everyone at level 50.
+/// Battle ("Gym") tab root. Shows nearby trainers. Tapping a trainer invites
+/// them; on connect a sheet walks both players through picking one of their own
+/// Pokémon and its moves before launching the battle, by Normal Rules: everyone
+/// at level 50.
 ///
 /// The battle is pushed from this stack (not from the sheet), so the sheet
 /// dismisses itself on launch and popping back from the battle returns both
@@ -70,8 +70,8 @@ private extension MultiplayerSetupView {
 
 // MARK: - Discovery
 
-/// Nearby-trainer list or empty/connecting state. Separate View struct so
-/// peer list and invite changes don't re-evaluate the lobby's modifier chain.
+/// Nearby-trainer list or empty/connecting state. Its own view, so changes to
+/// the trainer list and invites don't redraw the lobby.
 private struct MultiplayerDiscoveryView: View {
     var viewModel: MultiplayerSetupViewModel
 
@@ -181,8 +181,8 @@ private struct MultiplayerPickerSheet: View {
     }
 }
 
-/// Dismisses the picker sheet on launch or error. Isolated in a modifier so
-/// `phase` / `errorMessage` changes don't re-evaluate the picker grid.
+/// Dismisses the picker sheet on launch or error. Its own modifier, so `phase`
+/// and `errorMessage` changes don't redraw the picker grid.
 private struct PickerSheetAutoDismiss: ViewModifier {
     @Environment(\.dismiss) private var dismiss
     var viewModel: MultiplayerSetupViewModel
@@ -202,9 +202,9 @@ private struct PickerSheetAutoDismiss: ViewModifier {
 
 // MARK: - Move Picker
 
-/// Separate View struct so `@Observable` tracking works through
-/// `navigationDestination`. Wraps the shared `MoveLoadoutView` with the
-/// player's Pokémon on top, the Ready button and the waiting state.
+/// The move pick in the Versus sheet: the shared `MoveLoadoutView` with the
+/// player's Pokémon on top, the Ready button and the waiting state. Its own
+/// view, so it follows the view model when pushed with `navigationDestination`.
 private struct MultiplayerMovePickerView: View {
     var viewModel: MultiplayerSetupViewModel
     let member: TeamMember

@@ -29,8 +29,8 @@ final class PokedexViewModel {
     var sortType: SortType = .number { didSet { recomputeSortedPokemon() } }
     /// Ascending or descending.
     var sortDirection: SortDirection = .ascending { didSet { recomputeSortedPokemon() } }
-    /// Cached derived collection, recomputed only when an input changes so
-    /// views that read it don't re-sort on every body evaluation.
+    /// Cached derived collection, recomputed only when an input changes, not on
+    /// every redraw.
     private(set) var sortedPokemon: [Pokemon] = []
 
     init(species: any SpeciesLookup, repository: any PokedexImporting) {

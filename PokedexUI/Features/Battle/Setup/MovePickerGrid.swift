@@ -77,10 +77,8 @@ private extension MovePickerGrid {
     }
 }
 
-/// Toggleable move card. Takes narrow values so only cards whose selection
-/// changed re-run their body when the selection updates. `moveSelection` is
-/// only used in the tap action, never read in `body`, so it doesn't make
-/// every card observe the whole selection.
+/// Toggleable move card. Takes plain values, so only the cards whose selection
+/// changed redraw; `moveSelection` is only used when the card is tapped.
 private struct MovePickerCard: View {
     let move: Move
     let selected: Bool

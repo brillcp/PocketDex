@@ -101,10 +101,9 @@ extension PokeAPIFetching {
     }
 }
 
-/// Thin client over `Network.Service`. Fetches raw bytes through the
-/// service actor and decodes on the caller's task, so concurrent detail
-/// requests decode in parallel on the cooperative pool instead of queueing
-/// behind the service actor.
+/// Thin client over `Network.Service`. Fetches raw bytes through the service
+/// and decodes them outside it, so detail requests decode in parallel instead
+/// of waiting for each other.
 struct PokeAPIClient: PokeAPIFetching {
     private let service: Network.Service
 
@@ -112,27 +111,24 @@ struct PokeAPIClient: PokeAPIFetching {
         self.service = service
     }
 
-    /// `@concurrent`: JSON decoding always runs on the cooperative pool,
-    /// never on the caller's actor (including the main actor).
+    /// Fetches and decodes one endpoint. Decoding never runs on the caller's
+    /// actor, so never on the main actor.
     @concurrent
     func fetch<T: Decodable & Sendable>(_ request: PokeAPIRequest, as type: T.Type = T.self) async throws -> T {
         try JSONDecoder.pokeAPI().decode(T.self, from: try await fetchData(request))
     }
 
     /// Raw response bytes, for callers that persist the payload as-is (see
-    /// `EvolutionService.prefetchChains`). Not `@concurrent`: it only awaits
-    /// the service actor, so it does no real work on the caller's actor.
+    /// `EvolutionService.prefetchChains`).
     func fetchData(_ request: PokeAPIRequest) async throws -> Data {
         try await service.data(request)
     }
 
-    /// Fetch a list endpoint, then every detail record it references
-    /// concurrently. `onTick` fires once per detail response.
+    /// Fetch a list endpoint, then every detail record it references in
+    /// parallel. `onTick` fires once per detail response.
     ///
-    /// Each detail is a child task, so fetch + decode fan out across the
-    /// cooperative pool. Results are collected (and `onTick` awaited) in
-    /// completion order, not list order. Any failing detail request throws
-    /// and cancels the rest.
+    /// Results are collected (and `onTick` awaited) in completion order, not
+    /// list order. Any failing detail request throws and cancels the rest.
     @concurrent
     func fetchAll<T: Decodable & Sendable>(
         _ type: T.Type,

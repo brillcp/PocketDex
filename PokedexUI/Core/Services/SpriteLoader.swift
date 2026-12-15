@@ -7,13 +7,10 @@ protocol SpriteLoading: Sendable {
     func spriteImage(from urlString: String) async -> UIImage?
 }
 
-/// A `struct`, not an actor: its caches are thread-safe (`URLSession` and
-/// `URLCache` for the downloads, `NSCache` for decoded images), so
-/// concurrent loads from many grid cells fetch and decode in parallel off
-/// the main thread rather than queueing behind a single actor.
-///
-/// Decoded images are kept in memory, so a cell scrolling back into view
-/// doesn't decode its sprite again.
+/// Loads and caches sprites for every screen. A struct, not an actor, so many
+/// grid cells load at once instead of waiting their turn. Downloads go through
+/// `URLCache`, and decoded images stay in memory, so a cell scrolling back into
+/// view doesn't decode its sprite again.
 struct SpriteLoader: SpriteLoading {
     private let session: URLSession
     private let cache: URLCache
@@ -24,8 +21,8 @@ struct SpriteLoader: SpriteLoading {
         self.cache = cache
     }
 
-    /// `@concurrent`: the cache lookup, fetch, and decode never run on the
-    /// calling view's main actor.
+    /// The sprite at `urlString`: from memory when it's been decoded before,
+    /// otherwise downloaded and decoded. Never runs on the main actor.
     @concurrent
     func spriteImage(from urlString: String) async -> UIImage? {
         if let image = images[urlString] { return image }
@@ -67,8 +64,7 @@ private extension SpriteLoader {
     }
 }
 
-/// Decoded sprites by URL. `NSCache` is thread-safe and evicts under memory
-/// pressure.
+/// Decoded sprites by URL, dropped when memory runs low.
 private final class DecodedImageCache: @unchecked Sendable {
     private let cache = NSCache<NSString, UIImage>()
 

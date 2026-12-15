@@ -5,7 +5,7 @@ import Foundation
 @Observable
 final class ItemDetailViewModel {
     let item: ItemData
-    /// Sorted once on init instead of on every body evaluation.
+    /// Sorted once, when the screen opens.
     let items: [ItemDetail]
 
     init(item: ItemData) {

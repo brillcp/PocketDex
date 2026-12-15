@@ -4,10 +4,9 @@ import PokeBattleKit
 
 /// First-launch download + import for the pokedex and item lists.
 ///
-/// Everything here runs off the main thread: network fetches and JSON
-/// decoding fan out on the cooperative pool, and rows are built and saved
-/// by `PokedexStore` on its background context. The UI then reads the
-/// persisted rows through its own main-actor `ModelContext` / `@Query`.
+/// Everything here runs off the main thread: fetches and decoding run in
+/// parallel, and `PokedexStore` builds and saves the rows in the background.
+/// The UI then reads the saved rows.
 ///
 /// Split by role: the Pokédex and Items tabs import (`PokedexImporting`),
 /// search reads snapshots (`PokedexSnapshotReading`).
@@ -29,10 +28,9 @@ protocol PokedexSnapshotReading: Sendable {
 typealias PokedexRepositoryProtocol = PokedexImporting & PokedexSnapshotReading
 
 /// Production `PokedexRepositoryProtocol`. Writes through the injected
-/// `PokedexStoreProvider`'s shared store (the pokedex and items tabs can
-/// load at the same time). The actor itself does little
-/// work: fetching and decoding happen in `PokeAPIClient`'s `@concurrent`
-/// methods and child tasks, and persistence happens on the store.
+/// `PokedexStoreProvider`'s shared store (the pokedex and items tabs can load
+/// at the same time). It does little work itself: `PokeAPIClient` fetches and
+/// decodes, and the store saves.
 ///
 /// First-launch pokemon pipeline:
 /// 1. List + every `/pokemon/{id}` detail, in parallel.

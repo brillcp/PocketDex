@@ -46,8 +46,8 @@ final class SearchViewModel {
 // MARK: - Public functions
 
 extension SearchViewModel {
-    /// Replaces the backing corpus (called by SearchView when @Query updates).
-    /// The search haystacks are built off the main actor.
+    /// Replaces the backing corpus (called by `SearchView` when the Pokédex
+    /// changes). The search haystacks are built off the main actor.
     func updateCorpus(_ corpus: [Pokemon]) async {
         let entries = await repository.searchIndex()
         let byId = Dictionary(corpus.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })

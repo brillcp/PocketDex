@@ -1,13 +1,11 @@
 import Foundation
-// `@preconcurrency`: MultipeerConnectivity predates Swift concurrency and
-// its types (`MCPeerID`, `MCSession`, …) aren't annotated `Sendable`. This
-// downgrades the resulting diagnostics for values (like peer IDs) that are
-// handed from MC's delegate queue to the main actor.
+// `@preconcurrency`: peer IDs and sessions are handed from the delegate
+// queue to the main actor.
 @preconcurrency import MultipeerConnectivity
 import PokeBattleKit
 import SwiftUI
 
-/// Lightweight invitation handle for SwiftUI alert presentation.
+/// An invitation from a nearby player, for the invite alert.
 struct PendingInvitation: Identifiable, Equatable {
     let id = UUID()
     let peerName: String
@@ -21,8 +19,8 @@ struct PeerHandle: Identifiable, Hashable, Sendable {
     let name: String
 }
 
-/// Typed events emitted by MultipeerConnectivity delegate callbacks.
-/// Consumed by view models via the `events()` AsyncStream.
+/// What happens with nearby players, as `events()` delivers it to the view
+/// models.
 enum MultipeerEvent {
     case peerFound(PeerHandle)
     case peerLost(PeerHandle)
@@ -69,14 +67,13 @@ protocol PeerMessaging: AnyObject, Sendable {
 /// depend on these protocols, not on MultipeerConnectivity.
 typealias MultipeerServicing = PeerDiscovering & PeerMessaging
 
-/// Process-wide MultipeerConnectivity wrapper. Owns the `MCSession`,
-/// advertiser, and browser; emits typed `MultipeerEvent`s via AsyncStream
-/// for consumption by view models.
+/// Process-wide wrapper around MultipeerConnectivity. Owns the session,
+/// advertiser and browser, and emits `MultipeerEvent`s for the view models
+/// through `events()`.
 ///
-/// Isolation: the class is `@MainActor` so its state and the view models
-/// that observe it live on one actor. MultipeerConnectivity calls its
-/// delegates on a private queue, so every delegate method is `nonisolated`
-/// and forwards to the main actor through `onMain` before touching state.
+/// Its state lives on the main actor, with the view models that observe it.
+/// Every delegate callback is moved there through `onMain` before it touches
+/// anything.
 @MainActor
 @Observable
 final class MultipeerService: NSObject {
@@ -94,10 +91,9 @@ final class MultipeerService: NSObject {
 
     private(set) var role: PeerBattle.Role?
 
-    /// Nonisolated so `AppContainer.live` (and the `\.container`
-    /// environment default) can be built without the main actor. The peer
-    /// and session are created on first use instead, on the main actor,
-    /// because the display name comes from `UIDevice`.
+    /// Nonisolated, so `AppContainer.live` can be built off the main actor. The
+    /// peer and session are made on first use, on the main actor, because the
+    /// display name comes from the device.
     nonisolated override init() {
         super.init()
     }
@@ -239,12 +235,9 @@ private extension MultipeerService {
         }
     }
 
-    /// Hop a delegate callback (delivered on MultipeerConnectivity's private
-    /// queue) onto the main actor. `DispatchQueue.main` keeps events FIFO;
-    /// a `Task { @MainActor in }` per callback gives no ordering guarantee,
-    /// so e.g. a `.message` could overtake the `.peerConnected` before it.
-    /// `assumeIsolated` is safe because the main queue is the main actor's
-    /// executor.
+    /// Moves a delegate callback onto the main actor, keeping the order the
+    /// callbacks came in, so a `.message` can never overtake the
+    /// `.peerConnected` before it.
     nonisolated func onMain(_ work: @escaping @MainActor () -> Void) {
         DispatchQueue.main.async { MainActor.assumeIsolated(work) }
     }
@@ -316,10 +309,8 @@ extension MultipeerService: MCNearbyServiceAdvertiserDelegate {
     }
 }
 
-/// Carries the advertiser's invitation callback onto the main actor.
-/// MultipeerConnectivity documents the handler as callable from any
-/// thread, and it's invoked at most once, so the unchecked conformance
-/// is sound.
+/// Carries the advertiser's invitation reply onto the main actor. The reply is
+/// sent at most once, from any thread, so the unchecked conformance is safe.
 private final class InvitationReply: @unchecked Sendable {
     private let handler: (Bool, MCSession?) -> Void
 

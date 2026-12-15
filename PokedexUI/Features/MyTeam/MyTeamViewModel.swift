@@ -1,12 +1,12 @@
 import Foundation
 import Observation
 
-/// Drives `MyTeamView`: every Pokémon the player owns, as team members,
-/// and releasing one, after the player confirms. The last one can't be
-/// released, so there's always one to battle with.
+/// Drives `MyTeamView`: every Pokémon the player owns, as team members, and
+/// releasing one, after the player confirms. The last one can't be released, so
+/// there's always one to battle with.
 ///
-/// The view owns the `@Query` of the player's Pokémon (SwiftData pushes
-/// store changes to views) and hands each new result to `update(owned:)`.
+/// The view queries the player's Pokémon and hands each new result to
+/// `update(owned:)`.
 @MainActor
 @Observable
 final class MyTeamViewModel {

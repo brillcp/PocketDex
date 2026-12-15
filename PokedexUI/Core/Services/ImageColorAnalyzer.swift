@@ -8,14 +8,12 @@ protocol ImageColorAnalyzing: Sendable {
     func dominantColor(for id: Int, image: UIImage, colorScheme: ColorScheme) async -> Color?
 }
 
-/// An actor because it owns a mutable cache, but the actor only guards that
-/// cache. The pixel scan itself is a `@concurrent` static function, so the
-/// actor is free while it runs (it suspends at `await Self.analyze`) and many
-/// grid cells analyse their sprites in parallel off the main thread instead
-/// of serialising on the actor. Two cells racing on the same id may both
-/// scan; the result is identical, so that's cheaper than tracking in-flight
-/// work. The cache holds the scanned color; the dark-mode variant is derived
-/// on the way out, so one scan serves both schemes.
+/// Finds and caches each sprite's dominant color. The cache lives on the actor,
+/// but the pixel scan runs outside it, so many grid cells analyse their sprites
+/// in parallel. Two cells racing on the same id may both scan; the result is
+/// the same, and that's cheaper than tracking scans in flight. The cache holds
+/// the scanned color and the dark-mode variant is derived on the way out, so
+/// one scan serves both schemes.
 actor ImageColorAnalyzer {
     private var cache = [Int: RGB]()
 

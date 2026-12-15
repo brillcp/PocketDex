@@ -164,9 +164,8 @@ private extension MultiplayerBattleViewModel {
         await perform(steps)
     }
 
-    /// Consumes the multipeer event stream for the lifetime of the screen.
-    /// `[weak self]` lets the view model deinit when the battle is popped,
-    /// and `deinit` cancels the task.
+    /// Consumes the multipeer event stream for the lifetime of the screen, and
+    /// stops when the battle is closed.
     func startListening() {
         guard listenTask == nil else { return }
 

@@ -2,8 +2,8 @@ import SwiftUI
 import PokeBattleKit
 
 /// Single move cell shared by the battle grid and the loadout picker.
-/// `Equatable` so callers can apply `.equatable()` and skip the body when
-/// the move, mode, and effectiveness are unchanged.
+/// `Equatable`, so a cell only redraws when its move, mode or effectiveness
+/// changes.
 struct MoveCell: View, Equatable {
     let move: Move
     let mode: Mode

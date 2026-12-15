@@ -6,11 +6,8 @@ import SwiftUI
 /// Looks up `key` in Localizable.strings and substitutes any `args` into its
 /// stored format placeholders. Falls back to `key` itself if missing.
 ///
-/// SwiftUI views and the app's own components take `LocalizedStringKey`s,
-/// so views pass keys straight in (`Text("key")`, `Chip("key")`), with
-/// interpolated values for formatted strings (`Text("move.pp \(pp)")` looks
-/// up `"move.pp %lld"`). Use this where a plain `String` is needed (view
-/// models, the battle log).
+/// For code that needs a plain `String` (view models, the battle log); views
+/// pass keys straight to `Text` and the app's components.
 nonisolated func Localized(_ key: String, _ args: CVarArg...) -> String {
     formattedLocalizedString(key, args)
 }

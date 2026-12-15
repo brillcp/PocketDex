@@ -2,16 +2,15 @@ import Foundation
 import SwiftData
 import PokeBattleKit
 
-/// Background SwiftData writer. Builds `@Model` rows from Sendable DTOs on
-/// its own context and saves them; only DTOs, counts, and raw payloads
-/// cross its boundary, never model instances.
+/// Background SwiftData writer. Builds `@Model` rows from Sendable DTOs on its
+/// own context and saves them; only DTOs, counts, and raw payloads cross its
+/// boundary, never model instances.
 ///
-/// Create it from a nonisolated context (see `PokedexStore.make`): a model
-/// actor initialised on the main thread executes on the main thread.
+/// Create it with `PokedexStore.make`, so it runs in the background.
 ///
 /// `PokedexStoreProvider` creates one on the shared `ModelContainer` for
-/// `PokedexRepository` and `EvolutionService`; the UI never talks to it
-/// directly and instead sees saved rows through the main context / `@Query`.
+/// `PokedexRepository` and `EvolutionService`; the UI never talks to it and
+/// only sees the rows it saves.
 @ModelActor
 actor PokedexStore {
     /// Create the store off the main thread so its context, and therefore

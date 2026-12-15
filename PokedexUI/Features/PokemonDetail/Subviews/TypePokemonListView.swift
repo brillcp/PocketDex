@@ -11,8 +11,8 @@ struct TypePokemonListView: View {
     @Query private var pokemonOfType: [Pokemon]
     @State private var selectedPokemon: Pokemon?
 
-    /// Filters in the store via the query predicate instead of filtering
-    /// the whole corpus on every body evaluation.
+    /// Lets the store filter by type, instead of filtering every Pokémon on
+    /// each redraw.
     init(typeName: String) {
         self.typeName = typeName
         _pokemonOfType = Query(

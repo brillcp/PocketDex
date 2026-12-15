@@ -73,14 +73,11 @@ private struct PokedexNavigationBar: ViewModifier {
     }
 }
 
-/// Returns whether a camera sits in the top trailing corner, where the
-/// bar's buttons are, as on a folded iPhone Duo.
+/// Returns whether a camera sits in the top trailing corner, where the bar's
+/// buttons are, as on a folded iPhone Duo.
 ///
-/// The proxy covers the whole screen, including the bar. A camera in the
-/// middle of the top edge, like the Dynamic Island, doesn't count.
-///
-/// A free function rather than a member of the modifier, so it can be
-/// passed to `onGeometryChange` as a `@Sendable` function.
+/// The proxy covers the whole screen, including the bar. A camera in the middle
+/// of the top edge, like the Dynamic Island, doesn't count.
 nonisolated private func hasCameraInBar(_ proxy: GeometryProxy) -> Bool {
     guard #available(iOS 27.1, *) else { return false }
     let size = proxy.size
@@ -89,9 +86,8 @@ nonisolated private func hasCameraInBar(_ proxy: GeometryProxy) -> Bool {
     }
 }
 
-/// Sizes its content to its natural width, but no wider than `maximum`,
-/// where its text truncates. A toolbar item isn't offered a width, so
-/// without this a long title takes its full width.
+/// Sizes its content to its natural width, but no wider than `maximum`, where
+/// its text truncates, so a long toolbar title can't take the whole bar.
 private struct MaximumWidth: Layout {
     let maximum: CGFloat
 

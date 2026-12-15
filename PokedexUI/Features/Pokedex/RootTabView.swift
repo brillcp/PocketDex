@@ -1,25 +1,17 @@
 import SwiftUI
 import SwiftData
 
-/// Root tab host: Discover (the Pokédex), My team, Gym (battles with
-/// nearby players), Items and Search. The pokedex view
-/// model is hoisted here so its grid + sort state survives tab switches,
-/// and the multiplayer lobby's so it (with its handshake) is built once
-/// rather than on every tab switch; the other tabs build theirs inline.
+/// Root tab host: Discover (the Pokédex), My team, Gym (battles with nearby
+/// players), Items and Search. The pokedex view model is hoisted here so its
+/// grid + sort state survives tab switches, and the multiplayer lobby's so it
+/// (with its handshake) is built once; the other tabs build theirs inline and
+/// keep the first one.
 ///
-/// Search follows the iOS 26 pattern: a `.search` role tab with the system
-/// title and symbol and `.searchTabSelection` activation, so it's a
-/// separate button at the trailing edge and selecting it opens the field
-/// above the keyboard. The field is owned by `SearchView` (on its
-/// `NavigationStack`) rather than the `TabView`, so it never shows in the
-/// other tabs' navigation bars.
+/// Search is a separate button at the trailing edge, and its field belongs to
+/// `SearchView`, so it never shows in the other tabs' navigation bars.
 ///
-/// The inline view models are safe to construct in `body`: each tab view
-/// stores its model in `@State`, which keeps the first instance for the
-/// view's lifetime and ignores the new ones built on later evaluations.
-///
-/// Until the player owns a Pokémon, the starter pick covers the tabs, as
-/// soon as the Pokédex has loaded the three starters.
+/// Until the player owns a Pokémon, the starter pick covers the tabs, as soon
+/// as the Pokédex has loaded the three starters.
 struct RootTabView: View {
     @Environment(\.viewModels) private var viewModels
     @Query private var ownedPokemon: [OwnedPokemon]

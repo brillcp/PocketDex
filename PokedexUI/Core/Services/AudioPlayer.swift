@@ -10,11 +10,8 @@ protocol AudioPlaying: Sendable {
     func stop() async
 }
 
-/// Owns the `AVPlayer` on its own executor so stream setup and buffering
-/// never block the main thread. An actor (rather than a stateless struct
-/// like `SpriteLoader`) because `player` is mutable state that `play` and
-/// `stop` must not race on. No `@concurrent` is needed: actor methods
-/// already run off the caller's actor.
+/// Plays Pokémon cries. An actor, so loading a cry never blocks the main thread
+/// and `play` and `stop` never race on `player`.
 actor AudioPlayer {
     private var player: AVPlayer?
 

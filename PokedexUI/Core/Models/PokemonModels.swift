@@ -9,8 +9,8 @@ import PokeBattleKit
 /// `isFavorite` and `isCaught` are the only fields the app changes after
 /// import.
 ///
-/// The inline defaults let SwiftData's automatic migration fill in fields
-/// for rows stored before those fields existed.
+/// Fields added later have inline defaults, for rows stored before they
+/// existed.
 @Model
 final class Pokemon {
     @Attribute(.unique) var id: Int

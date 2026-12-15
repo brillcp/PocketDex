@@ -3,10 +3,10 @@ import PokeBattleKit
 
 /// Display-ready data for a single Pokemon, computed eagerly on init.
 ///
-/// A value snapshot of the SwiftData `Pokemon`, so detail subviews read
-/// precomputed strings instead of re-walking relationships on every body
-/// evaluation. Conforms to PokeBattleKit's `PokemonData` so the same value
-/// can seed a battle.
+/// A value snapshot of the stored `Pokemon`, so detail subviews read
+/// precomputed strings instead of walking its relationships on every redraw.
+/// Conforms to PokeBattleKit's `PokemonData` so the same value can seed a
+/// battle.
 struct PokemonViewModel {
     let id: Int
     let name: String

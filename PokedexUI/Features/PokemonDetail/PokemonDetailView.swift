@@ -200,10 +200,8 @@ private extension PokemonDetailView {
 
 // MARK: - Sprite Backdrop
 
-/// Large sprite behind the scroll content. Takes the blur as a binding so
-/// only this view, not the whole detail body, re-evaluates on every scroll
-/// frame: the parent body never reads `spriteBlur`, so it isn't a dependency
-/// of the parent.
+/// Large sprite behind the scroll content. Takes the blur as a binding, so only
+/// this view, not the whole detail screen, redraws on every scroll frame.
 private struct DetailSpriteBackdrop: View {
     let sprite: Image?
     @Binding var blurRadius: CGFloat

@@ -3,11 +3,11 @@ import PokeBattleKit
 
 /// The battle catalogue as JSON files in the Caches directory.
 ///
-/// The files never expire; the OS may purge them under storage pressure, in
-/// which case the next launch downloads again. Reads are best-effort: a
-/// missing or undecodable file (for example after a `Move` format change)
-/// returns `nil`, so the catalogue refetches and overwrites it. Writes are
-/// atomic, so a crash mid-save can't leave a truncated file.
+/// The files never expire; if they're missing, the next launch downloads them
+/// again. Reads are best-effort: a missing or undecodable file (for example
+/// after a `Move` format change) returns `nil`, so the catalogue refetches and
+/// overwrites it. Writes are atomic, so a crash mid-save can't leave a
+/// truncated file.
 struct BattleCatalogCache: Sendable {
     private let directory: URL
 

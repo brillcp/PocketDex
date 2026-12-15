@@ -1,12 +1,10 @@
 import SwiftUI
 import SwiftData
 
-/// "My bag" sheet, opened from the My team toolbar: a three-column grid of
-/// the items the player carries into every battle, with their counts, and
-/// the money. The Market, for buying and selling, opens from here as a
-/// sheet.
-/// The `@Query` keeps it live, so an item leaves the list (animated) when
-/// its last one is sold.
+/// "My bag" sheet, opened from the My team toolbar: a three-column grid of the
+/// items the player carries into every battle, with their counts, and the
+/// money. The Market, for buying and selling, opens from here as a sheet. An
+/// item leaves the grid, animated, when its last one is sold.
 struct MyBagView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss

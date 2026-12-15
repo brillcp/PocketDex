@@ -1,13 +1,11 @@
 import SwiftUI
 import SwiftData
 
-/// Search tab backed by its own SwiftData `@Query` against the full corpus.
+/// Search tab over every Pokémon in the Pokédex.
 ///
-/// The view owns the query (so SwiftData pushes store changes to it) and
-/// hands each new result to the view model, which matches the typed text
-/// against precomputed haystacks. The search field is applied to the
-/// `NavigationStack`, so in the search tab it sits above the keyboard and
-/// stays out of the other tabs.
+/// The view queries the Pokédex and hands each new result to the view model,
+/// which matches the typed text against precomputed haystacks. The search field
+/// sits above the keyboard in this tab and stays out of the others.
 struct SearchView: View {
     @Environment(\.colorScheme) private var colorScheme
 

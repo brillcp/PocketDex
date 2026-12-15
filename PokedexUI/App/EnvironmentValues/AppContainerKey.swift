@@ -1,12 +1,9 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    /// The composition root, read with `@Environment(\.container)`.
-    /// Defaults to the shared `AppContainer.live`; previews and tests can
-    /// override it with `.environment(\.container, ...)`, and everything
-    /// below follows. The default is a `static let` rather than a fresh
-    /// instance because `@Entry` re-evaluates its default expression on each
-    /// read.
+    /// The composition root, read with `@Environment(\.container)`. Defaults to
+    /// the shared `AppContainer.live`; previews and tests can override it with
+    /// `.environment(\.container, ...)`, and everything below follows.
     @Entry var container: AppContainer = .live
 
     /// Builds view models for views, read with `@Environment(\.viewModels)`.

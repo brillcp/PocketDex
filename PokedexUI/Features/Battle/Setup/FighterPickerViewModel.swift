@@ -1,12 +1,12 @@
 import Foundation
 import Observation
 
-/// Drives `FighterPickerView`: the player's own Pokémon to send out against
-/// a wild one, with what each would bring to the battle, and the loadout
-/// screen for the one chosen.
+/// Drives `FighterPickerView`: the player's own Pokémon to send out against a
+/// wild one, with what each would bring to the battle, and the loadout screen
+/// for the one chosen.
 ///
-/// The view owns the `@Query` of the player's Pokémon (SwiftData pushes
-/// store changes to views) and hands each new result to `update(owned:)`.
+/// The view queries the player's Pokémon and hands each new result to
+/// `update(owned:)`.
 @MainActor
 @Observable
 final class FighterPickerViewModel {

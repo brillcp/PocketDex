@@ -2,15 +2,14 @@ import SwiftUI
 
 /// Animated `MeshGradient` backdrop tinted in shades of `color`.
 ///
-/// Holds five brightness stops (±2) of `color` across a 3×3 mesh. The four
-/// edge midpoints slide along their edges and the center wobbles in 2D so
-/// the gradient drifts slowly; corners stay pinned so the gradient never
-/// bleeds outside its bounds. Intended as a full-bleed background behind
-/// detail screens.
+/// Holds five brightness stops (±2) of `color` across a 3×3 mesh. The four edge
+/// midpoints slide along their edges and the center wobbles in 2D so the
+/// gradient drifts slowly; corners stay pinned so the gradient never bleeds
+/// outside its bounds. Intended as a full-bleed background behind detail
+/// screens.
 ///
-/// `TimelineView(.animation)` redraws every frame, but only this view: the
-/// noise and time offset are `@State` set once, so each instance looks
-/// different and nothing upstream is invalidated.
+/// Redraws every frame, but only this view. Each instance gets its own random
+/// offsets, so no two look the same.
 struct MeshGradientBackground: View {
     let color: Color
 

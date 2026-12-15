@@ -1,13 +1,12 @@
 import SwiftUI
 import SwiftData
 
-/// App entry point. Injects the composition root and installs its
-/// `ModelContainer`, so every view's `@Query` and `\.modelContext` read the
-/// same store that `PokedexStore` writes to in the background.
+/// App entry point. Installs the composition root and its `ModelContainer`, the
+/// store `PokedexStore` writes to in the background.
 ///
-/// Xcode runs the app to host SwiftUI previews. There it shows nothing and
-/// builds nothing: no on-disk store, no first-launch Pokédex download, no
-/// nearby-player search. Previews bring their own data (`PreviewSamples`).
+/// In SwiftUI previews it shows and builds nothing: no on-disk store, no
+/// first-launch Pokédex download, no nearby-player search. Previews bring their
+/// own data (`PreviewSamples`).
 @main
 struct PokedexUIApp: App {
     var body: some Scene {

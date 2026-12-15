@@ -20,7 +20,7 @@ final class PokemonDetailViewModel {
 
     /// Display-ready data for the focused pokemon.
     var pokemon: PokemonViewModel
-    /// Whether this species is a favorite, mirrored from SwiftData.
+    /// Whether this species is a favorite, as stored.
     var isFavorite: Bool
     /// Front sprite image once loaded, otherwise `nil`.
     var sprite: Image?

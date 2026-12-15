@@ -20,8 +20,7 @@ struct ViewModelFactory: Sendable {
 /// The stores and helpers the factory's files share, in one place. For the
 /// factory only: views ask for view models, never for these.
 extension ViewModelFactory {
-    /// The UI reads through the container's main context; the app installs
-    /// the same container in the scene, so it's the views' `modelContext`.
+    /// The container's main context, the one the views read through.
     @MainActor
     var modelContext: ModelContext { container.modelContainer.mainContext }
 

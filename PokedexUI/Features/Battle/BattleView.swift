@@ -7,16 +7,14 @@ import PokeBattleKit
 /// Shared by single-player (`BattleViewModel`, AI opponent) and multiplayer
 /// (`MultiplayerBattleViewModel`, remote peer): both conform to
 /// `BattleViewModelProtocol`, so this view renders the view model's
-/// `BattleStage` (state, log, animator cues) and forwards move taps and
-/// items picked from the bag. A battle that supports a rematch passes
-/// `rematch` too; a battle with an after-battle passes `conclusion`: once
-/// it's over, a win, a draw or a catch moves on to the results by itself,
-/// and a loss offers Back.
+/// `BattleStage` (state, log, animator cues) and forwards move taps and items
+/// picked from the bag. A battle that supports a rematch passes `rematch` too;
+/// a battle with an after-battle passes `conclusion`: once it's over, a win, a
+/// draw or a catch moves on to the results by itself, and a loss offers Back.
 ///
-/// High-frequency animator reads are pushed down into `BattleArena`,
-/// `ThrownItemLayer` and the battle haptics (`battleFeedback`), each in
-/// `Subviews/`, so this body only re-evaluates for turn-level changes
-/// (state, log, winner, resolving flag).
+/// The animations live in `BattleArena`, `ThrownItemLayer` and the battle
+/// haptics (`battleFeedback`), each in `Subviews/`, so this screen only redraws
+/// for turn-level changes (state, log, winner, resolving flag).
 struct BattleView<ViewModel: BattleViewModelProtocol>: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.viewModels) private var viewModels

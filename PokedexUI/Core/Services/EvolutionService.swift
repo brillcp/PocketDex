@@ -19,10 +19,9 @@ protocol EvolutionPrefetching: Sendable {
 /// `PokedexRepository` (which prefetches every chain on first launch).
 ///
 /// Lookup order: in-memory `cache` → stored payload in SwiftData → network.
-/// The actor serialises access to `cache`. Network responses are decoded
-/// off the actor (in `PokeAPIClient.fetch` or task-group children), and
-/// only Sendable `EvolutionChain` values and `Data` payloads cross to and
-/// from `PokedexStore`.
+/// Network responses are decoded off the actor (in `PokeAPIClient.fetch` or in
+/// parallel tasks), and only `EvolutionChain` values and `Data` payloads go to
+/// and from `PokedexStore`.
 actor EvolutionService {
     private let client: any PokeAPIFetching
     private let stores: PokedexStoreProvider

@@ -8,11 +8,10 @@ enum Favorites {
     static let icon = DesignKit.Icon.favorite
 }
 
-/// Starred species, pushed from the My team toolbar. A favorite is any
-/// species, owned or not: Mewtwo can be a favorite long before it's
-/// caught. The `@Query` keeps the grid live, so unstarring one in its
-/// pushed page removes its cell on return. Pushed rather than a sheet so
-/// the zoom into a species page works.
+/// Starred species, pushed from the My team toolbar. A favorite is any species,
+/// owned or not: Mewtwo can be a favorite long before it's caught. Unstarring
+/// one on its page removes its cell on return. Pushed rather than a sheet, so
+/// it can zoom into a species page.
 struct FavoritesView: View {
     @Namespace private var namespace
     @Query(filter: #Predicate<Pokemon> { $0.isFavorite }, sort: \.id)

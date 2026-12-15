@@ -3,20 +3,18 @@ import SwiftData
 
 /// Pokedex tab content with grid and toolbar.
 ///
-/// In compact width (iPhone, folded iPhone Duo) the grid pushes the detail
-/// view onto a single stack. In regular width (unfolded iPhone Duo, iPad,
-/// wide windows) the detail sits in a leading column and the grid in a
-/// trailing column. The layout follows the size class rather than the
-/// device, so it adapts live as the window resizes or the device folds.
+/// In compact width (iPhone, folded iPhone Duo) the grid pushes the detail view
+/// onto a single stack. In regular width (unfolded iPhone Duo, iPad, wide
+/// windows) the detail sits in a leading column and the grid in a trailing
+/// column. The layout follows the size class rather than the device, so it
+/// adapts live as the window resizes or the device folds.
 ///
-/// The regular layout is a plain `HStack` of two `NavigationStack`s rather
-/// than a `NavigationSplitView`, because the split view can only place its
-/// sidebar on the leading edge and the grid is meant to sit on the right.
-/// The open Pokémon lives in `path` (compact) or `selection` (regular), and
-/// is moved across whenever the size class changes.
+/// The regular layout is two navigation stacks side by side, so the grid can
+/// sit on the right. The open Pokémon lives in `path` (compact) or `selection`
+/// (regular), and is moved across whenever the size class changes.
 ///
-/// The grid size and the sort are kept between launches (`@AppStorage`):
-/// put on the view model when the grid appears, and saved as they change.
+/// The grid size and the sort are kept between launches: put on the view model
+/// when the grid appears, and saved as they change.
 struct PokedexContent: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("pokedex.grid") private var savedGrid: GridLayout = .three
@@ -143,10 +141,8 @@ private struct PokedexDetailColumn: View {
     }
 }
 
-/// Pokedex toolbar with grid toggle and sort menu.
-///
-/// Holds the view model in `@State` only to get `$viewModel` bindings for the
-/// sort picker; the parent passes the same long-lived reference each time.
+/// Pokedex toolbar with grid toggle and sort menu. Keeps the view model in
+/// `@State` only for the sort picker's bindings.
 private struct PokedexToolbar: ToolbarContent {
     @State var viewModel: PokedexViewModel
 

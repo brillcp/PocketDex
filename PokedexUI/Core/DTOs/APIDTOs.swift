@@ -130,9 +130,6 @@ struct ItemDetailDTO: Decodable, Sendable {
     let category: APIRef
     let effectEntries: [EffectEntry]
 
-    /// English effect texts. PokeAPI ships one entry per language, and a
-    /// SwiftData to-many relationship doesn't keep order, so only English is
-    /// persisted. Falls back to every entry if an item has no English text.
     /// What it costs to buy in Scarlet and Violet, or failing that in the
     /// latest game PokeAPI lists a price for; `nil` without one.
     var purchasePrice: Int? {
@@ -141,6 +138,9 @@ struct ItemDetailDTO: Decodable, Sendable {
         return current?.purchasePrice
     }
 
+    /// English effect texts. PokeAPI ships one entry per language; only
+    /// English is kept. Falls back to every entry if an item has no English
+    /// text.
     var englishEffects: [String] {
         let english = effectEntries.filter { $0.language.name == "en" }
         return (english.isEmpty ? effectEntries : english).map(\.shortEffect)
