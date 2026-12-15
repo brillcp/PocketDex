@@ -22,7 +22,6 @@ struct HPCard: View, Equatable {
                     .animation(DesignKit.Animation.Primitive.snappy, value: level)
                 if status != .none {
                     Chip(status.displayName, style: .custom(background: status.color.opacity(0.4), foreground: status.color))
-                        .environment(\.colorScheme, .dark)
                 }
             }
             Meter(value: Double(currentHP), total: Double(maxHP), tint: .hp(current: currentHP, max: maxHP)) {
