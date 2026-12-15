@@ -8,6 +8,7 @@ import SwiftUI
 /// cells) can derive a tint color from the same download.
 struct SpriteImage: View {
     @Environment(\.spriteLoader) private var spriteLoader
+
     @State private var image: Image?
 
     enum Style { case circle, plain }
