@@ -34,7 +34,6 @@ struct TeamMemberRow: View {
                     hp
                     experience
                     stats
-//                    moves
                 }
             }
         }

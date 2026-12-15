@@ -116,7 +116,7 @@ private struct MultiplayerDiscoveryView: View {
                                     }
                                     Text(peer.name)
                                     Spacer()
-                                    Image(systemName: "chevron.right")
+                                    Text(">")
                                         .foregroundStyle(.secondary)
                                 }
                                 .font(.pixel14)

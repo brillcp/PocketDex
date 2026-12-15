@@ -56,7 +56,7 @@ struct MyTeamView: View {
 private extension MyTeamView {
     /// A plain list rather than a stack, for the swipe to release.
     var list: some View {
-        List(viewModel.team, rowContent: row(for:))
+        List(viewModel.team, rowContent: row)
             .listStyle(.plain)
             .listRowSpacing(GridLayout.two.spacing)
             .scrollContentBackground(.hidden)
@@ -69,7 +69,14 @@ private extension MyTeamView {
         Button {
             viewModel.selected = member
         } label: {
-            TeamMemberRow(member: member)
+            HStack(spacing: DesignKit.Spacing.Primitive.s0) {
+                TeamMemberRow(member: member)
+                Spacer()
+                Text(">").foregroundStyle(.secondary)
+            }
+            .font(.pixel14)
+            .padding(.trailing)
+            .background(Color.cardBackground)
         }
         .buttonStyle(.plain)
         .listRowInsets(EdgeInsets())

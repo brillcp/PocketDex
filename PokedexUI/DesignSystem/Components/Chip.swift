@@ -35,6 +35,7 @@ struct Chip: View {
             .foregroundStyle(style.foreground)
             .background(style.background.opacity(0.7))
             .clipShape(RoundedRectangle.chip)
+            .environment(\.colorScheme, .dark)
     }
 }
 
