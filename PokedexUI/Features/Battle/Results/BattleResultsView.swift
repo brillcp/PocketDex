@@ -238,38 +238,3 @@ private extension BattleResultsView {
         }
     }
 }
-
-#if DEBUG
-#Preview("Level-up and evolution") {
-    NavigationStack {
-        BattleResultsView(viewModel: BattleResultsViewModel(
-            reward: PreviewSamples.reward(),
-            store: PreviewSamples.store,
-            catalog: PreviewSamples.catalog
-        ), onClose: {})
-    }
-    .modelContainer(PreviewSamples.container)
-}
-
-#Preview("Item drop") {
-    NavigationStack {
-        BattleResultsView(viewModel: BattleResultsViewModel(
-            reward: PreviewSamples.reward(levelUp: false, drop: "pecha-berry"),
-            store: PreviewSamples.store,
-            catalog: PreviewSamples.catalog
-        ), onClose: {})
-    }
-    .modelContainer(PreviewSamples.container)
-}
-
-#Preview("No level-up") {
-    NavigationStack {
-        BattleResultsView(viewModel: BattleResultsViewModel(
-            reward: PreviewSamples.reward(levelUp: false),
-            store: PreviewSamples.store,
-            catalog: PreviewSamples.catalog
-        ), onClose: {})
-    }
-    .modelContainer(PreviewSamples.container)
-}
-#endif

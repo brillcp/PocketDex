@@ -145,7 +145,6 @@
 		D5E00000000000000000A10C /* BattleResultsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10B /* BattleResultsViewModel.swift */; };
 		D5E00000000000000000A10E /* BattleResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10D /* BattleResultsView.swift */; };
 		D5E00000000000000000A110 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10F /* Meter.swift */; };
-		D5E00000000000000000A112 /* PreviewSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A111 /* PreviewSamples.swift */; };
 		D5E00000000000000000A114 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A113 /* FavoritesView.swift */; };
 		D5E00000000000000000A116 /* TeamMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A115 /* TeamMember.swift */; };
 		D5E00000000000000000A118 /* TeamMemberRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A117 /* TeamMemberRow.swift */; };
@@ -331,7 +330,6 @@
 		D5E00000000000000000A10B /* BattleResultsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsViewModel.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10D /* BattleResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsView.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10F /* Meter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meter.swift; sourceTree = "<group>"; };
-		D5E00000000000000000A111 /* PreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSamples.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A113 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A115 /* TeamMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamMember.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A117 /* TeamMemberRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamMemberRow.swift; sourceTree = "<group>"; };
@@ -595,7 +593,6 @@
 				D5E00000000000000000A143 /* ViewModelFactory+Battle.swift */,
 				D5E00000000000000000A141 /* ViewModelFactory+Team.swift */,
 				D5E00000000000000000A13F /* ViewModelFactory+Pokedex.swift */,
-				D5E00000000000000000A111 /* PreviewSamples.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -1073,7 +1070,6 @@
 				D5E00000000000000000A144 /* ViewModelFactory+Battle.swift in Sources */,
 				D5E00000000000000000A142 /* ViewModelFactory+Team.swift in Sources */,
 				D5E00000000000000000A140 /* ViewModelFactory+Pokedex.swift in Sources */,
-				D5E00000000000000000A112 /* PreviewSamples.swift in Sources */,
 				D5E0000000000000000000F1 /* BattleLogFeed.swift in Sources */,
 				D5E0000000000000000000E7 /* ShakeEffect.swift in Sources */,
 				D5E00000000000000000F5F6 /* MoveSelection.swift in Sources */,
