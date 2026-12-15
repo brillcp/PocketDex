@@ -8,11 +8,12 @@ enum Favorites {
     static let icon = DesignKit.Icon.favorite
 }
 
-/// Starred species, pushed from the My team toolbar. A favorite is any species,
-/// owned or not: Mewtwo can be a favorite long before it's caught. Unstarring
-/// one on its page removes its cell on return. Pushed rather than a sheet, so
-/// it can zoom into a species page.
+/// Starred species, a sheet opened from the My team toolbar. A favorite is any
+/// species, owned or not: Mewtwo can be a favorite long before it's caught.
+/// Tapping one zooms into its page inside the sheet, and unstarring it there
+/// removes its cell on return.
 struct FavoritesView: View {
+    @Environment(\.dismiss) private var dismiss
     @Namespace private var namespace
     @Query(filter: #Predicate<Pokemon> { $0.isFavorite }, sort: \.id)
     private var favorites: [Pokemon]
@@ -30,6 +31,11 @@ struct FavoritesView: View {
             }
         }
         .applyPokedexStyling(title: Favorites.title, navColor: .darkGrey)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(role: .cancel, action: dismiss.callAsFunction)
+            }
+        }
         .pokemonDetailDestination(item: $selectedPokemon, zoomIn: namespace)
     }
 }

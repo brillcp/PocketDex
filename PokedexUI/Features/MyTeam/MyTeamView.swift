@@ -14,6 +14,7 @@ struct MyTeamView: View {
     private var owned: [OwnedPokemon]
 
     @State private var showsBag = false
+    @State private var showsFavorites = false
 
     @State var viewModel: MyTeamViewModel
 
@@ -47,6 +48,11 @@ struct MyTeamView: View {
                         MyBagView()
                     }
                     .presentationDetents([.large])
+                }
+                .sheet(isPresented: $showsFavorites) {
+                    NavigationStack {
+                        FavoritesView()
+                    }
                 }
         }
     }
@@ -128,12 +134,8 @@ private extension MyTeamView {
     }
 
     var favorites: some View {
-        NavigationLink {
-            FavoritesView()
-        } label: {
-            Label(Favorites.title, systemImage: Favorites.icon)
-        }
-        .labelStyle(.iconOnly)
+        Button(Favorites.title, systemImage: Favorites.icon, action: showFavorites)
+            .labelStyle(.iconOnly)
     }
 
     var myBag: some View {
@@ -143,5 +145,9 @@ private extension MyTeamView {
 
     func showBag() {
         showsBag = true
+    }
+
+    func showFavorites() {
+        showsFavorites = true
     }
 }

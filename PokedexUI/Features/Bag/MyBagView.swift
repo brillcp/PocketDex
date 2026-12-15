@@ -6,7 +6,6 @@ import SwiftData
 /// money. The Market, for buying and selling, opens from here as a sheet. An
 /// item leaves the grid, animated, when its last one is sold.
 struct MyBagView: View {
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.viewModels) private var viewModels
     @Query(sort: \BagItem.itemName) private var bag: [BagItem]
@@ -29,7 +28,7 @@ struct MyBagView: View {
                     .font(.pixel14)
             }
         }
-        .applyPokedexStyling(title: MyBag.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
+        .applyPokedexStyling(title: MyBag.title, navColor: .darkGrey)
         .toolbar {
             WalletToolbarItem()
             ToolbarItem(placement: .topBarTrailing) {

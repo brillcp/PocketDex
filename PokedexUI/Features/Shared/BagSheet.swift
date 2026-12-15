@@ -10,7 +10,6 @@ import PokeBattleKit
 /// The sheet is as tall as its navigation bar and about three rows of the
 /// grid; more items scroll.
 struct BagSheet: View {
-    @Environment(\.colorScheme) private var colorScheme
     @Query(sort: \BagItem.itemName) private var savedBag: [BagItem]
     /// The navigation bar's height, measured from the grid's top inset.
     @State private var barHeight: CGFloat = 56
@@ -39,7 +38,7 @@ struct BagSheet: View {
             } action: { height in
                 barHeight = height
             }
-            .applyPokedexStyling(title: MyBag.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
+            .applyPokedexStyling(title: MyBag.title, navColor: .darkGrey)
             .toolbar {
                 if let onOpenMarket {
                     ToolbarItem(placement: .topBarTrailing) {

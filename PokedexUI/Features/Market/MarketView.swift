@@ -5,7 +5,6 @@ import SwiftUI
 /// many (`MarketQuantitySheet`). A sheet, opened from "My bag" and from
 /// the Items tab.
 struct MarketView: View {
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
 
     @State var viewModel: MarketViewModel
@@ -36,7 +35,7 @@ struct MarketView: View {
                     .font(.pixel14)
             }
         }
-        .applyPokedexStyling(title: Market.title, navColor: colorScheme == .light ? .pokedexRed : .darkGrey)
+        .applyPokedexStyling(title: Market.title, navColor: .darkGrey)
         .toolbar {
             WalletToolbarItem()
             ToolbarSpacer(.fixed, placement: .topBarTrailing)

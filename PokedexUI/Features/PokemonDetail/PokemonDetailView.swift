@@ -141,10 +141,6 @@ private extension PokemonDetailView {
                     onSelectType: { selectedType = $0 }
                 )
             }
-            DetailSection(title: "detail.section.movesAbilities") {
-                DetailRow(subtitle: pokemon.moves, axis: .vertical)
-                DetailRow(subtitle: pokemon.abilities, axis: .vertical)
-            }
             DetailSection(title: "detail.section.stats") {
                 ForEach(pokemon.stats) { stat in
                     DetailRowStat(
@@ -158,6 +154,10 @@ private extension PokemonDetailView {
                     Spacer()
                     Text(verbatim: pokemon.baseStatTotal.pixelFormatted)
                 }
+            }
+            DetailSection(title: "detail.section.movesAbilities") {
+                DetailRow(subtitle: pokemon.moves, axis: .vertical)
+                DetailRow(subtitle: pokemon.abilities, axis: .vertical)
             }
 
             if viewModel.evolutionStages.count > 1 {
