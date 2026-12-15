@@ -9,13 +9,28 @@
 
 # PocketDex+
 
-PocketDex+ is a SwiftUI app built on top of the [PokeAPI](https://pokeapi.co), with a working turn-based Pokemon battle mode against a **simulation-tested rule-based AI** and **local multiplayer** over MultipeerConnectivity. Browse the dex, dig into a pokemon, pick a fight against AI or a friend nearby.
+PocketDex+ is a SwiftUI app built on top of the [PokeAPI](https://pokeapi.co), with a working turn-based Pokemon battle mode against a **simulation-tested rule-based AI**, a **catch-and-train progression** loop, and **local multiplayer** over MultipeerConnectivity. Pick a starter, meet wild Pokémon, catch them and level up your team, spend your prize money in the Market, browse the whole dex, or battle a friend nearby.
 
 If you're a senior iOS engineer looking for a worked example of modern SwiftUI patterns (**Swift 6 strict concurrency**, actors, `@Observable`, SwiftData with a background `@ModelActor`, a rule-based battle AI checked by whole-Pokédex simulation, MultipeerConnectivity), or someone earlier in their iOS journey trying to see how these pieces fit together in a real app, hopefully there's something here for you. Every feature is small enough to read end-to-end, and the code is commented to explain *why* things are built the way they are: data flow, threading choices, and the non-obvious decisions.
 
 Built by [Viktor Gidlöf](https://viktorgidlof.com). Contributions are welcome, see [CONTRIBUTING](CONTRIBUTING.md).
 
 <img height="800" alt="Pokedex+" src="https://github.com/user-attachments/assets/c9f1df1d-bca8-40db-b57a-0059c7429c65" />
+
+---
+
+# How the game works 🕹
+
+- **Starter**: the first time the app opens, once the Pokédex has loaded, you pick Bulbasaur, Charmander or Squirtle. You also get $3,000, five Poké Balls and three Potions (`StartingKit`).
+- **Discover**: the whole Pokédex, always browsable, whether you've caught a Pokémon or not. Species you've caught carry a badge (dimmed once released). The grid size and sort are remembered between launches.
+- **Wild battles**: "Battle" on any Pokémon's page meets it in the wild, at a level in its species' natural range. You send out one of your own Pokémon with the four moves it carries. See [Battle System](#battle-system-).
+- **Catching**: throw a ball from your bag in a wild battle. The catch chance follows the games' formula (PokeBattleKit's `CatchCalculator`), with the balls' own bonuses: Great, Ultra and Master Balls, and Quick, Timer, Net, Nest, Dusk and Repeat Balls when their condition holds. A caught Pokémon joins My team.
+- **My team**: every Pokémon you own, strongest first. A Pokémon's page lists every move it has learned, where you pick the four it carries, and is where you heal it or use an item on it ([HP between battles](#hp-between-battles)). You can release any Pokémon but the last one. Favorites and My bag open from the toolbar.
+- **My bag**: the items you carry into every battle. Each side may use up to three items per battle, and each item you use, a thrown ball included, leaves the bag.
+- **Progression**: wins, catches and draws give experience; Pokémon level up, learn moves and can evolve, and wins pay prize money and can drop items ([After a battle](#after-a-battle), [Money and the shop](#money-and-the-shop)).
+- **Items**: PokeAPI's item catalogue by category. The Market, for buying and selling, opens from here, from My bag and from the bag in a wild battle.
+- **Gym**: Versus with a nearby player, each with their own Pokémon at level 50 ([Local Multiplayer](#local-multiplayer-)).
+- **Search**: find any Pokémon by name, type, ability or habitat.
 
 ---
 
@@ -209,7 +224,7 @@ Six top-level `@Model` types, each deduped on a unique key. Nested rows (stats, 
 - `Wallet`: the player's money, one row
 - `OwnedPokemon` (UUID-unique): a Pokémon the player owns, their starter or a catch: its species (by Pokédex id), level, experience, learned moves and the up to four it carries. Kept apart from the Pokédex rows so it survives a re-import
 
-The Pokédex's `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; after import the app only writes the favorite and caught flags on them, through `SpeciesStore`. `BagItem`, `Wallet` and `OwnedPokemon` are the player's own data, written through `BagStore` (bag and wallet) and `OwnedPokemonStore`. The Pokédex's species are read through `SpeciesStore`, and the items and their PokeAPI prices (from its per-game `prices`, saved on `ItemDetail`) through `ItemStore`. Each store is used through small protocols (`BagStoring`, `WalletStoring`, `SpeciesLookup`, `FavoritesStoring`, `OwnedPokemonStoring`, `ItemCategoryReading`, `ItemPricing`), so a screen gets only the part it uses. `ViewModelFactory` is the only place that builds a store; view models never touch a `ModelContext`.
+The Pokédex's `@Model` classes are persistence-only: they're built from DTOs by `PokedexStore` and never decoded from JSON directly. The UI reads them through the main `ModelContext` or `@Query`; after import the app only writes the favorite and caught flags on them, through `SpeciesStore`. `BagItem`, `Wallet` and `OwnedPokemon` are the player's own data, written through `BagStore` (bag and wallet) and `OwnedPokemonStore`. The Pokédex's species are read through `SpeciesStore`, and the item catalogue through `ItemStore`. Each store is used through small protocols (`BagStoring`, `WalletStoring`, `SpeciesLookup`, `FavoritesStoring`, `OwnedPokemonStoring`, `ItemCategoryReading`), so a screen gets only the part it uses. `ViewModelFactory` is the only place that builds a store; view models never touch a `ModelContext`.
 
 Move and type effectiveness data are fetched by the app's own `PokeAPIClient` and turned into PokeBattleKit's `Move`s and `TypeChart` by `PokeAPIBattleCatalog`, which caches them as JSON files on disk via `BattleCatalogCache`. Pokemon data is immutable, so full hydration runs once and is cached forever.
 
@@ -415,7 +430,7 @@ The first launch downloads everything once; every later launch reads from SwiftD
 | `PokeBattleKit` | Type chart (18 type damage relations) + full move catalogue | App launch via `BattleCatalog.load()` (retried by the loadout screen if it failed) |
 | `PokedexRepository` | `/pokemon?limit=1150` index, then every detail + species in parallel | First launch, with a progress overlay |
 | `EvolutionService` | Every evolution chain referenced by the species | First launch (prefetch), then cache-first on detail screens |
-| `PokedexRepository` | Full item catalogue with prices, grouped by category | At launch, alongside the battle catalogue (My bag shows the items' pictures), or on the first Items tab visit if that comes first; both share one import |
+| `PokedexRepository` | Full item catalogue, grouped by category | At launch, alongside the battle catalogue (My bag shows the items' pictures), or on the first Items tab visit if that comes first; both share one import |
 
 Decoding happens in parallel off the main thread, the import runs on the background `PokedexStore`, and the main thread only receives whole-percent progress updates. Sprites are fetched, decoded, and color-analyzed concurrently as grid cells appear; dominant colors are cached in-process by pokemon id.
 
