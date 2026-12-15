@@ -203,7 +203,7 @@ private extension BattleLoadoutView {
             Text(fromName)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "arrow.forward")
+            Image(systemName: DesignKit.Icon.attacks)
                 .font(.pixel9)
                 .foregroundStyle(.secondary)
             Text(toName)
@@ -217,7 +217,7 @@ private extension BattleLoadoutView {
     // MARK: - Bottom bar
 
     var startButton: some View {
-        PrimaryCapsuleButton(icon: "bolt.fill", title: "loadout.start", action: startBattle)
+        PrimaryCapsuleButton(icon: DesignKit.Icon.battle, title: "loadout.start", action: startBattle)
             .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
             .padding(.bottom, DesignKit.Spacing.Primitive.s8)
     }

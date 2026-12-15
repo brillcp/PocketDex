@@ -162,7 +162,7 @@ private extension StarterPickView {
     }
 
     func continueButton() -> some View {
-        PrimaryCapsuleButton(icon: "arrow.right", title: "starter.continue", action: viewModel.confirm)
+        PrimaryCapsuleButton(icon: DesignKit.Icon.next, title: "starter.continue", action: viewModel.confirm)
             .padding(.horizontal, DesignKit.Spacing.Primitive.s32)
             .padding(.bottom, DesignKit.Spacing.Primitive.s8)
     }

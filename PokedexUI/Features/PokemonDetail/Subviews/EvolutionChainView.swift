@@ -48,7 +48,7 @@ private extension EvolutionChainView {
 
     func arrow(for detail: EvolutionDetail?) -> some View {
         VStack(spacing: DesignKit.Spacing.Primitive.s2) {
-            Image(systemName: "arrow.right")
+            Image(systemName: DesignKit.Icon.evolvesInto)
                 .font(.pixel12)
             if let label = detail?.triggerLabel {
                 Text(label)

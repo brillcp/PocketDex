@@ -56,7 +56,7 @@ private extension MovePickerGrid {
                 }
                 Spacer()
                 if !moveSelection.recommendedNames.isEmpty, !moveSelection.isRecommended {
-                    Button("loadout.reset", systemImage: "arrow.counterclockwise") {
+                    Button("loadout.reset", systemImage: DesignKit.Icon.reset) {
                         withAnimation(DesignKit.Animation.Primitive.snappy25) { moveSelection.resetToRecommended() }
                     }
                 }

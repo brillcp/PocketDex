@@ -84,7 +84,7 @@ private struct MultiplayerDiscoveryView: View {
                         PixelSpinner(text: "multiplayer.connecting")
                             .frame(maxWidth: .infinity)
                     } else {
-                        Image(systemName: "iphone.gen3.radiowaves.left.and.right")
+                        Image(systemName: DesignKit.Icon.nearbyDevice)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
                             .frame(width: DesignKit.Spacing.Primitive.s24, height: DesignKit.Spacing.Primitive.s24)
@@ -98,7 +98,7 @@ private struct MultiplayerDiscoveryView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
-                        Label("multiplayer.nearbyTrainers", systemImage: "antenna.radiowaves.left.and.right")
+                        Label("multiplayer.nearbyTrainers", systemImage: DesignKit.Icon.nearbyTrainers)
                             .font(.pixel12)
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
@@ -111,7 +111,7 @@ private struct MultiplayerDiscoveryView: View {
                                     if isInvited {
                                         PixelSpinner()
                                     } else {
-                                        Image(systemName: "person.fill")
+                                        Image(systemName: DesignKit.Icon.trainer)
                                             .frame(width: DesignKit.Spacing.Primitive.s24, height: DesignKit.Spacing.Primitive.s24)
                                     }
                                     Text(peer.name)
@@ -231,7 +231,7 @@ private extension MultiplayerMovePickerView {
         let sel = viewModel.handshake.selection
         let ready = viewModel.handshake.selectedPokemon != nil && sel.isFull
         return PrimaryCapsuleButton(
-            icon: "bolt.fill",
+            icon: DesignKit.Icon.battle,
             title: "multiplayer.ready",
             loadingTitle: "battleLog.waitingForOpponent",
             isEnabled: ready,

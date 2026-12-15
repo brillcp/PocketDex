@@ -66,7 +66,7 @@ private struct QuantityStepper: View {
     var body: some View {
         HStack(spacing: DesignKit.Spacing.Primitive.s16) {
             Button(action: decrease) {
-                roundIcon("minus")
+                roundIcon(DesignKit.Icon.decrease)
             }
             .disabled(value <= range.lowerBound)
             .opacity(value > range.lowerBound ? 1 : Opacity.disabled)
@@ -80,7 +80,7 @@ private struct QuantityStepper: View {
                 .animation(DesignKit.Animation.Primitive.easeInOut20, value: value)
 
             Button(action: increase) {
-                roundIcon("plus")
+                roundIcon(DesignKit.Icon.increase)
             }
             .disabled(value >= range.upperBound)
             .opacity(value < range.upperBound ? 1 : Opacity.disabled)

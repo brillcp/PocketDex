@@ -24,7 +24,7 @@ struct MoveCell: View, Equatable {
     var body: some View {
         HStack(spacing: DesignKit.Spacing.Primitive.s12) {
             if case .loadout(let selected) = mode, selected {
-                Image(systemName: "checkmark.circle.fill")
+                Image(systemName: DesignKit.Icon.selected)
                     .resizable()
                     .foregroundStyle(.white)
                     .frame(width: DesignKit.Spacing.Primitive.s16, height: DesignKit.Spacing.Primitive.s16)

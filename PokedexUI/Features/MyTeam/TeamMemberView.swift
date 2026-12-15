@@ -25,7 +25,7 @@ struct TeamMemberView: View {
             VStack(spacing: DesignKit.Spacing.Primitive.s16) {
                 TeamMemberRow(member: viewModel.member, itemFlashTick: itemFlashTick)
                 HStack(spacing: DesignKit.Spacing.Primitive.s12) {
-                    SecondaryCapsuleButton(icon: "cross.case.fill", title: healTitle, color: .white, isEnabled: canHeal, fillsWidth: true, action: heal)
+                    SecondaryCapsuleButton(icon: DesignKit.Icon.heal, title: healTitle, color: .white, isEnabled: canHeal, fillsWidth: true, action: heal)
                         .opacity(canHeal ? 1 : Opacity.disabled)
                         .overlay(alignment: .top) {
                             FloatingValuePopups(popups: feePopups.popups)
@@ -58,7 +58,7 @@ struct TeamMemberView: View {
 // MARK: - Private
 private extension TeamMemberView {
     var pokedexEntry: some View {
-        Button("teamMember.pokedexEntry", systemImage: "book.closed.fill", action: showSpecies)
+        Button("teamMember.pokedexEntry", systemImage: DesignKit.Icon.dexEntry, action: showSpecies)
             .labelStyle(.iconOnly)
     }
 

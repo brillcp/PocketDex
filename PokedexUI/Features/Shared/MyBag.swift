@@ -4,5 +4,5 @@ import SwiftUI
 /// buy buttons, the bag screen and sheets, and the battle's bag.
 enum MyBag {
     static var title: LocalizedStringKey { "myBag.title" }
-    static let icon = "bag.fill"
+    static let icon = DesignKit.Icon.bag
 }

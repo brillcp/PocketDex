@@ -110,7 +110,7 @@ private extension MyTeamView {
 
     /// Asks to confirm first, so a full swipe doesn't release at once.
     func releaseButton(for member: TeamMember, role: ButtonRole? = nil) -> some View {
-        Button("myTeam.release", systemImage: "arrow.up.forward.circle", role: role) {
+        Button("myTeam.release", systemImage: DesignKit.Icon.release, role: role) {
             viewModel.askToRelease(member)
         }
     }

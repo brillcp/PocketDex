@@ -19,6 +19,7 @@
 		D5164F732E22702000E3EC8D /* ItemDetailRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5164F722E22702000E3EC8D /* ItemDetailRowView.swift */; };
 		D51DA2572E3409E900028782 /* GridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D51DA2562E3409E900028782 /* GridLayout.swift */; };
 		D53B84B2307FE69C00C51FC7 /* Spacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D53B84B1307FE69C00C51FC7 /* Spacing.swift */; };
+		D5E00000000000000000A171 /* Icon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A170 /* Icon.swift */; };
 		D545C2F42E242F5E007F1BBA /* ItemDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D545C2F32E242F5E007F1BBA /* ItemDetailViewModel.swift */; };
 		D54F5AA22E1D9FF800411759 /* PokemonViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54F5AA12E1D9FF800411759 /* PokemonViewModel.swift */; };
 		D54F5AF22E1DA61400411759 /* PokedexViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54F5AF12E1DA61400411759 /* PokedexViewModel.swift */; };
@@ -204,6 +205,7 @@
 		D5164F722E22702000E3EC8D /* ItemDetailRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailRowView.swift; sourceTree = "<group>"; };
 		D51DA2562E3409E900028782 /* GridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridLayout.swift; sourceTree = "<group>"; };
 		D53B84B1307FE69C00C51FC7 /* Spacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spacing.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A170 /* Icon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icon.swift; sourceTree = "<group>"; };
 		D545C2F32E242F5E007F1BBA /* ItemDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailViewModel.swift; sourceTree = "<group>"; };
 		D54F5AA12E1D9FF800411759 /* PokemonViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokemonViewModel.swift; sourceTree = "<group>"; };
 		D54F5AF12E1DA61400411759 /* PokedexViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokedexViewModel.swift; sourceTree = "<group>"; };
@@ -734,6 +736,7 @@
 				D58F8D982E3970F300BB9A45 /* SortType.swift */,
 				D5D503082E39305500AC4BC5 /* Tabs.swift */,
 				D53B84B1307FE69C00C51FC7 /* Spacing.swift */,
+				D5E00000000000000000A170 /* Icon.swift */,
 				D5942DCA3082135600AC6A0B /* Animation.swift */,
 				D58900B3308247FC00C96B56 /* Localization.swift */,
 			);
@@ -1001,6 +1004,7 @@
 				D5BA130A2E70000000000303 /* BattleLoadoutView.swift in Sources */,
 				D5BA130E2E70000000000307 /* BattleLaunch.swift in Sources */,
 				D53B84B2307FE69C00C51FC7 /* Spacing.swift in Sources */,
+				D5E00000000000000000A171 /* Icon.swift in Sources */,
 				D5BA12082E70000000000048 /* BattleView.swift in Sources */,
 				D5BA120A2E7000000000004A /* FighterPickerView.swift in Sources */,
 				D56F11172FC310000002A450 /* PokemonSpriteCard.swift in Sources */,

@@ -5,7 +5,7 @@ import SwiftData
 /// screen and the star on a species page.
 enum Favorites {
     static var title: LocalizedStringKey { "favorites.title" }
-    static let icon = "star.fill"
+    static let icon = DesignKit.Icon.favorite
 }
 
 /// Starred species, pushed from the My team toolbar. A favorite is any

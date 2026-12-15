@@ -30,8 +30,8 @@ enum SortDirection: String, Hashable {
 
     var systemImage: String {
         switch self {
-        case .ascending: "arrow.up"
-        case .descending: "arrow.down"
+        case .ascending: DesignKit.Icon.ascending
+        case .descending: DesignKit.Icon.descending
         }
     }
 }
@@ -64,17 +64,17 @@ extension SortType {
 
     var systemImage: String {
         switch self {
-        case .number: "number"
-        case .name: "textformat"
-        case .height: "arrow.up.and.down"
-        case .weight: "scalemass.fill"
-        case .catchRate: "circle.dotted.and.circle"
+        case .number: DesignKit.Icon.number
+        case .name: DesignKit.Icon.name
+        case .height: DesignKit.Icon.height
+        case .weight: DesignKit.Icon.weight
+        case .catchRate: DesignKit.Icon.catchRate
         case .stat(let stat):
             switch stat {
-            case .hp: "heart.fill"
-            case .attack: "bolt.fill"
-            case .defense: "shield.fill"
-            case .speed: "speedometer"
+            case .hp: DesignKit.Icon.hp
+            case .attack: DesignKit.Icon.attack
+            case .defense: DesignKit.Icon.defense
+            case .speed: DesignKit.Icon.speed
             }
         }
     }

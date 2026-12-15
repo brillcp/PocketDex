@@ -4,5 +4,5 @@ import SwiftUI
 /// "My bag" and the Items tab) and its screen.
 enum Market {
     static var title: LocalizedStringKey { "market.title" }
-    static let icon = "storefront.fill"
+    static let icon = DesignKit.Icon.market
 }

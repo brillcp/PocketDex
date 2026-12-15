@@ -99,7 +99,7 @@ private struct SuggestedTermsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
-            SearchSectionHeader(title: "search.section.tryTerms", systemImage: "magnifyingglass")
+            SearchSectionHeader(title: "search.section.tryTerms", systemImage: DesignKit.Icon.search)
             FlowLayout(spacing: DesignKit.Spacing.Primitive.s6) {
                 ForEach(terms, id: \.self) { term in
                     Button {
@@ -125,7 +125,7 @@ private struct SuggestedPokemonSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
-            SearchSectionHeader(title: "search.section.suggested", systemImage: "sparkles.2")
+            SearchSectionHeader(title: "search.section.suggested", systemImage: DesignKit.Icon.suggested)
                 .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
             LazyVGrid(columns: GridLayout.two.layout, spacing: GridLayout.two.spacing) {
                 if pokemon.isEmpty {
@@ -160,10 +160,10 @@ private struct RecentSearchesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
             HStack {
-                SearchSectionHeader(title: "search.section.recent", systemImage: "clock.arrow.circlepath")
+                SearchSectionHeader(title: "search.section.recent", systemImage: DesignKit.Icon.recent)
                 Spacer()
                 Button(action: onClear) {
-                    Image(systemName: "trash.fill")
+                    Image(systemName: DesignKit.Icon.delete)
                         .font(.pixel16)
                         .foregroundStyle(Color.pokedexRed)
                 }
@@ -175,7 +175,7 @@ private struct RecentSearchesSection: View {
                         onSelect(term)
                     } label: {
                         HStack {
-                            Label(term, systemImage: "magnifyingglass")
+                            Label(term, systemImage: DesignKit.Icon.search)
                                 .foregroundStyle(.white)
                             Spacer()
                         }

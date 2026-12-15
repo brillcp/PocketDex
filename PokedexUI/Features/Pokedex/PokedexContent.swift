@@ -135,7 +135,7 @@ private struct PokedexDetailColumn: View {
             if let selection {
                 PokemonDetailScreen(pokemon: selection)
             } else {
-                ContentUnavailableView("pokedex.nothingSelected", systemImage: "square.grid.3x3.fill")
+                ContentUnavailableView("pokedex.nothingSelected", systemImage: DesignKit.Icon.gridThree)
                     .font(.pixel14)
                     .applyPokedexStyling(title: "", navColor: .pokedexRed)
             }
@@ -179,7 +179,7 @@ private struct PokedexToolbar: ToolbarContent {
                 Text("pokedex.toolbar.sortBy")
             }
         } label: {
-            Image(systemName: "arrow.up.and.down.text.horizontal")
+            Image(systemName: DesignKit.Icon.sort)
         }
     }
 }

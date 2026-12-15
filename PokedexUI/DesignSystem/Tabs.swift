@@ -18,10 +18,10 @@ extension Tabs {
     var icon: String {
         switch self {
             case .pokedex: GridLayout.three.icon
-            case .myTeam: "person.2.fill"
-            case .items: "xmark.triangle.circle.square.fill"
-            case .battle: "bolt.shield.fill"
-            case .search: "magnifyingglass"
+            case .myTeam: DesignKit.Icon.team
+            case .items: DesignKit.Icon.items
+            case .battle: DesignKit.Icon.gym
+            case .search: DesignKit.Icon.search
         }
     }
 }

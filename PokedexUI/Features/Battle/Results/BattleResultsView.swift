@@ -202,13 +202,13 @@ private extension BattleResultsView {
                         .lineSpacing(DesignKit.Spacing.Primitive.s12)
                         .multilineTextAlignment(.center)
                     HStack(spacing: DesignKit.Spacing.Primitive.s12) {
-                        SecondaryCapsuleButton(icon: "xmark", title: "results.notNow", color: .white, action: declineEvolution)
-                        PrimaryCapsuleButton(icon: "sparkles", title: "results.evolve", action: evolve)
+                        SecondaryCapsuleButton(icon: DesignKit.Icon.decline, title: "results.notNow", color: .white, action: declineEvolution)
+                        PrimaryCapsuleButton(icon: DesignKit.Icon.evolve, title: "results.evolve", action: evolve)
                     }
                     .transition(DesignKit.Animation.Transition.riseIn)
                 }
             } else if !isEvolving {
-                SecondaryCapsuleButton(icon: "checkmark", title: "results.done", color: .white, action: onClose)
+                SecondaryCapsuleButton(icon: DesignKit.Icon.done, title: "results.done", color: .white, action: onClose)
                     .transition(DesignKit.Animation.Transition.riseIn)
             }
         }

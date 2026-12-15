@@ -76,7 +76,7 @@ struct PokemonDetailView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: viewModel.toggleFavorite) {
-                    Image(systemName: viewModel.isFavorite ? "star.fill" : "star")
+                    Image(systemName: viewModel.isFavorite ? DesignKit.Icon.favorite : DesignKit.Icon.notFavorite)
                         .foregroundStyle(textColor)
                         .contentTransition(.symbolEffect(.replace))
                 }
@@ -184,12 +184,12 @@ private extension PokemonDetailView {
     func actionButtons(pokemon: PokemonViewModel) -> some View {
         HStack {
             if pokemon.latestCry != nil {
-                DetailButton(icon: "speaker.wave.3.fill") {
+                DetailButton(icon: DesignKit.Icon.playCry) {
                     Task { await viewModel.playCry() }
                 }
             }
             Spacer()
-            SecondaryCapsuleButton(icon: "bolt.fill", title: "detail.battle", color: textColor) {
+            SecondaryCapsuleButton(icon: DesignKit.Icon.battle, title: "detail.battle", color: textColor) {
                 showFighterPicker = true
             }
         }

@@ -18,18 +18,18 @@ extension GridLayout {
 
     var icon: String {
         switch self {
-            case .two: "square.grid.2x2.fill"
-            case .three: "square.grid.3x3.fill"
-            case .four: "square.grid.4x3.fill"
+            case .two: DesignKit.Icon.gridTwo
+            case .three: DesignKit.Icon.gridThree
+            case .four: DesignKit.Icon.gridFour
         }
     }
 
     /// Icon for the layout `toggle()` switches to (toolbar button image).
     var otherIcon: String {
         switch self {
-            case .two: "square.grid.3x3.fill"
-            case .three: "square.grid.4x3.fill"
-            case .four: "square.grid.3x3.fill"
+            case .two: DesignKit.Icon.gridThree
+            case .three: DesignKit.Icon.gridFour
+            case .four: DesignKit.Icon.gridThree
         }
     }
 }

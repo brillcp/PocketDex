@@ -8,7 +8,7 @@ struct LoadFailedView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(title, systemImage: "wifi.exclamationmark")
+            Label(title, systemImage: DesignKit.Icon.loadFailed)
                 .font(.pixel14)
         } description: {
             Text("loadFailed.description")
