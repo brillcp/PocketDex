@@ -40,7 +40,8 @@ struct BattleResultsView: View {
                 foundItem
                 newMoves
             }
-            .padding(DesignKit.Spacing.Primitive.s16)
+            .padding(.horizontal, DesignKit.Spacing.Primitive.s16)
+            .padding(.bottom, DesignKit.Spacing.Primitive.s24)
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
@@ -53,7 +54,7 @@ struct BattleResultsView: View {
         .task(playRewards)
         .onChange(of: viewModel.phase, revealEvolutionMoves)
         .sensoryFeedback(.selection, trigger: sequence.experiencePopups.shownCount)
-        .sensoryFeedback(.selection, trigger: sequence.levelPopups.shownCount)
+        .sensoryFeedback(.success, trigger: sequence.levelPopups.shownCount)
         .sensoryFeedback(.selection, trigger: sequence.moneyPopups.shownCount)
         .sensoryFeedback(.selection, trigger: sequence.hasShownDrop)
         .sensoryFeedback(.success, trigger: viewModel.phase) { _, new in new == .evolved }
