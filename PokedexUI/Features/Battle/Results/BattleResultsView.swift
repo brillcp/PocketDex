@@ -31,9 +31,12 @@ struct BattleResultsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: DesignKit.Spacing.Primitive.s24) {
-                sprite
-                headline
+                VStack(spacing: DesignKit.Spacing.Primitive.s0) {
+                    sprite
+                    headline
+                }
                 experience
+                moneyView
                 foundItem
                 newMoves
             }
@@ -41,8 +44,9 @@ struct BattleResultsView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
         .safeAreaBar(edge: .bottom, content: bottomBar)
-        .applyPokedexStyling(title: "results.title", navColor: .darkGrey)
+        .applyPokedexStyling(title: "", navColor: .darkGrey)
         .foregroundStyle(.white)
         .navigationBarBackButtonHidden()
         .toolbarVisibility(.hidden, for: .tabBar)
@@ -81,10 +85,25 @@ private extension BattleResultsView {
     }
 
     @ViewBuilder
+    var moneyView: some View {
+        if reward.money > 0 {
+            ResultsSection(title: "results.wallet") {
+                MoneyBadge(money: sequence.balance(from: money))
+                    .overlay(alignment: .top) {
+                        FloatingValuePopups(popups: sequence.moneyPopups.popups)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(DesignKit.Spacing.Primitive.s16)
+                    .background(Color.cardBackground)
+            }
+        }
+    }
+
+    @ViewBuilder
     var headline: some View {
         switch viewModel.phase {
         case .summary:
-            VStack(spacing: DesignKit.Spacing.Primitive.s12) {
+            HStack(spacing: DesignKit.Spacing.Primitive.s12) {
                 Text(name).font(.pixel16)
                 Text("battle.level \(sequence.shownLevel)")
                     .font(.pixel12)
@@ -110,28 +129,17 @@ private extension BattleResultsView {
         VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s16) {
             HStack {
                 Text("teamMember.xp \(sequence.shownGained.pixelFormatted) \(sequence.shownNeeded.pixelFormatted)")
+                    .font(.pixel16)
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(sequence.shownGained)))
                     .animation(DesignKit.Animation.Primitive.easeInOut20, value: sequence.shownGained)
                     .overlay(alignment: .top) {
                         FloatingValuePopups(popups: sequence.experiencePopups.popups)
                     }
-                Spacer()
-                if sequence.shownLevel > reward.before.level {
-                    Chip("results.grewTo \(sequence.shownLevel)", style: .success)
-                        .contentTransition(.numericText(value: Double(sequence.shownLevel)))
-                        .transition(.blurReplace)
-                }
             }
             .font(.pixel12)
             Meter(value: sequence.barFraction, total: 1, tint: .cyan) {
                 Text("results.toNextLevel \(reward.after.experienceToNextLevel.pixelFormatted)")
-            }
-            if reward.money > 0 {
-                MoneyBadge(money: sequence.balance(from: money))
-                    .overlay(alignment: .top) {
-                        FloatingValuePopups(popups: sequence.moneyPopups.popups)
-                    }
             }
         }
         .padding(DesignKit.Spacing.Primitive.s16)
@@ -144,16 +152,17 @@ private extension BattleResultsView {
     @ViewBuilder
     var foundItem: some View {
         if let drop = reward.drop, sequence.hasShownDrop {
-            HStack(spacing: DesignKit.Spacing.Primitive.s16) {
-                ItemImage(itemName: drop)
-                    .frame(width: DesignKit.Spacing.Primitive.s32, height: DesignKit.Spacing.Primitive.s32)
-                Text("results.foundItem \(drop.pretty)")
-                    .font(.pixel12)
-                Spacer()
+            ResultsSection(title: "results.newItem") {
+                HStack(spacing: DesignKit.Spacing.Primitive.s16) {
+                    ItemImage(itemName: drop)
+                        .frame(width: DesignKit.Spacing.Primitive.s32, height: DesignKit.Spacing.Primitive.s32)
+                    Text(drop.pretty)
+                        .font(.pixel12)
+                    Spacer()
+                }
+                .padding(DesignKit.Spacing.Primitive.s16)
+                .background(Color.cardBackground)
             }
-            .padding(DesignKit.Spacing.Primitive.s16)
-            .background(Color.cardBackground)
-            .transition(DesignKit.Animation.Transition.riseIn)
         }
     }
 
@@ -163,12 +172,7 @@ private extension BattleResultsView {
     var newMoves: some View {
         let moves = viewModel.newMoves.prefix(sequence.shownMoveCount)
         if !moves.isEmpty {
-            VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
-                Text("results.newMoves")
-                    .font(.pixel12)
-                    .foregroundStyle(.secondary)
-                // A stack rather than a lazy grid, so each cell's
-                // transition plays as it's inserted.
+            ResultsSection(title: "results.newMoves") {
                 VStack(spacing: GridLayout.two.spacing) {
                     ForEach(moves, id: \.name) { move in
                         MoveCell(move: move, mode: .loadout(selected: false))
@@ -177,8 +181,6 @@ private extension BattleResultsView {
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .transition(DesignKit.Animation.Transition.riseIn)
         }
     }
 
@@ -202,7 +204,14 @@ private extension BattleResultsView {
                         .lineSpacing(DesignKit.Spacing.Primitive.s12)
                         .multilineTextAlignment(.center)
                     HStack(spacing: DesignKit.Spacing.Primitive.s12) {
-                        SecondaryCapsuleButton(icon: DesignKit.Icon.decline, title: "results.notNow", color: .white, action: declineEvolution)
+                        SecondaryCapsuleButton(
+                            icon: DesignKit.Icon.decline,
+                            title: "results.notNow",
+                            color: .white,
+                            fillsWidth: true,
+                            height: PrimaryCapsuleButton.height,
+                            action: declineEvolution
+                        )
                         PrimaryCapsuleButton(icon: DesignKit.Icon.evolve, title: "results.evolve", action: evolve)
                     }
                     .transition(DesignKit.Animation.Transition.riseIn)
@@ -236,5 +245,23 @@ private extension BattleResultsView {
         withAnimation(DesignKit.Animation.Primitive.bouncy35) {
             viewModel.declineEvolution()
         }
+    }
+}
+
+/// A part of the results under a small title: the wallet, a new item or
+/// the new moves. Rises in with its content.
+private struct ResultsSection<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
+            Text(title)
+                .font(.pixel12)
+                .foregroundStyle(.secondary)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .transition(DesignKit.Animation.Transition.riseIn)
     }
 }

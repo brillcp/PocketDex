@@ -215,12 +215,13 @@
 "results.evolved %@ %@" = "%1$@ evolved into %2$@!";
 "results.evolving %@" = "What? %@ is evolving!";
 "results.experienceGained" = "+%@ XP";
-"results.foundItem %@" = "Found %@!";
 "results.grewTo %lld" = "Grew to Lv.%lld";
+"results.newItem" = "New item";
 "results.newMoves" = "New moves";
 "results.notNow" = "Not now";
 "results.title" = "Results";
 "results.toNextLevel %@" = "%@ Exp. Points to the next level";
+"results.wallet" = "Wallet";
 
 /** Search **/
 "search.emptyHint" = "Search names, types, habitats or abilities";

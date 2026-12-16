@@ -4,6 +4,9 @@ import SwiftUI
 /// While `isLoading` it swaps the icon for a spinner, shows `loadingTitle`,
 /// and ignores taps.
 struct PrimaryCapsuleButton: View {
+    /// Its height, for a button lined up beside it.
+    static let height = DesignKit.Spacing.Primitive.s24 + 2 * DesignKit.Spacing.Primitive.s16
+
     let icon: String
     let title: LocalizedStringKey
     var loadingTitle: LocalizedStringKey = "button.thinking"
@@ -51,6 +54,8 @@ struct SecondaryCapsuleButton: View {
     var isEnabled: Bool = true
     /// Stretches to the width it's given, as side by side in a row.
     var fillsWidth: Bool = false
+    /// A fixed height, to match a button beside it (`PrimaryCapsuleButton.height`).
+    var height: CGFloat? = nil
     let action: () -> Void
 
     var body: some View {
@@ -63,6 +68,7 @@ struct SecondaryCapsuleButton: View {
                 .frame(maxWidth: fillsWidth ? .infinity : nil)
                 .padding(.vertical, DesignKit.Spacing.Primitive.s10)
                 .padding(.horizontal, DesignKit.Spacing.Primitive.s12)
+                .frame(height: height)
                 .foregroundStyle(color)
         }
         .glassEffect(.clear.interactive())
