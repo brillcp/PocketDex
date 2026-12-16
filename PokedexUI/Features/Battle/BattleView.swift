@@ -202,25 +202,40 @@ private extension BattleView {
         showsBag = true
     }
 
-    func use(_ item: BattleItem) {
+    func use(_ item: BattleItem, on moveName: String?) {
         showsBag = false
-        Task { await viewModel.perform(.item(item)) }
+        Task { await viewModel.perform(.item(item, moveName: moveName)) }
     }
 
     /// `MoveCell` is equatable, so a turn doesn't re-render the cells. The
     /// whole panel (moves and bag) is disabled together while the player
-    /// can't act.
+    /// can't act, and a move out of PP on its own. Once every move is out,
+    /// Struggle takes their place, as in the games: choosing any of them
+    /// makes the engine use Struggle.
     func moveGrid(state: BattleState) -> some View {
         LazyVGrid(columns: GridLayout.two.layout, spacing: GridLayout.two.spacing) {
-            ForEach(viewModel.stage.moves, id: \.name) { move in
-                Button {
-                    Task { await viewModel.perform(.move(move)) }
-                } label: {
-                    MoveCell(move: move, mode: .battle, effectiveness: viewModel.stage.effectiveness(for: move))
-                        .equatable()
+            if state.player.isOutOfPP, let struggle = viewModel.stage.struggle, let spent = viewModel.stage.moves.first {
+                moveButton(showing: struggle, ppLeft: nil, using: spent)
+            } else {
+                ForEach(viewModel.stage.moves, id: \.name) { move in
+                    let hasPP = state.player.hasPP(for: move)
+                    moveButton(showing: move, ppLeft: state.player.ppLeft[move.name], using: move)
+                        .disabled(!hasPP)
+                        .opacity(hasPP ? 1 : Opacity.disabled)
                 }
-                .sensoryFeedback(.impact(weight: .light), trigger: viewModel.stage.isResolvingTurn)
             }
         }
+    }
+
+    func moveButton(showing shown: Move, ppLeft: Int?, using move: Move) -> some View {
+        Button {
+            Task { await viewModel.perform(.move(move)) }
+        } label: {
+            // Struggle is typeless: no effectiveness to show.
+            let effectiveness = shown.name == MoveSnapshot.struggle.name ? nil : viewModel.stage.effectiveness(for: shown)
+            MoveCell(move: shown, mode: .battle(ppLeft: ppLeft), effectiveness: effectiveness)
+                .equatable()
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: viewModel.stage.isResolvingTurn)
     }
 }

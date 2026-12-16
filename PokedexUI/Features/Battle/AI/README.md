@@ -3,17 +3,16 @@
 The AI opponent, built entirely on [PokeBattleKit](https://github.com/brillcp/PokeBattleKit)'s
 rule-based AI. There's no language model.
 
-| Decision | Method | How |
+| Decision | Where | How |
 |---|---|---|
-| Fighter | `chooseFighter` | `MatchmakingStrategy.pick` from the opponent's side: a random fair matchup by simulated strength (`PokemonStrength`), favouring tense ones, skipping recent suggestions |
-| Loadout | `chooseLoadout` | `LoadoutStrategy.heuristicPick` + the difficulty's handicap |
-| Move each turn | `chooseMove` | `MoveStrategy.heuristicPick` for the difficulty + `MoveStrategy.adjust` |
+| Loadout | `BattleSetupViewModel` | The last four moves the wild Pokémon's species learns by its level; `LoadoutStrategy.heuristicPick` for a species with no level-up moves |
+| Move each turn | `BattleAIService.chooseMove` | `MoveStrategy.heuristicPick` (weighted random among the near-best moves) + `MoveStrategy.adjust` |
 
 ## Files
 
 ```
 AI/
-  BattleAIService.swift           protocol + actor, the three decisions
+  BattleAIService.swift           protocol + actor, the move each turn
   BattleAIDriver.swift            per-battle history and scouted player moves
 ```
 

@@ -19,13 +19,15 @@ struct BattleBagSheet: View {
     /// Takes the battle's bag from "My bag" again once the Market closes;
     /// `nil` where the Market can't open (a battle between two devices).
     var onRestock: (() -> Void)? = nil
-    let onUse: (BattleItem) -> Void
+    /// The item, and the move it's for when it's for one (an Ether).
+    let onUse: (BattleItem, String?) -> Void
 
     var body: some View {
         BagSheet(
             extraItemNames: state.playerBag.itemNames,
             count: battleCount,
             onOpenMarket: onOpenMarket,
+            pokemon: state.player,
             isUsable: isUsable,
             onUse: onUse
         )

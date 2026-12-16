@@ -8,9 +8,9 @@ enum AIDebugLog {
     enum Entry {
         /// The opponent's move this turn; `adjustedFrom` is the heuristic's
         /// pick when the final check replaced it.
-        case move(turn: Int, difficulty: Difficulty, attacker: Combatant, defender: Combatant, pick: String, adjustedFrom: String?)
+        case move(turn: Int, attacker: Combatant, defender: Combatant, pick: String, adjustedFrom: String?)
         /// The opponent used an item from its bag instead of a move.
-        case item(BattleItem, user: Combatant, difficulty: Difficulty)
+        case item(BattleItem, user: Combatant)
         /// What each side carries into a battle.
         case bags(BattleState)
     }
@@ -26,12 +26,12 @@ enum AIDebugLog {
 
     static func line(for entry: Entry) -> String {
         switch entry {
-        case .move(let turn, let difficulty, let attacker, let defender, let pick, let adjustedFrom):
+        case .move(let turn, let attacker, let defender, let pick, let adjustedFrom):
             let adjusted = adjustedFrom.map { " (adjusted from \($0))" } ?? ""
-            return "Turn \(turn) (\(difficulty)): \(attacker.name) \(hpPercent(attacker))% vs \(defender.name) \(hpPercent(defender))% -> \(pick)\(adjusted)"
-        case .item(let item, let user, let difficulty):
+            return "Turn \(turn): \(attacker.name) \(hpPercent(attacker))% vs \(defender.name) \(hpPercent(defender))% -> \(pick)\(adjusted)"
+        case .item(let item, let user):
             let status = user.status == .none ? "" : " \(user.status.displayName)"
-            return "Item (\(difficulty)): \(user.name) \(user.currentHP)/\(user.maxHP) HP\(status) -> \(item.name)"
+            return "Item: \(user.name) \(user.currentHP)/\(user.maxHP) HP\(status) -> \(item.name)"
         case .bags(let state):
             let limit = state.itemUseLimit.map { "\($0)" } ?? "none"
             return "Bags: player \(bagContents(state.playerBag)), opponent \(bagContents(state.opponentBag)), limit \(limit)"

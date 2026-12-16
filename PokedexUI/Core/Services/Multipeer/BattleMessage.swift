@@ -14,6 +14,9 @@ enum MultipeerProtocol {
     /// statusCured events). 5: Poké Balls (ballShook, caught, brokeFree
     /// events) and the per-battle item limit. 6: rematches (both devices
     /// answer `.rematch`). 7: Normal Rules: each player's own Pokémon, with
-    /// its own level in `PokemonSummary` for experience.
-    static let version: Int = 7
+    /// its own level in `PokemonSummary` for experience. 8: PP, accuracy
+    /// and evasion, Dire Hit and Mist (ppSpent, ppRestored, statAtLimit,
+    /// gettingPumped and the mist events), and the move an Ether is used
+    /// on in `itemCommitted`.
+    static let version: Int = 8
 }

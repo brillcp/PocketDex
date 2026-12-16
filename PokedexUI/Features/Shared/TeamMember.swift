@@ -46,9 +46,12 @@ struct TeamMembers {
         return TeamMember(
             owned: pokemon,
             species: species,
-            combatant: pokemon.withCondition(
-                Combatant(pokemon: PokemonViewModel(pokemon: species), moves: [], rules: rules, level: pokemon.level)
-            ),
+            combatant: pokemon.withCondition(Combatant(
+                pokemon: PokemonViewModel(pokemon: species),
+                moves: pokemon.carriedMoves.compactMap { catalog.move(named: $0) }.map { MoveSnapshot(from: $0) },
+                rules: rules,
+                level: pokemon.level
+            )),
             moves: pokemon.carriedMoves.compactMap { catalog.move(named: $0) },
             progress: pokemon.progress
         )

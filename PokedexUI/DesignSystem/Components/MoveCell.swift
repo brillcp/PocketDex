@@ -15,9 +15,10 @@ struct MoveCell: View, Equatable {
         self.effectiveness = effectiveness
     }
 
-    /// `.battle` shows PP; `.loadout` shows power/accuracy and selection.
+    /// `.battle` shows the PP left of the move's max (none for Struggle,
+    /// `ppLeft` `nil`); `.loadout` shows power/accuracy and selection.
     enum Mode: Equatable {
-        case battle
+        case battle(ppLeft: Int?)
         case loadout(selected: Bool)
     }
 
@@ -62,10 +63,11 @@ private extension MoveCell {
         HStack(spacing: DesignKit.Spacing.Primitive.s12) {
             Chip.type(move.typeName)
             switch mode {
-            case .battle:
-                if let pp = move.pp {
-                    Text("move.pp \(pp)")
+            case .battle(let ppLeft):
+                if let ppLeft, let pp = move.pp {
+                    Text("move.pp \(ppLeft) \(pp)")
                         .font(.pixel12)
+                        .monospacedDigit()
                 }
             case .loadout:
                 VStack(alignment: .leading) {

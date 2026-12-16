@@ -163,7 +163,6 @@ private extension BattleViewModelTests {
             opponentMoves: [tackle],
             playerBag: playerBag,
             wild: wild,
-            difficulty: .fair,
             aiService: FirstMoveChooser(),
             services: .test(catalog: catalog),
             store: store,

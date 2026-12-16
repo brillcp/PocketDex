@@ -13,7 +13,8 @@ protocol BattleEventSink: AnyObject {
 /// Plays the battle on screen, shared by single-player and multiplayer:
 /// the entrance, then each resolved turn. For each event, add its log line,
 /// apply it to the displayed state (PokeBattleKit's `BattleState.apply`),
-/// and await its animation. Stops at `.ended`, setting the
+/// and await its animation. An event with no line (a move spending PP)
+/// only updates the state. Stops at `.ended`, setting the
 /// winner and playing the winner's cry.
 @MainActor
 struct BattleEventPlayer {
@@ -48,16 +49,16 @@ struct BattleEventPlayer {
     @discardableResult
     func play(_ events: [Event], into sink: some BattleEventSink) async -> Result {
         for event in events {
-            let line = formatter.format(
-                event,
-                playerColor: animator.playerCues.color,
-                opponentColor: animator.opponentCues.color
-            )
-            sink.log.append(.regular(line))
             if var snapshot = sink.state {
                 snapshot.apply(event)
                 sink.state = snapshot
             }
+            guard let line = formatter.format(
+                event,
+                playerColor: animator.playerCues.color,
+                opponentColor: animator.opponentCues.color
+            ) else { continue }
+            sink.log.append(.regular(line))
             await animator.play(event)
             try? await Task.sleep(for: animator.timing.betweenEvents)
             if case .ended(let w) = event {

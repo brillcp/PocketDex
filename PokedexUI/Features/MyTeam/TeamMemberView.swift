@@ -4,7 +4,8 @@ import PokeBattleKit
 /// One of the player's Pokémon, opened from My team: its row, then every
 /// move it has learned, where the four it carries into battle are picked.
 /// "Heal" heals it at the Healing Center, with the price when it has
-/// fainted; "Use item" opens "My bag" to heal, cure or revive it. Both are
+/// fainted; "Use item" opens "My bag" to heal, cure, revive it or restore
+/// PP. Both are
 /// always there, dimmed while they wouldn't do anything. The
 /// toolbar opens its species' Pokédex page.
 struct TeamMemberView: View {
@@ -46,7 +47,7 @@ struct TeamMemberView: View {
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.hasUsableItems)
         .animation(DesignKit.Animation.Primitive.snappy20, value: viewModel.needsHealing)
         .sheet(isPresented: $showsBag, onDismiss: flashIfItemUsed) {
-            BagSheet(isUsable: viewModel.canUse, onUse: use)
+            BagSheet(pokemon: viewModel.member.combatant, isUsable: viewModel.canUse, onUse: use)
         }
         .sensoryFeedback(.success, trigger: usedItemTick)
         .task(viewModel.prepare)
@@ -93,10 +94,11 @@ private extension TeamMemberView {
         showsBag = true
     }
 
-    /// Uses `item` on it and closes the bag; the row shows the result.
-    func use(_ item: BattleItem) {
+    /// Uses `item` on it (on `moveName`, for an Ether) and closes the bag;
+    /// the row shows the result.
+    func use(_ item: BattleItem, on moveName: String?) {
         withAnimation(DesignKit.Animation.Primitive.easeInOut25) {
-            viewModel.use(item)
+            viewModel.use(item, on: moveName)
         }
         usedItemTick += 1
         hasUsedItem = true

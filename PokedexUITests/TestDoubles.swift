@@ -31,8 +31,7 @@ struct FirstMoveChooser: MoveChoosing {
         defenderSeenMoves: [String],
         typeChart: TypeChart,
         recentMoves: [String],
-        turnNumber: Int,
-        difficulty: Difficulty
+        turnNumber: Int
     ) async -> Move? {
         moves.first
     }

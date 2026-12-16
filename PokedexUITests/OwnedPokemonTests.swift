@@ -117,6 +117,29 @@ struct OwnedPokemonTests {
         pokemon.heal()
         #expect(pokemon.condition == .healthy)
     }
+
+    @Test("It keeps the PP its moves used, also for a move it stops carrying, until healed")
+    func pp() {
+        let pokemon = OwnedPokemon(species: charmander(), level: 5)
+        pokemon.condition = PokemonCondition(ppUsed: ["scratch": 5, "growl": 2])
+        #expect(pokemon.condition.ppUsed == ["scratch": 5, "growl": 2])
+        #expect(pokemon.needsHealing)
+
+        // A battle with only Scratch: Growl's used PP stays.
+        let scratch = MoveSnapshot(
+            name: "scratch", displayName: "Scratch", power: 40, accuracy: 100, priority: 0, damageClass: "physical",
+            typeName: "normal", ailment: "none", ailmentChance: 0, drain: 0, healing: 0, effectChance: nil,
+            statChangeNames: [], statChangeDeltas: [], isRechargeMove: false, hasSelfDebuff: false, pp: 35
+        )
+        var combatant = pokemon.withCondition(Combatant(pokemon: PokemonViewModel(pokemon: charmander()), moves: [scratch]))
+        #expect(combatant.ppLeft["scratch"] == 30)
+        combatant.ppLeft["scratch"] = 28
+        pokemon.keepCondition(of: combatant)
+        #expect(pokemon.condition.ppUsed == ["scratch": 7, "growl": 2])
+
+        pokemon.heal()
+        #expect(pokemon.condition.ppUsed.isEmpty)
+    }
 }
 
 // MARK: - Private functions

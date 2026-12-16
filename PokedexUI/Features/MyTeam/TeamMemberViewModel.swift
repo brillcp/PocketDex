@@ -4,7 +4,8 @@ import PokeBattleKit
 
 /// Drives `TeamMemberView`: one of the player's Pokémon with every move it
 /// has learned, where the four it carries into battle are picked, items
-/// from "My bag" to heal, cure or revive it between battles, and the
+/// from "My bag" to heal, cure, revive it or restore PP between battles,
+/// and the
 /// Healing Center for it alone. A change is saved as soon as it's made.
 @MainActor
 @Observable
@@ -52,8 +53,8 @@ extension TeamMemberViewModel {
         store.setCarriedMoves(selection.selectedMoves.map(\.name), for: member.owned)
     }
 
-    /// Whether anything in "My bag" would help it now: a heal or a cure
-    /// while it stands, a revive once it has fainted.
+    /// Whether anything in "My bag" would help it now: a heal, a cure or
+    /// PP while it stands, a revive once it has fainted.
     var hasUsableItems: Bool {
         bag.battleBag().items.contains(where: canUse)
     }
@@ -63,9 +64,10 @@ extension TeamMemberViewModel {
         item.canUseOutsideBattle(on: member.combatant)
     }
 
-    /// Whether it has lost HP, has a status or has fainted.
+    /// Whether it has lost HP or PP, has a status or has fainted. PP used
+    /// by moves it doesn't carry counts too.
     var needsHealing: Bool {
-        PokemonCondition(of: member.combatant).needsHealing
+        PokemonCondition(of: member.combatant, after: member.owned.condition).needsHealing
     }
 
     /// What healing it at the Healing Center costs: the fee if it has
@@ -79,18 +81,21 @@ extension TeamMemberViewModel {
         healingCenter.canHeal(member)
     }
 
-    /// Heals it to full HP with no status, at the Healing Center's price.
-    /// Does nothing when the money falls short.
+    /// Heals it to full HP and PP with no status, at the Healing Center's
+    /// price. Does nothing when the money falls short.
     func heal() {
         guard healingCenter.heal(member) else { return }
-        member = member.with(PokemonCondition.healthy.applied(to: member.combatant))
+        var healed = PokemonCondition.healthy.applied(to: member.combatant)
+        healed.ppLeft = Combatant.fullPP(of: healed.moves)
+        member = member.with(healed)
     }
 
-    /// Uses one `item` from "My bag" on it and keeps the result. Does
-    /// nothing if the item wouldn't help or the bag has none.
-    func use(_ item: BattleItem) {
+    /// Uses one `item` from "My bag" on it (on `moveName`, for an Ether)
+    /// and keeps the result. Does nothing if the item wouldn't help or the
+    /// bag has none.
+    func use(_ item: BattleItem, on moveName: String? = nil) {
         var combatant = member.combatant
-        guard bag.count(of: item.name) > 0, item.useOutsideBattle(on: &combatant) else { return }
+        guard bag.count(of: item.name) > 0, item.useOutsideBattle(on: &combatant, moveName: moveName) else { return }
         bag.remove(item.name)
         store.keepCondition(of: member.owned, from: combatant)
         member = member.with(combatant)

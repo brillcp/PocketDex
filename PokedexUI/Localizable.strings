@@ -37,16 +37,24 @@
 "battleLog.fainted.highlight" = "fainted!";
 "battleLog.flinched" = "%1$@ %2$@ and couldn't move";
 "battleLog.flinched.highlight" = "flinched";
+"battleLog.gettingPumped" = "%1$@ is %2$@";
+"battleLog.gettingPumped.highlight" = "getting pumped!";
 "battleLog.healed" = "%1$@ restored %2$@";
 "battleLog.healed.amount" = "%@ HP";
 "battleLog.hitCount" = "Hit %@!";
 "battleLog.lostFocus" = "%1$@ lost its %2$@";
 "battleLog.lostFocus.highlight" = "focus";
 "battleLog.missed" = "%@'s attack missed";
+"battleLog.mist.highlight" = "mist";
+"battleLog.mistEnded" = "The %2$@ around %1$@ faded";
+"battleLog.mistStarted" = "%1$@ became shrouded in %2$@";
 "battleLog.noEffect" = "It had no effect on %@";
 "battleLog.notVeryEffective" = " (not very effective)";
 "battleLog.opponentReady" = "%@ is ready to battle!";
 "battleLog.pickMove" = "Pick a move";
+"battleLog.ppRestored" = "%1$@'s %2$@ regained %3$@";
+"battleLog.ppRestored.amount" = "%d PP";
+"battleLog.protectedByMist" = "%1$@ is protected by the %2$@";
 "battleLog.recharging" = "%1$@ must %2$@";
 "battleLog.recharging.highlight" = "recharge";
 "battleLog.recoil" = "%1$@ took %2$@ damage";
@@ -56,6 +64,9 @@
 "battleLog.stat.fellSharply" = "sharply fell";
 "battleLog.stat.rose" = "rose";
 "battleLog.stat.roseSharply" = "sharply rose";
+"battleLog.statAtLimit" = "%1$@'s %2$@ %3$@";
+"battleLog.statAtLimit.higher" = "won't go any higher!";
+"battleLog.statAtLimit.lower" = "won't go any lower!";
 "battleLog.statChanged" = "%1$@'s %2$@ %3$@";
 "battleLog.statusApplied" = "%1$@ was inflicted with %2$@";
 "battleLog.statusCured" = "%1$@'s %2$@ was cured";
@@ -158,7 +169,7 @@
 /** Move **/
 "move.accuracy" = "ACC";
 "move.power" = "PWR";
-"move.pp %lld" = "PP %lld";
+"move.pp %lld %lld" = "PP %1$lld/%2$lld";
 
 /** Multiplayer **/
 "multiplayer.canceled" = "%@ canceled.";
@@ -181,6 +192,8 @@
 
 /** My Bag **/
 "myBag.empty" = "No items";
+"myBag.pickMove" = "Restore PP to which move?";
+"myBag.pickMove.move %@ %lld %lld" = "%1$@ (PP %2$lld/%3$lld)";
 "myBag.title" = "My bag";
 
 /** My Team **/

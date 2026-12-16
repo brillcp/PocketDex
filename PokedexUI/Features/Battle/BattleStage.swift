@@ -39,6 +39,9 @@ final class BattleStage {
     let formatter: BattleLogFormatter
     /// The player's moves, in the order shown.
     let moves: [Move]
+    /// Shown in place of the moves once they're all out of PP; `nil` if
+    /// the catalogue hadn't loaded it.
+    let struggle: Move?
     /// For effectiveness labels; `nil` if the catalogue hadn't loaded.
     let typeChart: TypeChart?
 
@@ -65,6 +68,7 @@ final class BattleStage {
         self.opponent = opponent
         self.entrance = entrance
         self.moves = moves
+        self.struggle = services.catalog.move(named: "struggle")
         self.typeChart = services.catalog.typeChart
         self.state = state
         self.animator = animator

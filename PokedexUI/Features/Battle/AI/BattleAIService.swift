@@ -1,7 +1,6 @@
 import PokeBattleKit
 
-/// The AI opponent's decisions: the move a wild Pokémon uses each turn,
-/// at the `difficulty` it plays at.
+/// The AI opponent's decision: the move a wild Pokémon uses each turn.
 typealias BattleAIServiceProtocol = MoveChoosing
 
 protocol MoveChoosing: Sendable {
@@ -17,16 +16,14 @@ protocol MoveChoosing: Sendable {
         defenderSeenMoves: [String],
         typeChart: TypeChart,
         recentMoves: [String],
-        turnNumber: Int,
-        difficulty: Difficulty
+        turnNumber: Int
     ) async -> Move?
 }
 
 /// The AI opponent, built on PokeBattleKit's rule-based AI: each move is
-/// `MoveStrategy`'s pick for the difficulty, then its corrections.
+/// `MoveStrategy`'s pick among the near-best moves, then its corrections.
 ///
-/// There's no language model: every decision is deterministic per
-/// difficulty (or seeded random), instant, works on every device, and is
+/// There's no language model: every decision is instant, works on every device, and is
 /// exactly what PokeBattleKit's whole-Pokédex simulation tests. An actor so
 /// the scoring stays off the main actor.
 actor BattleAIService {
@@ -48,8 +45,7 @@ extension BattleAIService: MoveChoosing {
         defenderSeenMoves: [String],
         typeChart: TypeChart,
         recentMoves: [String],
-        turnNumber: Int,
-        difficulty: Difficulty
+        turnNumber: Int
     ) async -> Move? {
         guard let first = moves.first ?? catalog.move(named: "struggle") else { return nil }
         // Information parity: the AI only knows the player's moves it has
@@ -57,7 +53,7 @@ extension BattleAIService: MoveChoosing {
         let scouted = defender.knowing(onlyMoves: defenderSeenMoves)
         let pick = MoveStrategy.heuristicPick(
             attacker: attacker, defender: scouted, moves: moves, typeChart: typeChart,
-            recentMoves: recentMoves, difficulty: difficulty
+            recentMoves: recentMoves
         ) ?? first
         let fallback = MoveStrategy.strongestAttack(attacker: attacker, defender: scouted, moves: moves, typeChart: typeChart) ?? pick
         let final = MoveStrategy.adjust(
@@ -65,7 +61,7 @@ extension BattleAIService: MoveChoosing {
             moves: moves, typeChart: typeChart, fallback: fallback
         )
         AIDebugLog.log(.move(
-            turn: turnNumber, difficulty: difficulty, attacker: attacker, defender: defender,
+            turn: turnNumber, attacker: attacker, defender: defender,
             pick: final.name, adjustedFrom: final.name != pick.name ? pick.name : nil
         ))
         return final

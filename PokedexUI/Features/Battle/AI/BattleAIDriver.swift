@@ -14,15 +14,12 @@ import PokeBattleKit
 final class BattleAIDriver {
     private let service: any MoveChoosing
     private let historyLimit: Int
-    /// The difficulty this battle is played at, fixed when it starts.
-    private let difficulty: Difficulty
     private var history: [String] = []
     private var turnNumber: Int = 0
     private(set) var playerSeenMoves: Set<String> = []
 
-    init(service: any MoveChoosing, difficulty: Difficulty, historyLimit: Int = 4) {
+    init(service: any MoveChoosing, historyLimit: Int = 4) {
         self.service = service
-        self.difficulty = difficulty
         self.historyLimit = historyLimit
     }
 
@@ -39,10 +36,9 @@ final class BattleAIDriver {
             for: .opponent,
             in: state,
             knownMoves: playerSeenMoves,
-            typeChart: typeChart,
-            difficulty: difficulty
+            typeChart: typeChart
         ) {
-            AIDebugLog.log(.item(item, user: state.opponent, difficulty: difficulty))
+            AIDebugLog.log(.item(item, user: state.opponent))
             return .item(item)
         }
         let move = await nextOpponentMove(
@@ -74,8 +70,7 @@ final class BattleAIDriver {
             defenderSeenMoves: Array(playerSeenMoves),
             typeChart:         typeChart,
             recentMoves:       history,
-            turnNumber:        turnNumber,
-            difficulty:        difficulty
+            turnNumber:        turnNumber
         ) else { return nil }
         history.append(pick.name)
         if history.count > historyLimit { history.removeFirst() }

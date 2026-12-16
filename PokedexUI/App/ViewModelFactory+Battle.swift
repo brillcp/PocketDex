@@ -49,7 +49,6 @@ extension ViewModelFactory {
             opponentMoves: opponentMoves,
             playerBag: bag.battleBag(),
             wild: wildEncounter(with: opponent),
-            difficulty: Self.wildDifficulty,
             aiService: container.battleAI,
             services: container.battleServices,
             store: owned,
@@ -67,10 +66,6 @@ extension ViewModelFactory {
 
 // MARK: - Private
 private extension ViewModelFactory {
-    /// How the AI plays a wild Pokémon: well, but not always its best move,
-    /// and without a bag.
-    static let wildDifficulty: Difficulty = .fair
-
     /// The wild encounter's conditions for Poké Balls: night is 20:00-06:00
     /// on the device clock (Dusk Ball), and a species caught before helps
     /// the Repeat Ball.

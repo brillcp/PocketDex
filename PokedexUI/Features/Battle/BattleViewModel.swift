@@ -77,9 +77,9 @@ protocol BattleRestocking: AnyObject {
 /// its bag or a move), resolve the round synchronously with the value-type
 /// `BattleEngine`, then play the events on the stage.
 ///
-/// The player brings "My bag"; the opponent only has a bag on hard
-/// (`ItemStrategy.bag(for:)`). Both are the battle's own copies in
-/// `BattleState`, and each side may use up to
+/// The player brings "My bag"; a wild opponent carries no items. The bags
+/// are the battle's own copies in `BattleState`, and each side may use up
+/// to
 /// `BattleRules.itemsPerBattle` items. Each item the player uses, a thrown
 /// Poké Ball included, also leaves the saved bag.
 ///
@@ -121,7 +121,6 @@ final class BattleViewModel {
         opponentMoves: [Move],
         playerBag: BattleBag,
         wild: WildEncounter?,
-        difficulty: Difficulty,
         aiService: any MoveChoosing,
         services: BattleServices,
         store: any OwnedPokemonStoring,
@@ -130,8 +129,7 @@ final class BattleViewModel {
     ) {
         // Same rules for both sides and no HP edge for the player; each
         // fights at its own level, and the player's with the HP and status
-        // it kept from its last battle. The difficulty sets how the AI plays
-        // and whether it has a bag, not its level.
+        // it kept from its last battle. A wild Pokémon carries no items.
         let p = fighter.withCondition(Combatant(
             pokemon: player,
             moves: playerMoves.map { MoveSnapshot(from: $0) },
@@ -148,7 +146,7 @@ final class BattleViewModel {
             player: p,
             opponent: o,
             playerBag: playerBag,
-            opponentBag: ItemStrategy.bag(for: difficulty),
+            opponentBag: .empty,
             rules: services.rules,
             wild: wild
         )
@@ -162,7 +160,7 @@ final class BattleViewModel {
         )
         self.playerMoves     = playerMoves
         self.opponentMoves   = opponentMoves
-        self.aiDriver        = BattleAIDriver(service: aiService, difficulty: difficulty)
+        self.aiDriver        = BattleAIDriver(service: aiService)
         self.fighter         = fighter
         self.store           = store
         self.bag             = bag
@@ -257,7 +255,9 @@ private extension BattleViewModel {
         self.engine = engine
         await stage.play(events, syncingTo: engine.state)
 
-        if case .move(let move) = action {
+        // A move out of PP was Struggle, which the AI shouldn't learn as
+        // the player's.
+        if case .move(let move) = action, snapshot.player.hasPP(for: move) {
             aiDriver.recordPlayerUsed(move.name, in: events)
         }
         let caught = keep(events, in: engine.state)

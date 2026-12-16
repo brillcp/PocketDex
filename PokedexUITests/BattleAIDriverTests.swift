@@ -10,7 +10,7 @@ struct BattleAIDriverTests {
     @Test("Passes the turn number and its last picks, up to the limit")
     func history() async {
         let chooser = RotatingChooser()
-        let driver = BattleAIDriver(service: chooser, difficulty: .fair, historyLimit: 2)
+        let driver = BattleAIDriver(service: chooser, historyLimit: 2)
         for _ in 0..<4 {
             _ = await nextMove(driver)
         }
@@ -24,7 +24,7 @@ struct BattleAIDriverTests {
     @Test("Only scouts moves the player actually used")
     func scouting() async {
         let chooser = RotatingChooser()
-        let driver = BattleAIDriver(service: chooser, difficulty: .fair)
+        let driver = BattleAIDriver(service: chooser)
         driver.recordPlayerUsed("tackle", in: [.used(.player, moveName: "tackle")])
         driver.recordPlayerUsed("scratch", in: [.fullyParalyzed(.player)])
         driver.recordPlayerUsed("pound", in: [.used(.opponent, moveName: "pound")])
@@ -39,22 +39,23 @@ struct BattleAIDriverTests {
         var opponent = Fixtures.combatant("Pidgey", moves: moves)
         opponent.currentHP = opponent.maxHP / 5
         let state = Fixtures.state(opponent: opponent, opponentBag: BattleBag(["hyper-potion": 1]))
-        let chooser = RotatingChooser()
-        let driver = BattleAIDriver(service: chooser, difficulty: .hard)
-
-        let action = await driver.nextOpponentAction(in: state, opponentMoves: moves, playerMoves: [], typeChart: Fixtures.typeChart)
-
-        guard case .item(let item)? = action else {
-            Issue.record("Expected an item, got \(String(describing: action))")
+        // The AI follows through on an item 85% of the time, so it takes
+        // the item on one of a few tries.
+        for _ in 0..<30 {
+            let chooser = RotatingChooser()
+            let driver = BattleAIDriver(service: chooser)
+            let action = await driver.nextOpponentAction(in: state, opponentMoves: moves, playerMoves: [], typeChart: Fixtures.typeChart)
+            guard case .item(let item, _)? = action else { continue }
+            #expect(item.name == "hyper-potion")
+            #expect(await chooser.calls.isEmpty)
             return
         }
-        #expect(item.name == "hyper-potion")
-        #expect(await chooser.calls.isEmpty)
+        Issue.record("Never used the item")
     }
 
     @Test("Picks a move with nothing in its bag")
     func picksMove() async {
-        let driver = BattleAIDriver(service: RotatingChooser(), difficulty: .hard)
+        let driver = BattleAIDriver(service: RotatingChooser())
         let action = await driver.nextOpponentAction(
             in: Fixtures.state(), opponentMoves: moves, playerMoves: [], typeChart: Fixtures.typeChart
         )
@@ -98,8 +99,7 @@ private actor RotatingChooser: MoveChoosing {
         defenderSeenMoves: [String],
         typeChart: TypeChart,
         recentMoves: [String],
-        turnNumber: Int,
-        difficulty: Difficulty
+        turnNumber: Int
     ) async -> Move? {
         calls.append(Call(turn: turnNumber, recent: recentMoves, seen: Set(defenderSeenMoves)))
         return moves.isEmpty ? nil : moves[turnNumber % moves.count]

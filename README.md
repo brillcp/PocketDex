@@ -25,7 +25,7 @@ Built by [Viktor Gidlöf](https://viktorgidlof.com). Contributions are welcome, 
 - **Discover**: the whole Pokédex, always browsable, whether you've caught a Pokémon or not. Species you've caught carry a badge (dimmed once released). The grid size and sort are remembered between launches.
 - **Wild battles**: "Battle" on any Pokémon's page meets it in the wild, at a level in its species' natural range. You send out one of your own Pokémon with the four moves it carries. See [Battle System](#battle-system-).
 - **Catching**: throw a ball from your bag in a wild battle. The catch chance follows the games' formula (PokeBattleKit's `CatchCalculator`), with the balls' own bonuses: Great, Ultra and Master Balls, and Quick, Timer, Net, Nest, Dusk and Repeat Balls when their condition holds. A caught Pokémon joins My team.
-- **My team**: every Pokémon you own, strongest first. A Pokémon's page lists every move it has learned, where you pick the four it carries, and is where you heal it or use an item on it ([HP between battles](#hp-between-battles)). You can release any Pokémon but the last one. Favorites and My bag open from the toolbar.
+- **My team**: every Pokémon you own, strongest first. A Pokémon's page lists every move it has learned, where you pick the four it carries, and is where you heal it or use an item on it ([HP and PP between battles](#hp-and-pp-between-battles)). You can release any Pokémon but the last one. Favorites and My bag open from the toolbar.
 - **My bag**: the items you carry into every battle. Each side may use up to three items per battle, and each item you use, a thrown ball included, leaves the bag.
 - **Progression**: wins, catches and draws give experience; Pokémon level up, learn moves and can evolve, and wins pay prize money and can drop items ([After a battle](#after-a-battle), [Money and the shop](#money-and-the-shop)).
 - **Items**: PokeAPI's item catalogue by category. The Market, for buying and selling, opens from here, from My bag and from the bag in a wild battle.
@@ -61,7 +61,7 @@ Scored from an audit of the app target's code (the mean of the five principles, 
 | **S**ingle Responsibility | 0.91 | Lobby and battle handshake are separate types; both battle modes play their entrance and turns through one `BattleEventPlayer`; the multiplayer battle view model only carries out PokeBattleKit's `PeerBattle` turn protocol; move pools come from `MovePoolBuilder` | The multiplayer lobby view model and `MultipeerService` are still fairly large |
 | **O**pen/Closed | 0.88 | Every service is behind a protocol; new screens plug into `ViewModelFactory`; one `BattleView` serves both battle modes | A new message case in PokeBattleKit, or a new engine event, means editing several exhaustive `switch`es |
 | **L**iskov Substitution | 0.92 | Both battle view models are interchangeable in the generic `BattleView`: they agree on `canSelectMove`, draws, and keeping the result after a disconnect; a missing catalogue or move is handled, not a crash | Only the host can re-sync its display with the engine (the guest has none) |
-| **I**nterface Segregation | 0.94 | Role-based protocols, each consumer taking only its own: `PokedexImporting` / `PokedexSnapshotReading`, `MoveChoosing` / `FighterChoosing` / `LoadoutChoosing`, `PeerDiscovering` / `PeerMessaging`, `BattleCatalogReading` / `BattleCatalogLoading` | `chooseMove` still takes nine parameters |
+| **I**nterface Segregation | 0.94 | Role-based protocols, each consumer taking only its own: `PokedexImporting` / `PokedexSnapshotReading`, `MoveChoosing`, `PeerDiscovering` / `PeerMessaging`, `BattleCatalogReading` / `BattleCatalogLoading` | `chooseMove` still takes nine parameters |
 | **D**ependency Inversion | 0.88 | One composition root builds every service (including the shared background store) and, through `ViewModelFactory`, every view model; environment values derive from the injected container | Battle view models build their own per-battle helpers; some view models use SwiftData's `ModelContext` directly; the multipeer transport names PokeBattleKit's message and role types |
 
 What's left is deliberate: injecting the per-battle helpers or wrapping SwiftData would add indirection without real benefit at this size.
@@ -261,11 +261,11 @@ The opponent is driven by [PokeBattleKit](https://github.com/brillcp/PokeBattleK
 1. **The wild opponent**
    "Battle" on a Pokémon's page meets that Pokémon in the wild, at a level rolled in its species' natural range (PokeBattleKit's `WildLevel`: from where it stands in its evolution line, its base stat total, and whether it's legendary). You send out one of your own Pokémon, at its own level, with the moves it carries.
 2. **Loadout selection** (when you lock in your moves)
-   Role-based: the best attack, an attack of a different type, then a status, boost or heal move, or more coverage. On easy, the AI's strongest attack is swapped for a weaker one.
+   The wild Pokémon carries the last four moves its species learns by its level. A species PokeAPI lists no level-up moves for gets a role-based set instead: the best attack, an attack of a different type, then a status, boost or heal move, or more coverage.
 3. **Per-turn move selection**
    Every move is valued in HP of damage: attacks by the damage they'll do plus a KO bonus, boosts, statuses and heals by the damage they gain or prevent over the next few turns. It reacts to KO threats from faster opponents with priority moves. The AI only knows your moves once you've used them, as a human opponent would.
 
-Wild Pokémon play at PokeBattleKit's fair difficulty. Levels are shown on the loadout screen and the HP cards.
+Wild Pokémon carry no items. Levels are shown on the loadout screen and the HP cards.
 
 ## After a battle
 
@@ -275,35 +275,30 @@ Wild Pokémon play at PokeBattleKit's fair difficulty. Levels are shown on the l
 - Level-ups teach the moves reached on the way, and an evolution is offered (never forced) on the results screen.
 - **Versus**: your own Pokémon fight at level 50; the winner gets experience and prize money for the other Pokémon's own level, and a draw gives both players experience.
 
-## HP between battles
+## HP and PP between battles
 
-As in the games, Pokémon aren't healed after a battle: each keeps the HP it has left and its status (`OwnedPokemon.hpLost` and `statusName`; kept as HP lost, so a level-up's extra HP lands on top), and a fainted one can't be sent out. Heal one from its page (`HealingCenter`): lost HP and statuses heal for free, and a fainted Pokémon costs $1,000 to revive, half a Revive; when every Pokémon has fainted and the money falls short, reviving is free, so there's always one to battle with. Or use an item on it there: Potions and cures while it stands, a Revive or Max Revive once it has fainted (PokeBattleKit's `useOutsideBattle(on:)`). A caught Pokémon joins as hurt as it was. Versus doesn't touch HP: both sides start full and nothing is kept.
+As in the games, Pokémon aren't healed after a battle: each keeps the HP it has left, its status and the PP each move has used (`OwnedPokemon.hpLost`, `statusName` and `ppUsedMoves`; kept as HP and PP used, so a level-up's extra HP lands on top), and a fainted one can't be sent out. Each use of a move spends one PP, a miss too; a move out of PP can't be picked, and once every move is out the Pokémon can only Struggle (typeless, and it costs a quarter of its HP). Heal one from its page (`HealingCenter`): lost HP, PP and statuses heal for free, and a fainted Pokémon costs $1,000 to revive, half a Revive; when every Pokémon has fainted and the money falls short, reviving is free, so there's always one to battle with. Or use an item on it there: Potions, cures and PP items (Ether, Max Ether and Leppa Berry ask which move) while it stands, a Revive, Max Revive, Revival Herb or Max Honey once it has fainted (PokeBattleKit's `useOutsideBattle(on:moveName:)`). A caught Pokémon joins as hurt as it was. Versus doesn't touch HP: both sides start full and nothing is kept.
 
 ## Money and the shop
 
-You start with $3000, five Poké Balls and three Potions. Items usable in battle are bought in the Market, opened from My bag, the Items tab or the bag in a wild battle (what's bought there can be used in that battle), and sold back there for half: pick an item, then how many (up to 99 at a time). Treasures (Nugget, Pearl, Stardust and the like, PokeBattleKit's `Treasure`) are never sold, but the Market buys them back for half their worth. Prices come only from PokeBattleKit's own table (`BattleItem.price`, `Treasure.price(of:)`), never from PokeAPI, so the economy stays in numbers the app controls.
+You start with $3000, five Poké Balls and three Potions. Items usable in battle are bought in the Market, opened from My bag, the Items tab or the bag in a wild battle (what's bought there can be used in that battle), and sold back there for half: pick an item, then how many (up to 99 at a time). Besides heals, cures and balls, the Market sells the battle boosters (X items including X Accuracy, Dire Hit, Guard Spec) and PP items (Ether, Max Ether, Elixir, Max Elixir, Leppa Berry), which work as in the games. Treasures (PokeBattleKit's `Treasure`: Nuggets, Pearls, Bottle Caps, relics, lost items, fossils, Plates, Gems, Tera Shards, Apricorns, Mulch and cooking ingredients) are never sold, but the Market buys them back for half their worth. Prices come only from PokeBattleKit's own table (`BattleItem.price`, `Treasure.price(of:)`), never from PokeAPI, so the economy stays in numbers the app controls.
 
 A win pays $20 per level of the Pokémon beaten (PokeBattleKit's `PrizeMoney`): about $100 against a first-stage wild Pokémon, $400 against a middle evolution, $700-900 against a final one.
 
-A wild win can also drop an item, decided by PokeBattleKit's `Loot`: first an item the Pokémon was holding in the games, at PokeAPI's chance for it (`held_items`), if it's one the battle can use or a treasure; otherwise a quarter of wins (every win over a legendary or mythical) drop one item from a pool for the opponent's level, cheap heals and Poké Balls early, better heals, balls and treasures later, with treasures its types lean towards (Pearls for Water and Ice, Mushrooms for Grass, Bug and Poison, Stardust, Rare Bones and Nuggets for Rock, Ground and Steel). The item flies from the opponent to the player's Pokémon, goes straight into My bag and shows on the results screen. A catch, a draw and a win between two devices drop nothing. Held items are imported with the Pokédex, so an install made before drops needs reinstalling to get them.
-
-## Strength ratings
-
-Base stat total (BST) is a poor guide to how strong a Pokémon is in battle: it ignores movepools. So PokeBattleKit rates every Pokémon by simulation: each of the 1,351 Pokémon fights 80 random opponents at equal level with the AI on both sides, and the results are fitted to Elo-style ratings (a Bradley-Terry model; 1500 is average, 400 points apart is 10-to-1 odds). They ship as a 24 KB JSON file in the package (`PokemonStrength`) and predict lopsided matchups correctly about 93% of the time. Rerun the generator after changing the rules or the AI.
+A wild win can also drop an item, decided by PokeBattleKit's `Loot`: first an item the Pokémon was holding in the games, at PokeAPI's chance for it (`held_items`), if it's one the battle can use or a treasure; otherwise a quarter of wins (every win over a legendary or mythical) drop one item from a pool for the opponent's level, cheap heals and Poké Balls early, better heals, balls and treasures later, with treasures its types lean towards (its own Tera Shard, Gem and Plate; Pearls and Heart Scales for Water and Ice; Mushrooms for Grass, Bug and Poison; Apricorns for Grass and Bug; Stardust, Rare Bones and Nuggets for Rock, Ground and Steel; fossils for Rock). The item flies from the opponent to the player's Pokémon, goes straight into My bag and shows on the results screen. A catch, a draw and a win between two devices drop nothing. Held items are imported with the Pokédex, so an install made before drops needs reinstalling to get them.
 
 ## Heuristic strategy layer
 
 - **`MoveScoring`**: values every move in HP of damage, using a short forecast of the fight (each side's damage per turn, who moves first, how many actions each side gets).
-- **`MoveStrategy`**: the pick for the difficulty (weighted random among the near-best moves on fair) and corrections (replace moves that can't work, replace support moves that would do nothing, take a guaranteed KO).
+- **`MoveStrategy`**: the pick (weighted random among the near-best moves) and corrections (replace moves that can't work, replace support moves that would do nothing, take a guaranteed KO).
 - **`LoadoutStrategy`**: role-based loadouts.
-- **`MatchmakingStrategy`** + **`PokemonStrength`**: fair pools and picks by simulated strength, from either side.
 
 ## One system for every battle
 
 Battle quality isn't tuned battle by battle. PokeBattleKit's tests run against an offline snapshot of all of PokeAPI (every move and every Pokémon):
 
 - **Move catalogue audit**: every PokeAPI value the engine reads must be one it knows, and every learnable move with an unusual mechanic must be explicitly modeled, approximated or excluded. A new or misread move fails a named test.
-- **Whole-Pokédex simulation**: AI-vs-AI battles with matchups picked by strength rating, checking battle length, stalls, unusable picks, missed KOs, loadouts without an attack, each difficulty's win rate, and that the strength ratings still predict outcomes. A calibration run finds the difficulty level gaps.
+- **Whole-Pokédex simulation**: AI-vs-AI battles between random Pokémon, checking battle length, stalls, unusable picks, missed KOs and loadouts without an attack, and mirror matches (a Pokémon against its own species) checking that neither side has an edge.
 
 ## Tuning the AI
 
@@ -318,7 +313,7 @@ The weights live in `MoveScoring.Weights` inside PokeBattleKit. They're public s
 | `repeatPenalty` | Mild penalty for repeating a move, to vary near-equal picks | 3 |
 | `supportStreakDecay` | How fast repeated non-attacking moves lose value (prevents stall loops) | 0.5 |
 
-After a change, run PokeBattleKit's tests to see the effect across the whole Pokédex, then regenerate the ratings and recalibrate the difficulty.
+After a change, run PokeBattleKit's tests to see the effect across the whole Pokédex.
 
 ---
 
@@ -337,7 +332,7 @@ The messages and the turn protocol come from PokeBattleKit; the app adds the tra
 | Phase | Messages | What crosses the wire |
 | --- | --- | --- |
 | Handshake | `.hello`, `.challengeProposed`, `.challengeAccepted`, `.challengeDeclined` | Protocol version, `PokemonSummary` (id, name, sprites, types, stats), 4 move names |
-| Battle | `.turn(.moveCommitted)`, `.turn(.roundResolved)`, `.turn(.battleEnded)` | Move name + turn number, resolved `[Event]` array, winner side |
+| Battle | `.turn(.moveCommitted)`, `.turn(.itemCommitted)`, `.turn(.roundResolved)`, `.turn(.battleEnded)` | Move name + turn number, item name (and the move an Ether is for), resolved `[Event]` array, winner side |
 | Session | `.rematch`, `.disconnect` | Control signals only |
 
 Move names resolve locally via `BattleCatalog.move(named:)`. Full `Move` objects never cross the wire. Both devices share the same move database from PokeBattleKit.
@@ -375,8 +370,9 @@ Fighter picker sheet  <-- your Pokémon, with level, HP and XP
    ▼
 Loadout screen
    │ - Hydrate both pokemon (cache or network)
-   │ - AI picks opponent's 4 from full movepool (background task)
-   │ - Player hand-picks own 4 from sorted movepool
+   │ - Wild level picked in the species' range
+   │ - Opponent carries the last 4 moves its species learns by that level
+   │ - Player's carried 4 selected, learned moves ranked for the matchup
    │ (tap Battle)
    ▼
 Battle view

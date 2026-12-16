@@ -6,6 +6,8 @@ import PokeBattleKit
 /// item in the saved bag with its count. Only items PokeBattleKit supports
 /// can be used, and only those `isUsable` allows; the rest are disabled.
 /// In a battle (`BattleBagSheet`) or between battles, on one Pokémon.
+/// An item for one move (an Ether) first asks which of `pokemon`'s moves
+/// missing PP it's for.
 ///
 /// The sheet is as tall as its navigation bar and about three rows of the
 /// grid; more items scroll.
@@ -15,6 +17,8 @@ struct BagSheet: View {
     @State private var barHeight: CGFloat = 56
     /// Measured from the cells; starts at a `BagItemCard`'s usual height.
     @State private var cellHeight: CGFloat = 132
+    /// The item for one move being used, while its move is picked.
+    @State private var pickingMoveFor: BattleItem?
 
     /// Items to list besides the saved bag's, such as a battle's own copy.
     var extraItemNames: [String] = []
@@ -22,8 +26,11 @@ struct BagSheet: View {
     var count: (String) -> Int? = { _ in nil }
     /// Opens the Market, from a toolbar button; no button without it.
     var onOpenMarket: (() -> Void)? = nil
+    /// The Pokémon an item is used on, for the moves an Ether can pick.
+    let pokemon: Combatant
     let isUsable: (BattleItem) -> Bool
-    let onUse: (BattleItem) -> Void
+    /// The item, and the move it's for when it's for one.
+    let onUse: (BattleItem, String?) -> Void
 
     var body: some View {
         NavigationStack {
@@ -39,6 +46,13 @@ struct BagSheet: View {
                 barHeight = height
             }
             .applyPokedexStyling(title: MyBag.title, navColor: .darkGrey)
+            .confirmationDialog("myBag.pickMove", isPresented: isPickingMove, titleVisibility: .visible, presenting: pickingMoveFor) { item in
+                ForEach(pokemon.movesMissingPP, id: \.name) { move in
+                    Button("myBag.pickMove.move \(move.displayName) \(pokemon.ppLeft(for: move) ?? 0) \(move.pp ?? 0)") {
+                        onUse(item, move.name)
+                    }
+                }
+            }
             .toolbar {
                 if let onOpenMarket {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -72,7 +86,12 @@ private extension BagSheet {
         let amount = count(itemName) ?? savedCount(of: itemName)
         let canUse = amount > 0 && (item.map(isUsable) ?? false)
         return Button {
-            if let item { onUse(item) }
+            guard let item else { return }
+            if item.targetsMove {
+                pickingMoveFor = item
+            } else {
+                onUse(item, nil)
+            }
         } label: {
             BagItemCard(itemName: itemName) {
                 Text("battle.bag.count \(amount)")
@@ -87,6 +106,14 @@ private extension BagSheet {
             proxy.size.height
         } action: { height in
             cellHeight = height
+        }
+    }
+
+    var isPickingMove: Binding<Bool> {
+        Binding {
+            pickingMoveFor != nil
+        } set: { isPresented in
+            if !isPresented { pickingMoveFor = nil }
         }
     }
 

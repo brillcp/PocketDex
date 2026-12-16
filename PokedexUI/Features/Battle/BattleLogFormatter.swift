@@ -25,6 +25,8 @@ struct BattleLogEntry: Identifiable, Equatable {
 }
 
 /// Formats `Event` values into styled `AttributedString` for the log feed.
+/// Bookkeeping events with no line in the games (a move spending PP) have
+/// none here either.
 ///
 /// Builds lines once when an event arrives, so the feed renders
 /// pre-styled text instead of re-deriving colors per frame. Names take each
@@ -38,7 +40,7 @@ struct BattleLogFormatter {
         _ event: Event,
         playerColor: Color?,
         opponentColor: Color?
-    ) -> AttributedString {
+    ) -> AttributedString? {
         let nameAttr = { (side: Side) -> AttributedString in
             let name = side == .player ? self.playerName : self.opponentName
             let color = side == .player ? playerColor : opponentColor
@@ -98,6 +100,22 @@ struct BattleLogFormatter {
             case (false, false): Localized("battleLog.stat.fell")
             }
             return line("battleLog.statChanged", nameAttr(side), plain(pretty), colored(change, tint))
+        case .statAtLimit(let side, let stat, let rising):
+            let pretty = stat.replacingOccurrences(of: "-", with: " ").capitalized
+            let limit = Localized(rising ? "battleLog.statAtLimit.higher" : "battleLog.statAtLimit.lower")
+            return line("battleLog.statAtLimit", nameAttr(side), plain(pretty), colored(limit, .gray))
+        case .ppSpent:
+            return nil
+        case .ppRestored(let side, let moveName, let amount):
+            return line("battleLog.ppRestored", nameAttr(side), bold(moveName.pretty), colored(Localized("battleLog.ppRestored.amount", amount), .green))
+        case .gettingPumped(let side):
+            return line("battleLog.gettingPumped", nameAttr(side), colored(Localized("battleLog.gettingPumped.highlight"), .green))
+        case .mistStarted(let side):
+            return line("battleLog.mistStarted", nameAttr(side), colored(Localized("battleLog.mist.highlight"), .cyan))
+        case .protectedByMist(let side):
+            return line("battleLog.protectedByMist", nameAttr(side), colored(Localized("battleLog.mist.highlight"), .cyan))
+        case .mistEnded(let side):
+            return line("battleLog.mistEnded", nameAttr(side), colored(Localized("battleLog.mist.highlight"), .gray))
         case .healed(let side, let amount):
             return line("battleLog.healed", nameAttr(side), colored(Localized("battleLog.healed.amount", amount.pixelFormatted), .green))
         case .recoil(let side, let amount):

@@ -9,8 +9,8 @@ import PokeBattleKit
 /// keyed to its species by `speciesID` rather than related to it, like
 /// `BagItem`, so it survives the Pokédex being imported again. The rules
 /// are PokeBattleKit's: raising it (levels, learning, carrying, evolving)
-/// is `TrainedPokemon`, and how it is between battles (HP lost, status) is
-/// `PokemonCondition`. This model only stores their fields.
+/// is `TrainedPokemon`, and how it is between battles (HP lost, status,
+/// PP used) is `PokemonCondition`. This model only stores their fields.
 @Model
 final class OwnedPokemon {
     @Attribute(.unique) var id: UUID
@@ -35,6 +35,11 @@ final class OwnedPokemon {
     var statusName: String = Status.none.rawValue
     /// Turns left to sleep, while asleep.
     var sleepTurns: Int = 0
+    /// The moves that have used PP, paired by index with
+    /// `ppUsedAmounts` (`PokemonCondition.ppUsed`).
+    var ppUsedMoves: [String] = []
+    /// The PP each of `ppUsedMoves` has used.
+    var ppUsedAmounts: [Int] = []
 
     /// A Pokémon at the start of `level` that has learned `learnedMoves` and
     /// carries the last four of them.
@@ -102,22 +107,31 @@ extension OwnedPokemon {
         return learned
     }
 
-    /// How it is between battles: HP lost, status and sleep turns left.
+    /// How it is between battles: HP lost, status, sleep turns left and
+    /// PP used.
     var condition: PokemonCondition {
         get {
-            PokemonCondition(hpLost: hpLost, status: Status(rawValue: statusName) ?? .none, sleepTurns: sleepTurns)
+            PokemonCondition(
+                hpLost: hpLost,
+                status: Status(rawValue: statusName) ?? .none,
+                sleepTurns: sleepTurns,
+                ppUsed: Dictionary(zip(ppUsedMoves, ppUsedAmounts), uniquingKeysWith: { first, _ in first })
+            )
         }
         set {
             hpLost = newValue.hpLost
             statusName = newValue.status.rawValue
             sleepTurns = newValue.sleepTurns
+            let used = newValue.ppUsed.sorted { $0.key < $1.key }
+            ppUsedMoves = used.map(\.key)
+            ppUsedAmounts = used.map(\.value)
         }
     }
 
     /// Its status between battles.
     var status: Status { condition.status }
 
-    /// Whether it has lost HP or has a status.
+    /// Whether it has lost HP, has a status or has used PP.
     var needsHealing: Bool { condition.needsHealing }
 
     /// `combatant`, this Pokémon as a battle builds it at full HP, with its
@@ -127,11 +141,12 @@ extension OwnedPokemon {
     }
 
     /// Keeps `combatant`'s condition, as it left a battle or after an item.
+    /// PP used by a move it didn't take along is kept too.
     func keepCondition(of combatant: Combatant) {
-        condition = PokemonCondition(of: combatant)
+        condition = PokemonCondition(of: combatant, after: condition)
     }
 
-    /// Back to full HP with no status, as at the Healing Center.
+    /// Back to full HP and PP with no status, as at the Healing Center.
     func heal() {
         condition = .healthy
     }
