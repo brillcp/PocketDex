@@ -1,12 +1,22 @@
 import SwiftUI
+import SwiftData
 
-/// How many of an item to buy or sell in the Market, with how many the
-/// bag holds and the total, and the button that makes the trade.
+/// How many of an item to buy or sell in the Market, with what the item
+/// does, how many the bag holds and the total, and the button that makes
+/// the trade.
 struct MarketQuantitySheet: View {
+    /// The stored item, for its effect text.
+    @Query private var details: [ItemDetail]
     @State private var height: CGFloat = 0
 
     @Bindable var viewModel: MarketViewModel
     let itemName: String
+
+    init(viewModel: MarketViewModel, itemName: String) {
+        self.viewModel = viewModel
+        self.itemName = itemName
+        _details = Query(filter: #Predicate<ItemDetail> { $0.name == itemName })
+    }
 
     var body: some View {
         VStack(spacing: DesignKit.Spacing.Primitive.s24) {
@@ -16,6 +26,12 @@ struct MarketQuantitySheet: View {
                 VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s8) {
                     Text(itemName.pretty)
                         .font(.pixel14)
+                    if let effect {
+                        Text(effect)
+                            .font(.pixel12)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Text("market.inBag \(viewModel.count(of: itemName))")
                         .font(.pixel12)
                         .foregroundStyle(.secondary)
@@ -52,6 +68,13 @@ struct MarketQuantitySheet: View {
 
 // MARK: - Private
 private extension MarketQuantitySheet {
+    /// What the item does, from PokeAPI; `nil` when it isn't stored or
+    /// has no effect text.
+    var effect: String? {
+        guard let effect = details.first?.prettyEffect, !effect.isEmpty else { return nil }
+        return effect
+    }
+
     func confirm() {
         viewModel.confirm()
     }

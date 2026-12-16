@@ -16,6 +16,7 @@ struct MarketView: View {
             }
             .animation(DesignKit.Animation.Primitive.easeInOut25, value: viewModel.itemNames)
         }
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .safeAreaBar(edge: .top) {
             Picker("market.mode", selection: $viewModel.mode) {
                 Text("market.buy").tag(MarketViewModel.Mode.buy)
