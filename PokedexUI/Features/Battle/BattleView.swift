@@ -231,7 +231,6 @@ private extension BattleView {
         Button {
             Task { await viewModel.perform(.move(move)) }
         } label: {
-            // Struggle is typeless: no effectiveness to show.
             let effectiveness = shown.name == MoveSnapshot.struggle.name ? nil : viewModel.stage.effectiveness(for: shown)
             MoveCell(move: shown, mode: .battle(ppLeft: ppLeft), effectiveness: effectiveness)
                 .equatable()

@@ -15,7 +15,6 @@ struct BagItemCard<Accessory: View>: View {
         VStack(spacing: DesignKit.Spacing.Primitive.s16) {
             ItemImage(itemName: itemName)
                 .frame(width: DesignKit.Spacing.Primitive.s48, height: DesignKit.Spacing.Primitive.s48)
-            // The same display name `ItemDetail.prettyName` stores.
             Text(itemName.pretty)
                 .font(.pixel12)
                 .lineLimit(1)

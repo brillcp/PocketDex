@@ -14,8 +14,6 @@ struct WeaknessGridView: View {
     @State private var tapTrigger = false
 
     var body: some View {
-        // The type chart loads asynchronously at app launch; render nothing
-        // until it's available rather than showing a wrong matchup.
         if typeChart != nil {
             VStack(alignment: .leading, spacing: DesignKit.Spacing.Primitive.s24) {
                 matchupSection(title: "detail.typeChart.strengths", buckets: offensiveBuckets)

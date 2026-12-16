@@ -6,12 +6,9 @@ struct BattleLogFeed: View {
     let log: [BattleLogEntry]
 
     var body: some View {
-        // Captured as values: the `visualEffect` closure runs off the main actor.
         let fadeDistance = Layout.fadeDistance
         let minScale = Layout.minScale
         let shouldHaveVisualEffect = log.count >= Layout.lineCount
-        // Bottom-anchored, so new entries keep the latest line in view
-        // without a ScrollViewReader.
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Layout.lineSpacing) {
                 ForEach(log) { entry in

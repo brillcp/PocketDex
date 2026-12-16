@@ -38,7 +38,6 @@ struct PokemonDetailView: View {
         .onScrollGeometryChange(for: CGFloat.self) { geo in
             geo.contentOffset.y + geo.contentInsets.top
         } action: { _, offset in
-            // No blur for the first 160pt, then ramp up to a 12pt cap.
             spriteBlur = min(12, max(0, (offset - 160) / 12))
         }
         .background {

@@ -34,8 +34,6 @@ struct SearchView: View {
                 }
             }
             .font(.pixel14)
-            // Re-runs whenever the stored rows change, e.g. once the first
-            // launch import finishes while this tab is already open.
             .task(id: corpus) {
                 await viewModel.updateCorpus(corpus)
             }

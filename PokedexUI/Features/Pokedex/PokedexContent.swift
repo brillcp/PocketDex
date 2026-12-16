@@ -36,8 +36,6 @@ struct PokedexContent: View {
                 NavigationStack(path: $path) {
                     PokedexGridColumn(viewModel: viewModel, selection: nil)
                 }
-                // Popping back to the grid closes the Pokémon, so it isn't
-                // restored into the detail column after widening.
                 .onChange(of: path) { _, newPath in
                     if newPath.isEmpty { selection = nil }
                 }
@@ -47,7 +45,6 @@ struct PokedexContent: View {
         .onChange(of: viewModel.grid, saveGrid)
         .onChange(of: viewModel.sortType, saveSort)
         .onChange(of: viewModel.sortDirection, saveSort)
-        // Carry the open Pokémon across fold/unfold so it stays on screen.
         .onChange(of: horizontalSizeClass) { _, sizeClass in
             if sizeClass == .regular {
                 for case .pokemon(let pokemon) in path { selection = pokemon }
@@ -61,8 +58,6 @@ struct PokedexContent: View {
     private var sideBySide: some View {
         HStack(spacing: DesignKit.Spacing.Primitive.s0) {
             PokedexDetailColumn(selection: selection)
-                // New identity per selection: fresh detail state and a reset
-                // stack (evolutions, type lists, battles pushed inside it).
                 .id(selection?.id)
 
             Divider()
