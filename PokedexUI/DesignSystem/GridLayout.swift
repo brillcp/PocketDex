@@ -18,18 +18,17 @@ extension GridLayout {
 
     var icon: String {
         switch self {
-            case .two: DesignKit.Icon.gridTwo
-            case .three: DesignKit.Icon.gridThree
-            case .four: DesignKit.Icon.gridFour
+        case .two: DesignKit.Icon.gridTwo
+        case .three: DesignKit.Icon.gridThree
+        case .four: DesignKit.Icon.gridFour
         }
     }
 
     /// Icon for the layout `toggle()` switches to (toolbar button image).
     var otherIcon: String {
         switch self {
-            case .two: DesignKit.Icon.gridThree
-            case .three: DesignKit.Icon.gridFour
-            case .four: DesignKit.Icon.gridThree
+        case .two, .four: DesignKit.Icon.gridThree
+        case .three: DesignKit.Icon.gridFour
         }
     }
 }
@@ -38,9 +37,8 @@ extension GridLayout {
     /// Toggles between three and four columns (pokedex toolbar).
     mutating func toggle() {
         switch self {
-            case .three: self = .four
-            case .four: self = .three
-            case .two: self = .three
+        case .three: self = .four
+        case .two, .four: self = .three
         }
     }
 }
