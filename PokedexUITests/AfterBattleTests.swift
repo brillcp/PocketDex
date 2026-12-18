@@ -289,7 +289,7 @@ struct AfterBattleTests {
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
         let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
         let catalog = StubCatalog(allMoves: [Fixtures.move("smokescreen"), Fixtures.move("fire-fang", type: "fire")])
-        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: catalog, evolutionDuration: .zero)
+        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: catalog, audioPlayer: SilentAudio(), evolutionDuration: .zero)
         #expect(viewModel.evolutionOffer?.id == 5)
 
         await viewModel.evolve()
@@ -309,7 +309,7 @@ struct AfterBattleTests {
         let owned = store.addPokemon(charmander, level: 5)
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
         let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
-        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: StubCatalog(), evolutionDuration: .zero)
+        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: StubCatalog(), audioPlayer: SilentAudio(), evolutionDuration: .zero)
 
         viewModel.declineEvolution()
         await viewModel.evolve()

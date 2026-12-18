@@ -151,7 +151,7 @@ final class BattleViewModel {
             wild: wild
         )
         let stage = BattleStage(
-            player: .init(id: player.id, name: player.name, frontSprite: player.frontSprite, cry: player.latestCry),
+            player: .init(id: player.id, name: player.name, frontSprite: player.frontSprite, cry: nil),
             opponent: .init(id: opponent.id, name: opponent.name, frontSprite: opponent.frontSprite, cry: opponent.latestCry),
             moves: playerMoves,
             state: initialState,

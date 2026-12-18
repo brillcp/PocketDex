@@ -22,6 +22,7 @@ final class BattleResultsViewModel: Identifiable {
     private let store: any OwnedPokemonStoring
     /// For the new moves' details.
     private let catalog: any BattleCatalogReading
+    private let audioPlayer: AudioPlaying
     /// How long the evolution plays before the new species shows.
     private let evolutionDuration: Duration
 
@@ -38,11 +39,13 @@ final class BattleResultsViewModel: Identifiable {
         reward: BattleReward,
         store: any OwnedPokemonStoring,
         catalog: any BattleCatalogReading,
+        audioPlayer: AudioPlaying,
         evolutionDuration: Duration = .seconds(2)
     ) {
         self.reward = reward
         self.store = store
         self.catalog = catalog
+        self.audioPlayer = audioPlayer
         self.evolutionDuration = evolutionDuration
         self.species = reward.species
     }
@@ -50,6 +53,12 @@ final class BattleResultsViewModel: Identifiable {
 
 // MARK: - Public functions
 extension BattleResultsViewModel {
+    /// Plays the cry of the species shown.
+    func playCry() async {
+        guard let cry = species.cries.latest else { return }
+        await audioPlayer.play(from: cry)
+    }
+
     /// Moves learned in the battle, then by evolving, in the order learned.
     /// Any the move catalogue doesn't have are left out.
     var newMoves: [Move] {
@@ -70,6 +79,7 @@ extension BattleResultsViewModel {
         evolutionMoves = store.evolve(reward.pokemon, into: target)
         species = target
         phase = .evolved
+        await playCry()
     }
 
     func declineEvolution() {

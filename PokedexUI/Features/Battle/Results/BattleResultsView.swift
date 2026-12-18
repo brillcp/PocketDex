@@ -228,6 +228,7 @@ private extension BattleResultsView {
 
     /// The reward animations, from the bar to the buttons.
     func playRewards() async {
+        await viewModel.playCry()
         await sequence.play(moveCount: viewModel.newMoves.count)
     }
 

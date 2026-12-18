@@ -60,7 +60,7 @@ extension ViewModelFactory {
     /// What the player's Pokémon gained in a wild battle, and its evolution.
     @MainActor
     func battleResults(for reward: BattleReward) -> BattleResultsViewModel {
-        BattleResultsViewModel(reward: reward, store: owned, catalog: container.battleCatalog)
+        BattleResultsViewModel(reward: reward, store: owned, catalog: container.battleCatalog, audioPlayer: container.audioPlayer)
     }
 }
 
