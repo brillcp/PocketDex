@@ -145,6 +145,20 @@
 		D5E00000000000000000A10A /* BattleRewards.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A109 /* BattleRewards.swift */; };
 		D5E00000000000000000A10C /* BattleResultsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10B /* BattleResultsViewModel.swift */; };
 		D5E00000000000000000A10E /* BattleResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10D /* BattleResultsView.swift */; };
+		D5E00000000000000000A174 /* ResultsSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A173 /* ResultsSprite.swift */; };
+		D5E00000000000000000A176 /* ResultsHeadline.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A175 /* ResultsHeadline.swift */; };
+		D5E00000000000000000A178 /* ExperienceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A177 /* ExperienceCard.swift */; };
+		D5E00000000000000000A17A /* WalletSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A179 /* WalletSection.swift */; };
+		D5E00000000000000000A17C /* CaughtSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A17B /* CaughtSection.swift */; };
+		D5E00000000000000000A17E /* NewItemSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A17D /* NewItemSection.swift */; };
+		D5E00000000000000000A180 /* NewMovesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A17F /* NewMovesSection.swift */; };
+		D5E00000000000000000A182 /* ResultsButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A181 /* ResultsButtons.swift */; };
+		D5E00000000000000000A184 /* ResultsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A183 /* ResultsSection.swift */; };
+		D5E00000000000000000A186 /* ResultsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A185 /* ResultsRow.swift */; };
+		D5E00000000000000000A188 /* BattleReward.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A187 /* BattleReward.swift */; };
+		D5E00000000000000000A18A /* CaughtPokemon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A189 /* CaughtPokemon.swift */; };
+		D5E00000000000000000A18C /* BattlePrize.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A18B /* BattlePrize.swift */; };
+		D5E00000000000000000A18E /* BattleOutcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A18D /* BattleOutcome.swift */; };
 		D5E00000000000000000A110 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A10F /* Meter.swift */; };
 		D5E00000000000000000A114 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A113 /* FavoritesView.swift */; };
 		D5E00000000000000000A116 /* TeamMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E00000000000000000A115 /* TeamMember.swift */; };
@@ -331,6 +345,20 @@
 		D5E00000000000000000A109 /* BattleRewards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleRewards.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10B /* BattleResultsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsViewModel.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10D /* BattleResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultsView.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A173 /* ResultsSprite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsSprite.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A175 /* ResultsHeadline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsHeadline.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A177 /* ExperienceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperienceCard.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A179 /* WalletSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletSection.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A17B /* CaughtSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaughtSection.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A17D /* NewItemSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewItemSection.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A17F /* NewMovesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewMovesSection.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A181 /* ResultsButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsButtons.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A183 /* ResultsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsSection.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A185 /* ResultsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsRow.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A187 /* BattleReward.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleReward.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A189 /* CaughtPokemon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaughtPokemon.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A18B /* BattlePrize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlePrize.swift; sourceTree = "<group>"; };
+		D5E00000000000000000A18D /* BattleOutcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleOutcome.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A10F /* Meter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meter.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A113 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
 		D5E00000000000000000A115 /* TeamMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamMember.swift; sourceTree = "<group>"; };
@@ -807,14 +835,36 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		D5E00000000000000000A172 /* Subviews */ = {
+			isa = PBXGroup;
+			children = (
+				D5E00000000000000000A17B /* CaughtSection.swift */,
+				D5E00000000000000000A177 /* ExperienceCard.swift */,
+				D5E00000000000000000A17D /* NewItemSection.swift */,
+				D5E00000000000000000A17F /* NewMovesSection.swift */,
+				D5E00000000000000000A181 /* ResultsButtons.swift */,
+				D5E00000000000000000A175 /* ResultsHeadline.swift */,
+				D5E00000000000000000A185 /* ResultsRow.swift */,
+				D5E00000000000000000A183 /* ResultsSection.swift */,
+				D5E00000000000000000A173 /* ResultsSprite.swift */,
+				D5E00000000000000000A179 /* WalletSection.swift */,
+			);
+			path = Subviews;
+			sourceTree = "<group>";
+		};
 		D5E00000000000000000A130 /* Results */ = {
 			isa = PBXGroup;
 			children = (
+				D5E00000000000000000A172 /* Subviews */,
+				D5E00000000000000000A18D /* BattleOutcome.swift */,
 				D5E00000000000000000A127 /* BattleConclusion.swift */,
+				D5E00000000000000000A18B /* BattlePrize.swift */,
 				D5E00000000000000000A10D /* BattleResultsView.swift */,
 				D5E00000000000000000A147 /* BattleResultsSequence.swift */,
 				D5E00000000000000000A10B /* BattleResultsViewModel.swift */,
+				D5E00000000000000000A187 /* BattleReward.swift */,
 				D5E00000000000000000A109 /* BattleRewards.swift */,
+				D5E00000000000000000A189 /* CaughtPokemon.swift */,
 			);
 			path = Results;
 			sourceTree = "<group>";
@@ -986,6 +1036,20 @@
 				D5E00000000000000000A13C /* SpentItems.swift in Sources */,
 				D5E00000000000000000A128 /* BattleConclusion.swift in Sources */,
 				D5E00000000000000000A10E /* BattleResultsView.swift in Sources */,
+				D5E00000000000000000A174 /* ResultsSprite.swift in Sources */,
+				D5E00000000000000000A176 /* ResultsHeadline.swift in Sources */,
+				D5E00000000000000000A178 /* ExperienceCard.swift in Sources */,
+				D5E00000000000000000A17A /* WalletSection.swift in Sources */,
+				D5E00000000000000000A17C /* CaughtSection.swift in Sources */,
+				D5E00000000000000000A17E /* NewItemSection.swift in Sources */,
+				D5E00000000000000000A180 /* NewMovesSection.swift in Sources */,
+				D5E00000000000000000A182 /* ResultsButtons.swift in Sources */,
+				D5E00000000000000000A184 /* ResultsSection.swift in Sources */,
+				D5E00000000000000000A186 /* ResultsRow.swift in Sources */,
+				D5E00000000000000000A188 /* BattleReward.swift in Sources */,
+				D5E00000000000000000A18A /* CaughtPokemon.swift in Sources */,
+				D5E00000000000000000A18C /* BattlePrize.swift in Sources */,
+				D5E00000000000000000A18E /* BattleOutcome.swift in Sources */,
 				D5E00000000000000000A148 /* BattleResultsSequence.swift in Sources */,
 				D5E00000000000000000A10C /* BattleResultsViewModel.swift in Sources */,
 				D5E00000000000000000A10A /* BattleRewards.swift in Sources */,
