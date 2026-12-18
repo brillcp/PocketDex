@@ -2,17 +2,6 @@ import Foundation
 import Observation
 import PokeBattleKit
 
-/// How a battle ended for the player.
-enum BattleOutcome: Equatable {
-    /// The opponent fainted.
-    case won
-    /// The opponent was caught.
-    case caught
-    /// Both fainted together.
-    case draw
-    case lost
-}
-
 /// The after-battle both battle view models share: what the player gets
 /// for the outcome, played on the stage, and whether it's done so the
 /// player can continue.

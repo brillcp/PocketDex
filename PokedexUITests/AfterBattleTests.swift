@@ -155,11 +155,11 @@ struct AfterBattleTests {
             opponentSpecies: pidgey, opponentLevel: 5, rewards: rewards(drop: { species, _ in species.heldItems.first?.name }), dropsItems: true
         )
         let sequence = BattleResultsSequence(reward: await prize.award(paysMoney: true), pace: 0)
-        #expect(!sequence.hasShownDrop)
+        #expect(!sequence.hasReached(.drop))
 
         await sequence.play(moveCount: 0)
 
-        #expect(sequence.hasShownDrop)
+        #expect(sequence.hasReached(.drop))
     }
 
     @Test("A dropped item flies over to the player's Pokémon, which flashes as it lands")
@@ -231,7 +231,7 @@ struct AfterBattleTests {
         #expect(sequence.moneyPopups.shownCount == 1)
         #expect(sequence.balance(from: wallet.money) == wallet.money)
         #expect(sequence.shownMoveCount == reward.newMoves.count)
-        #expect(sequence.hasPlayedRewards)
+        #expect(sequence.hasReached(.done))
     }
 
     @Test("Without a level-up or prize, the bar just fills and no money floats up")
@@ -247,7 +247,7 @@ struct AfterBattleTests {
         #expect(sequence.levelPopups.shownCount == 0)
         #expect(sequence.moneyPopups.shownCount == 0)
         #expect(sequence.barFraction == reward.after.progressToNextLevel)
-        #expect(sequence.hasPlayedRewards)
+        #expect(sequence.hasReached(.done))
     }
 
     // MARK: - Evolution chains
@@ -289,12 +289,14 @@ struct AfterBattleTests {
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
         let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
         let catalog = StubCatalog(allMoves: [Fixtures.move("smokescreen"), Fixtures.move("fire-fang", type: "fire")])
-        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: catalog, audioPlayer: SilentAudio(), evolutionDuration: .zero)
+        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: catalog, audioPlayer: SilentAudio(), evolutionDuration: .zero, pace: 0)
+        await viewModel.playResults()
         #expect(viewModel.evolutionOffer?.id == 5)
 
         await viewModel.evolve()
 
         #expect(viewModel.phase == .evolved)
+        #expect(viewModel.sequence.shownMoveCount == 2, "The evolution's moves come in too")
         #expect(viewModel.species.id == 5)
         #expect(owned.speciesID == 5)
         #expect(viewModel.evolutionMoves == ["fire-fang"])
@@ -309,7 +311,8 @@ struct AfterBattleTests {
         let owned = store.addPokemon(charmander, level: 5)
         let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
         let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
-        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: StubCatalog(), audioPlayer: SilentAudio(), evolutionDuration: .zero)
+        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: StubCatalog(), audioPlayer: SilentAudio(), evolutionDuration: .zero, pace: 0)
+        await viewModel.playResults()
 
         viewModel.declineEvolution()
         await viewModel.evolve()
@@ -317,6 +320,23 @@ struct AfterBattleTests {
         #expect(viewModel.evolutionOffer == nil)
         #expect(viewModel.phase == .summary)
         #expect(owned.speciesID == 4)
+    }
+
+    @Test("Evolving is offered only once the rewards have played")
+    func offerAfterRewards() async {
+        let charmander = species(id: 4, name: "charmander")
+        let charmeleon = species(id: 5, name: "charmeleon")
+        let owned = store.addPokemon(charmander, level: 5)
+        let pidgey = species(id: 16, name: "pidgey", baseExperience: 50)
+        let reward = await rewards(evolution: charmeleon).award(to: owned, of: charmander, forDefeating: pidgey, at: 5, paysMoney: true)
+        let viewModel = BattleResultsViewModel(reward: reward, store: store, catalog: StubCatalog(), audioPlayer: SilentAudio(), evolutionDuration: .zero, pace: 0)
+
+        #expect(viewModel.evolutionOffer == nil)
+        await viewModel.evolve()
+        #expect(owned.speciesID == 4, "No evolving before the rewards have played")
+
+        await viewModel.playResults()
+        #expect(viewModel.evolutionOffer?.id == 5)
     }
 }
 

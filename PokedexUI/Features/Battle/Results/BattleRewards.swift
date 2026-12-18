@@ -1,39 +1,6 @@
 import Foundation
 import PokeBattleKit
 
-/// What the player got from one battle won or drawn, or a catch: the
-/// experience its Pokémon gained, and for a win the prize money and, from
-/// a wild Pokémon, any item it dropped.
-struct BattleReward {
-    /// The Pokémon that fought, and the species it fought as.
-    let pokemon: OwnedPokemon
-    let species: Pokemon
-    /// Experience points gained.
-    let experience: Int
-    /// Its level and experience before and after.
-    let before: LevelProgress
-    let after: LevelProgress
-    /// Moves learned on the way, in the order learned.
-    let newMoves: [String]
-    /// The species it can evolve into now that a level-up reached that
-    /// species' level; `nil` without a level-up.
-    let evolution: Pokemon?
-    /// Prize money, for a win; 0 for a draw or a catch.
-    let money: Int
-    /// The item a beaten wild Pokémon dropped into "My bag", if any.
-    var drop: String? = nil
-    /// The wild Pokémon caught, for a catch.
-    var caught: CaughtPokemon? = nil
-
-    var levelledUp: Bool { after.level > before.level }
-}
-
-/// A wild Pokémon caught in a battle: its species and level.
-struct CaughtPokemon {
-    let species: Pokemon
-    let level: Int
-}
-
 /// Gives the player what a battle earned: experience for the Pokémon that
 /// fought (the Gen V formula times ``experienceMultiplier``, saved through
 /// the store, which teaches it the moves it reaches on the way), for a
@@ -101,37 +68,6 @@ struct BattleRewards {
             money: money,
             drop: drop,
             caught: caught ? CaughtPokemon(species: defeated, level: level) : nil
-        )
-    }
-}
-
-/// What a battle can give the player: who gains the experience, and the
-/// species and level it's up against.
-@MainActor
-struct BattlePrize {
-    let fighter: OwnedPokemon
-    let fighterSpecies: Pokemon
-    let opponentSpecies: Pokemon
-    /// The opponent's own level, which may differ from the level it
-    /// battled at (between devices, every Pokémon battles at 50).
-    let opponentLevel: Int
-    let rewards: BattleRewards
-    /// A win can drop an item the opponent was holding: a wild battle, not
-    /// one between two devices.
-    var dropsItems = false
-
-    /// Awards it; with prize money when `paysMoney` (a win), a roll for a
-    /// dropped item when it's a win that drops items, and the opponent
-    /// named when `caught`.
-    func award(paysMoney: Bool, caught: Bool = false) async -> BattleReward {
-        await rewards.award(
-            to: fighter,
-            of: fighterSpecies,
-            forDefeating: opponentSpecies,
-            at: opponentLevel,
-            paysMoney: paysMoney,
-            dropsItem: paysMoney && dropsItems,
-            caught: caught
         )
     }
 }

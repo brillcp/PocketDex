@@ -6,7 +6,7 @@ import PokeBattleKit
 /// fills with this level's "XP 86 / 231" counting along (for each level
 /// gained: to full, the level up with a "+1", then straight back to empty;
 /// then to where it is now), the prize money floats up as the balance counts
-/// it in, a dropped item comes in, the new moves come in one by one, and
+/// it in, a caught Pokémon comes in, a dropped item comes in, the new moves come in one by one, and
 /// only then the buttons.
 ///
 /// `pace` scales every wait and animation; tests set it to 0 to play the
@@ -14,6 +14,38 @@ import PokeBattleKit
 @MainActor
 @Observable
 final class BattleResultsSequence {
+    /// How far the rewards have played, in order. A step the reward doesn't
+    /// have (no prize, no catch, no item) is skipped.
+    enum Step: Int, Comparable {
+        case experience
+        /// The prize money has floated up, so the balance includes it.
+        case money
+        /// The Pokémon caught has come in.
+        case caught
+        /// The item a beaten wild Pokémon dropped has come in.
+        case drop
+        /// Everything has played; the buttons can come in.
+        case done
+
+        static func < (lhs: Step, rhs: Step) -> Bool {
+            lhs.rawValue < rhs.rawValue
+        }
+    }
+
+    /// How long each step holds, in seconds at pace 1.
+    private enum Beat {
+        /// Before anything plays.
+        static let start = 0.4
+        /// After a popup ("+150 XP", "+1", "+$100") or a row rising in.
+        static let step = 0.45
+        /// Between new moves.
+        static let move = 0.2
+        /// The bar's fill: a base, more the further it goes, and a settle after.
+        static let fillBase = 0.25
+        static let fillPerBar = 0.9
+        static let fillSettle = 0.15
+    }
+
     private let reward: BattleReward
     private let pace: Double
 
@@ -26,14 +58,10 @@ final class BattleResultsSequence {
     private(set) var shownLevel: Int
     /// How full the experience bar is, 0...1.
     private(set) var barFraction: Double
-    /// The prize money has floated up, so the balance includes it.
-    private(set) var hasAddedMoney = false
-    /// The item a beaten wild Pokémon dropped has come in.
-    private(set) var hasShownDrop = false
-    /// How many of the new moves are in.
+    /// The latest step played.
+    private(set) var step: Step = .experience
+    /// How many of the new moves are in; more come after an evolution.
     private(set) var shownMoveCount = 0
-    /// Everything has played; the buttons can come in.
-    private(set) var hasPlayedRewards = false
     /// "+150 XP" over the experience.
     let experiencePopups = FloatingPopupStack()
     /// "+1" over the level for each level gained.
@@ -56,31 +84,45 @@ extension BattleResultsSequence {
     /// The balance shown: before this battle's prize, then with it once it
     /// has floated up. `money` is the wallet, which already holds it.
     func balance(from money: Int) -> Int {
-        hasAddedMoney ? money : max(0, money - reward.money)
+        hasReached(.money) ? money : max(0, money - reward.money)
     }
 
-    /// Plays the experience, the prize money, then the first `moveCount`
-    /// new moves, and then lets the buttons in.
+    /// Whether `step` has played.
+    func hasReached(_ step: Step) -> Bool {
+        self.step >= step
+    }
+
+    /// Plays the experience, the prize money, a catch, a dropped item, then
+    /// the first `moveCount` new moves, and then lets the buttons in.
     func play(moveCount: Int) async {
-        await wait(0.4)
-        await addExperience()
+        await wait(Beat.start)
+        if reward.experience > 0 {
+            await popUp(Localized("results.experienceGained", reward.experience.pixelFormatted), color: .green, on: experiencePopups)
+        }
         if reward.levelledUp {
             for level in (reward.before.level + 1)...reward.after.level {
                 shownGained = shownNeeded
                 await fill(to: 1)
                 shownLevel = level
-                levelPopups.show("+1", color: .green)
-                await wait(0.45)
+                await popUp("+1", color: .green, on: levelPopups)
                 startLevel(level)
             }
         }
         shownGained = Self.gained(in: reward.after)
         await fill(to: reward.after.progressToNextLevel)
-        await showMoney()
-        await showDrop()
+        if reward.money > 0 {
+            step = .money
+            await popUp(Localized("money.gained", reward.money.pixelFormatted), color: .yellow, on: moneyPopups)
+        }
+        if reward.caught != nil {
+            await reveal(.caught)
+        }
+        if reward.drop != nil {
+            await reveal(.drop)
+        }
         await revealMoves(upTo: moveCount)
         withAnimation(DesignKit.Animation.Primitive.snappy20) {
-            hasPlayedRewards = true
+            step = .done
         }
     }
 
@@ -91,7 +133,7 @@ extension BattleResultsSequence {
             withAnimation(DesignKit.Animation.Primitive.snappy20) {
                 shownMoveCount += 1
             }
-            await wait(0.2)
+            await wait(Beat.move)
         }
     }
 
@@ -109,14 +151,13 @@ extension BattleResultsSequence {
 
 // MARK: - Private functions
 private extension BattleResultsSequence {
-    /// Slides the bar to `end` and waits for it. Without a `duration`,
-    /// longer fills take longer.
-    func fill(to end: Double, duration: Double? = nil) async {
-        let seconds = duration ?? 0.25 + abs(end - barFraction) * 0.9
+    /// Slides the bar to `end` and waits for it; longer fills take longer.
+    func fill(to end: Double) async {
+        let seconds = Beat.fillBase + abs(end - barFraction) * Beat.fillPerBar
         withAnimation(.easeOut(duration: seconds * pace)) {
             barFraction = end
         }
-        await wait(seconds + 0.15)
+        await wait(seconds + Beat.fillSettle)
     }
 
     /// Empties the bar for `level` at once, no animation: it pops to 0.
@@ -130,29 +171,18 @@ private extension BattleResultsSequence {
         }
     }
 
-    /// "+150 XP" rising over the experience, before the bar fills.
-    func addExperience() async {
-        guard reward.experience > 0 else { return }
-        experiencePopups.show(Localized("results.experienceGained", reward.experience.pixelFormatted), color: .green)
-        await wait(0.45)
+    /// `text` rising from `stack`, then a beat.
+    func popUp(_ text: String, color: Color, on stack: FloatingPopupStack) async {
+        stack.show(text, color: color)
+        await wait(Beat.step)
     }
 
-    /// The item a beaten wild Pokémon dropped, if any, rising in.
-    func showDrop() async {
-        guard reward.drop != nil else { return }
+    /// Brings in the row `step` shows, then a beat.
+    func reveal(_ step: Step) async {
         withAnimation(DesignKit.Animation.Primitive.snappy20) {
-            hasShownDrop = true
+            self.step = step
         }
-        await wait(0.45)
-    }
-
-    /// "+$100" rising over the balance, for a win, as the balance counts up
-    /// to include it.
-    func showMoney() async {
-        guard reward.money > 0 else { return }
-        moneyPopups.show(Localized("money.gained", reward.money.pixelFormatted), color: .yellow)
-        hasAddedMoney = true
-        await wait(0.45)
+        await wait(Beat.step)
     }
 
     /// Waits `seconds` at the sequence's pace.
