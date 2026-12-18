@@ -28,6 +28,7 @@ struct MarketQuantitySheet: View {
                         .font(.pixel14)
                     if let effect {
                         Text(effect)
+                            .lineHeight(.loose)
                             .font(.pixel12)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
