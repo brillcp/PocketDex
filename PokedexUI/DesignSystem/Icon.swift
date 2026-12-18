@@ -54,7 +54,7 @@ extension DesignKit.Icon {
 // MARK: - Places and things
 extension DesignKit.Icon {
     static let market = "storefront.fill"
-    static let bag = "bag.fill"
+    static let bag = "suitcase.fill"
     static let favorite = "star.fill"
     static let notFavorite = "star"
     static let trainer = "person.fill"
