@@ -37,6 +37,9 @@ struct BattleResultsView: View {
                 }
                 experience
                 moneyView
+                if let caught = reward.caught {
+                    CaughtSection(caught: caught)
+                }
                 foundItem
                 newMoves
             }
@@ -154,15 +157,9 @@ private extension BattleResultsView {
     var foundItem: some View {
         if let drop = reward.drop, sequence.hasShownDrop {
             ResultsSection(title: "results.newItem") {
-                HStack(spacing: DesignKit.Spacing.Primitive.s16) {
+                ResultsRow(title: drop.pretty) {
                     ItemImage(itemName: drop)
-                        .frame(width: DesignKit.Spacing.Primitive.s32, height: DesignKit.Spacing.Primitive.s32)
-                    Text(drop.pretty)
-                        .font(.pixel12)
-                    Spacer()
                 }
-                .padding(DesignKit.Spacing.Primitive.s16)
-                .background(Color.cardBackground)
             }
         }
     }
@@ -250,8 +247,46 @@ private extension BattleResultsView {
     }
 }
 
-/// A part of the results under a small title: the wallet, a new item or
-/// the new moves. Rises in with its content.
+/// The wild Pokémon caught: its sprite, name and level.
+private struct CaughtSection: View {
+    let caught: CaughtPokemon
+
+    var body: some View {
+        ResultsSection(title: "results.caught") {
+            ResultsRow(title: caught.species.name.capitalized, detail: "battle.level \(caught.level)") {
+                SpriteImage(url: caught.species.frontSprite, style: .plain)
+            }
+        }
+    }
+}
+
+/// A card row in a results section: a small image, a name, and an
+/// optional detail beside it.
+private struct ResultsRow<Leading: View>: View {
+    let title: String
+    var detail: LocalizedStringKey? = nil
+    @ViewBuilder let image: () -> Leading
+
+    var body: some View {
+        HStack(spacing: DesignKit.Spacing.Primitive.s16) {
+            image()
+                .frame(width: DesignKit.Spacing.Primitive.s32, height: DesignKit.Spacing.Primitive.s32)
+            Text(title)
+                .font(.pixel12)
+            if let detail {
+                Text(detail)
+                    .font(.pixel12)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+        .padding(DesignKit.Spacing.Primitive.s16)
+        .background(Color.cardBackground)
+    }
+}
+
+/// A part of the results under a small title: the wallet, what was caught,
+/// a new item or the new moves. Rises in with its content.
 private struct ResultsSection<Content: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder let content: () -> Content

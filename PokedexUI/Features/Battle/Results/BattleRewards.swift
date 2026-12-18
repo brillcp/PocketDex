@@ -22,8 +22,16 @@ struct BattleReward {
     let money: Int
     /// The item a beaten wild Pokémon dropped into "My bag", if any.
     var drop: String? = nil
+    /// The wild Pokémon caught, for a catch.
+    var caught: CaughtPokemon? = nil
 
     var levelledUp: Bool { after.level > before.level }
+}
+
+/// A wild Pokémon caught in a battle: its species and level.
+struct CaughtPokemon {
+    let species: Pokemon
+    let level: Int
 }
 
 /// Gives the player what a battle earned: experience for the Pokémon that
@@ -57,14 +65,15 @@ struct BattleRewards {
     /// Awards `pokemon`, of species `species`, the experience for beating
     /// or catching `defeated` at `level`, the prize money too when
     /// `paysMoney` (a win), and a roll for an item `defeated` was holding
-    /// when `dropsItem` (a wild win).
+    /// when `dropsItem` (a wild win). When `caught`, the reward names it.
     func award(
         to pokemon: OwnedPokemon,
         of species: Pokemon,
         forDefeating defeated: Pokemon,
         at level: Int,
         paysMoney: Bool,
-        dropsItem: Bool = false
+        dropsItem: Bool = false,
+        caught: Bool = false
     ) async -> BattleReward {
         let before = pokemon.progress
         let experience = Experience.gained(
@@ -90,7 +99,8 @@ struct BattleRewards {
             newMoves: growth?.newMoves ?? [],
             evolution: evolution,
             money: money,
-            drop: drop
+            drop: drop,
+            caught: caught ? CaughtPokemon(species: defeated, level: level) : nil
         )
     }
 }
@@ -110,16 +120,18 @@ struct BattlePrize {
     /// one between two devices.
     var dropsItems = false
 
-    /// Awards it; with prize money when `paysMoney` (a win), and a roll for
-    /// a dropped item when it's a win that drops items.
-    func award(paysMoney: Bool) async -> BattleReward {
+    /// Awards it; with prize money when `paysMoney` (a win), a roll for a
+    /// dropped item when it's a win that drops items, and the opponent
+    /// named when `caught`.
+    func award(paysMoney: Bool, caught: Bool = false) async -> BattleReward {
         await rewards.award(
             to: fighter,
             of: fighterSpecies,
             forDefeating: opponentSpecies,
             at: opponentLevel,
             paysMoney: paysMoney,
-            dropsItem: paysMoney && dropsItems
+            dropsItem: paysMoney && dropsItems,
+            caught: caught
         )
     }
 }

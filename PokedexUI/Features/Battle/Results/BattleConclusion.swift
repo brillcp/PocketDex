@@ -51,7 +51,7 @@ extension BattleConclusion {
         guard !hasConcluded else { return }
         hasConcluded = true
         if outcome != .lost, let prize {
-            let reward = await prize.award(paysMoney: outcome == .won)
+            let reward = await prize.award(paysMoney: outcome == .won, caught: outcome == .caught)
             self.reward = reward
             await stage.playReward(reward, updatesCardLevel: updatesCardLevel)
         }
