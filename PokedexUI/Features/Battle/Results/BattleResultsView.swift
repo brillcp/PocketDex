@@ -92,29 +92,3 @@ private extension BattleResultsView {
         new == .evolved
     }
 }
-
-#if DEBUG
-#Preview("Win") {
-    NavigationStack {
-        BattleResultsView(viewModel: BattleResultsViewModel(
-            reward: PreviewSamples.reward(drop: "pecha-berry"),
-            store: PreviewSamples.store,
-            catalog: PreviewSamples.catalog,
-            audioPlayer: AudioPlayer()
-        ), onClose: {})
-    }
-    .modelContainer(PreviewSamples.container)
-}
-
-#Preview("Catch") {
-    NavigationStack {
-        BattleResultsView(viewModel: BattleResultsViewModel(
-            reward: PreviewSamples.reward(caught: true),
-            store: PreviewSamples.store,
-            catalog: PreviewSamples.catalog,
-            audioPlayer: AudioPlayer()
-        ), onClose: {})
-    }
-    .modelContainer(PreviewSamples.container)
-}
-#endif
