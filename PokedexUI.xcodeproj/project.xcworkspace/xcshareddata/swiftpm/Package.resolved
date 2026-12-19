@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/brillcp/Networking",
       "state" : {
-        "revision" : "b76cd18eb443e6553438e48363bde0c78c184085",
-        "version" : "0.10.3"
+        "revision" : "748b9665ee6ece35517c35d8206fe02e76377cfb",
+        "version" : "0.10.4"
       }
     },
     {
